@@ -1,12 +1,15 @@
-import { useMemo } from "react";
-import { Sparkles, FlaskConical, Palette, Wand2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Sparkles, FlaskConical, Moon, Palette, Sun, Wand2 } from "lucide-react";
 import type { Content, Tokens } from "@/lib/design";
+import type { Purpose } from "@/lib/engine";
 import type { PageSettings } from "@/lib/page-settings";
 import {
   evaluateArtAndScience,
   splitRepeatedSubhead,
   type PillarDimension,
 } from "@/lib/art-and-science";
+import { compileColorScale } from "@/lib/oklch-scale";
+import { healVibeDesign, synthesizePolarityTwin, type RepairStep } from "@/lib/ui-self-healer";
 import { Button } from "@/components/ui/button";
 
 function StatusBadge({ status }: { status: PillarDimension["status"] }) {
@@ -28,15 +31,23 @@ export function ArtAndScienceMeter({
   tokens,
   content,
   settings,
+  purpose,
   onSettings,
   onContent,
+  onTokens,
+  onHeal,
 }: {
   tokens: Tokens;
   content: Content;
   settings: PageSettings;
+  purpose?: Purpose;
   onSettings: (settings: PageSettings) => void;
   onContent: (content: Content) => void;
+  onTokens?: (tokens: Tokens) => void;
+  onHeal?: (patch: { tokens: Tokens; content: Content; settings: PageSettings }) => void;
 }) {
+  const [lastLedger, setLastLedger] = useState<RepairStep[]>([]);
+
   const report = useMemo(
     () =>
       evaluateArtAndScience(tokens, content, {
@@ -46,9 +57,38 @@ export function ArtAndScienceMeter({
     [tokens, content, settings.composition, settings.actionUrl],
   );
 
+  const polarity = useMemo(() => compileColorScale(tokens).polarity, [tokens]);
+  const healPreview = useMemo(
+    () => healVibeDesign(tokens, content, settings, purpose),
+    [tokens, content, settings, purpose],
+  );
+
   const hasRepeatedLead = report.copyIssues.some((issue) => issue.id === "repeated-lead");
   const layoutOutOfSync =
     report.art.find((d) => d.id === "compositional-sync")?.status !== "strong";
+  const canMutateTokens = Boolean(onHeal || onTokens);
+
+  const applyHeal = () => {
+    if (!healPreview.changed) return;
+    setLastLedger(healPreview.ledger);
+    if (onHeal) {
+      onHeal({
+        tokens: healPreview.tokens,
+        content: healPreview.content,
+        settings: healPreview.settings,
+      });
+      return;
+    }
+    if (onTokens) onTokens(healPreview.tokens);
+    if (healPreview.content.sub !== content.sub) onContent(healPreview.content);
+    if (healPreview.settings.composition !== settings.composition) onSettings(healPreview.settings);
+  };
+
+  const flipPolarity = () => {
+    const twin = synthesizePolarityTwin(tokens);
+    if (onTokens) onTokens(twin);
+    else if (onHeal) onHeal({ tokens: twin, content, settings });
+  };
 
   return (
     <details className="border-t border-border pt-3" data-testid="art-and-science-lens">
@@ -64,8 +104,21 @@ export function ArtAndScienceMeter({
       <div className="space-y-4 pt-3 pb-1 text-xs">
         <p className="leading-relaxed text-muted-foreground">{report.summary}</p>
 
-        {(hasRepeatedLead || layoutOutOfSync) && (
+        {(canMutateTokens || hasRepeatedLead || layoutOutOfSync) && (
           <div className="flex flex-wrap gap-2">
+            {canMutateTokens && healPreview.changed && (
+              <Button type="button" size="sm" onClick={applyHeal}>
+                <Wand2 size={14} />
+                Auto-heal {healPreview.ledger.length}{" "}
+                {healPreview.ledger.length === 1 ? "measured issue" : "measured issues"}
+              </Button>
+            )}
+            {canMutateTokens && (
+              <Button type="button" size="sm" variant="outline" onClick={flipPolarity}>
+                {polarity === "light" ? <Moon size={14} /> : <Sun size={14} />}
+                Switch to {polarity === "light" ? "dark" : "light"} twin
+              </Button>
+            )}
             {hasRepeatedLead && (
               <Button
                 type="button"
@@ -90,6 +143,28 @@ export function ArtAndScienceMeter({
                 Use matching {report.recommendedComposition} composition
               </Button>
             )}
+          </div>
+        )}
+
+        {lastLedger.length > 0 && (
+          <div
+            className="space-y-1.5 rounded border border-border bg-muted/40 p-2.5"
+            data-testid="self-heal-ledger"
+          >
+            <p className="font-medium text-foreground">
+              Bounded self-heal receipt ({lastLedger.length}{" "}
+              {lastLedger.length === 1 ? "repair" : "repairs"} applied)
+            </p>
+            <ul className="space-y-1 text-muted-foreground">
+              {lastLedger.map((step) => (
+                <li key={`${step.round}-${step.ruleId}-${step.field}`} className="leading-relaxed">
+                  <span className="font-mono text-foreground">
+                    R{step.round} · {step.field}
+                  </span>
+                  : {step.reason}
+                </li>
+              ))}
+            </ul>
           </div>
         )}
 

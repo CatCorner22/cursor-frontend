@@ -415,8 +415,13 @@ export function StratospherePanel({
               tokens={state.tokens!}
               content={state.content!}
               settings={state.page}
+              purpose={state.purpose}
               onSettings={(page) => onChange({ page })}
               onContent={(content) => onChange({ content })}
+              onTokens={(tokens) => onChange({ tokens })}
+              onHeal={(patch) =>
+                onChange({ tokens: patch.tokens, content: patch.content, page: patch.settings })
+              }
               onExport={onExport}
               projectState={state as unknown as Record<string, unknown>}
               decisionRecord={decisionRecord}

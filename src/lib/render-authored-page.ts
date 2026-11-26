@@ -3,7 +3,10 @@ import { coupledFluidTypography } from "./art-and-science";
 import { fixContrast } from "./engine";
 import { compileColorScale } from "./oklch-scale";
 import {
+  getAuthoredFaqs,
   getAuthoredFeatures,
+  getAuthoredMetrics,
+  getAuthoredPlans,
   getAuthoredQuote,
   hasAuthoredFeatureDescription,
 } from "./authored-content";
@@ -178,12 +181,23 @@ export function renderAuthoredPage(
   const sub = text(content.sub);
   const quote = getAuthoredQuote(content.quote);
   const features = getAuthoredFeatures(content.features);
+  const metrics = getAuthoredMetrics(content.metrics);
+  const plans = getAuthoredPlans(content.plans);
+  const faqs = getAuthoredFaqs(content.faqs);
   const firstDescription = features.findIndex(hasAuthoredFeatureDescription);
   const hasStaticProductFeatures =
     composition === "product" &&
     features.some((feature) => !hasAuthoredFeatureDescription(feature));
   const hasDetails = features.length > 0;
-  const hasHeroAction = !!action || hasDetails;
+  const hasStructuredBody = hasDetails || metrics.length > 0 || plans.length > 0 || faqs.length > 0;
+  const fallbackAnchor = hasDetails
+    ? "#details"
+    : plans.length > 0
+      ? "#plans"
+      : faqs.length > 0
+        ? "#faq"
+        : "#metrics";
+  const hasHeroAction = !!action || hasStructuredBody;
   if (!action)
     readiness.push({
       id: "action",
@@ -192,7 +206,7 @@ export function renderAuthoredPage(
           ? "The action destination is invalid. Use an http, https, mailto, or tel address."
           : "Add a real action destination when ready."
       } ${
-        hasDetails
+        hasStructuredBody
           ? "For now, the main link explores the page details."
           : "No action is shown until you add a valid destination or feature details."
       }`,
@@ -202,7 +216,7 @@ export function renderAuthoredPage(
     readiness.push({ id: "brand", message: "Give this page its real project or business name." });
   if (!text(content.headline))
     readiness.push({ id: "headline", message: "Add a headline in your own words." });
-  if (!sub && !features.length)
+  if (!sub && !hasStructuredBody)
     readiness.push({
       id: "details",
       message: "Add real details about the work, service, or product before publishing.",
@@ -213,6 +227,9 @@ export function renderAuthoredPage(
     sub,
     quote,
     ...features.flatMap((feature) => [feature.title, feature.body]),
+    ...metrics.flatMap((metric) => [metric.value, metric.label]),
+    ...plans.flatMap((plan) => [plan.name, plan.price, plan.detail]),
+    ...faqs.flatMap((faq) => [faq.question, faq.answer]),
   ].join(" ");
   if (
     /\b(?:lorem ipsum|your tagline here|sample (?:words|service|quote)|replace (?:them |with )?with|your business)\b/i.test(
@@ -245,6 +262,13 @@ export function renderAuthoredPage(
   const palette = compileColorScale(t);
   const fluid = coupledFluidTypography(t);
   const filledAction = t.buttonStyle === "solid" || t.buttonStyle === "pill";
+  const sectionAnchors: { href: string; label: string }[] = [
+    ...(metrics.length ? [{ href: "#metrics", label: "Key facts" }] : []),
+    ...(hasDetails ? [{ href: "#details", label: "Explore details" }] : []),
+    ...(plans.length ? [{ href: "#plans", label: "Options" }] : []),
+    ...(faqs.length ? [{ href: "#faq", label: "Questions" }] : []),
+  ];
+  const hasExtendedNav = sectionAnchors.length >= 2;
   const buttonFinishCss =
     filledAction && t.buttonFinish === "glow"
       ? "  box-shadow: 0 8px 24px -6px color-mix(in oklch, var(--accent) 48%, transparent), 0 0 0 1px var(--accent);\n"
@@ -253,6 +277,20 @@ export function renderAuthoredPage(
         : filledAction
           ? "  box-shadow: var(--elevation-subtle);\n"
           : "";
+  const oouxCss = [
+    metrics.length
+      ? ".metrics-section { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1.5rem 2rem; padding-block: calc(2.25rem * var(--space)); border-block-start: 1px solid var(--border-subtle); }\n.metric-item { display: grid; gap: .35rem; align-content: start; }\n.metric-value { font-family: var(--heading); font-size: clamp(1.75rem, 3.4vw, 2.75rem); font-weight: var(--heading-weight); line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--ink); }\n.metric-label { font-size: 1rem; color: var(--muted); }\n"
+      : "",
+    plans.length
+      ? ".plans-section { border-block-start: 1px solid var(--border-subtle); padding-block: calc(3.5rem * var(--space)); }\n.plans-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1.5rem; }\n.plan-card { display: grid; gap: .9rem; align-content: start; padding: clamp(1.25rem, 3vw, 2rem); background: var(--surface); color: var(--surface-ink); border: 1px solid var(--border-subtle); border-radius: var(--radius); box-shadow: var(--elevation-subtle); }\n.plan-price { font-family: var(--heading); font-size: clamp(1.5rem, 2.6vw, 2.15rem); font-weight: var(--heading-weight); font-variant-numeric: tabular-nums; line-height: 1.15; }\n.plan-detail { color: var(--surface-muted); }\n"
+      : "",
+    faqs.length
+      ? ".faq-section { border-block-start: 1px solid var(--border-subtle); padding-block: calc(3.5rem * var(--space)); }\n.faq-list { border-block-end: 1px solid var(--border-subtle); }\n.faq-item { border-block-start: 1px solid var(--border-subtle); }\n.faq-item summary { display: flex; align-items: baseline; justify-content: space-between; gap: 1.25rem; min-block-size: 48px; padding-block: 1.35rem; cursor: pointer; list-style: none; }\n.faq-item summary::-webkit-details-marker { display: none; }\n.faq-item summary::after { content: '+'; font-size: 1.4rem; flex-shrink: 0; }\n.faq-item[open] summary::after { content: '−'; }\n.faq-item summary h3 { flex: 1; font-size: clamp(1.15rem, 2vw, 1.4rem); }\n.faq-answer { padding-block-end: 1.5rem; color: var(--muted); }\n"
+      : "",
+    hasExtendedNav
+      ? ".mobile-nav { display: none; position: relative; }\n.mobile-nav summary { display: inline-flex; align-items: center; gap: .6rem; min-block-size: 48px; min-inline-size: 48px; padding: .5rem 1rem; border: 1px solid var(--border-control); border-radius: var(--radius); cursor: pointer; list-style: none; font-weight: 600; }\n.mobile-nav summary::-webkit-details-marker { display: none; }\n.mobile-nav summary::after { content: '+'; font-size: 1.15rem; }\n.mobile-nav[open] summary::after { content: '−'; }\n.mobile-nav-panel { display: grid; gap: .25rem; margin-block-start: .6rem; padding: .75rem 1rem; background: var(--surface); color: var(--surface-ink); border: 1px solid var(--border-subtle); border-radius: var(--radius); box-shadow: var(--elevation-card); }\n.mobile-nav-panel a { display: flex; align-items: center; min-block-size: 48px; min-inline-size: 48px; color: var(--surface-ink); text-decoration: none; border-block-start: 1px solid var(--border-subtle); }\n.mobile-nav-panel a:first-child { border-block-start: 0; }\n@media (max-width: 680px) { .site-nav--collapsible { display: none; } .mobile-nav { display: block; inline-size: 100%; } .mobile-nav summary { inline-size: 100%; justify-content: space-between; } }\n"
+      : "",
+  ].join("");
   const css = `/* Focus authored page. The standalone HTML embeds this exact stylesheet.
    The editable source index.html loads styles.css. */
 ${fonts.css}:root {
@@ -330,7 +368,7 @@ ${t.buttonStyle === "underline" ? ".action { border-width: 0 0 2px; border-radiu
 .feature-number { color: var(--muted); padding-block-start: .2rem; }
 .feature-body { color: var(--muted); }
 .detail-prose { margin-inline-start: auto; inline-size: min(100%, 65ch); color: var(--muted); }
-.quote-section { margin-block: 1rem calc(4rem * var(--space)); padding: clamp(1.5rem, 5vw, 4rem); background: var(--surface); color: var(--surface-ink); border-radius: var(--radius); border: 1px solid var(--border-subtle);${t.accent2 ? " border-block-start: 3px solid var(--accent-2);" : ""} box-shadow: var(--elevation-card); }
+${oouxCss}.quote-section { margin-block: 1rem calc(4rem * var(--space)); padding: clamp(1.5rem, 5vw, 4rem); background: var(--surface); color: var(--surface-ink); border-radius: var(--radius); border: 1px solid var(--border-subtle);${t.accent2 ? " border-block-start: 3px solid var(--accent-2);" : ""} box-shadow: var(--elevation-card); }
 .quote-section blockquote { font-family: var(--heading); font-size: clamp(1.6rem, 3.6vw, 3rem); line-height: 1.35; max-inline-size: 36ch; }
 .closing { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem 3rem; border-block-start: 1px solid var(--border-subtle); padding-block: calc(2.5rem * var(--space)); }
 .closing h2 { max-inline-size: 22ch; }
@@ -370,7 +408,7 @@ ${t.buttonStyle === "underline" ? ".action { border-width: 0 0 2px; border-radiu
 ${hasStaticProductFeatures ? ".feature-static-heading { display: flex; align-items: baseline; gap: clamp(.75rem, 3vw, 1.25rem); padding-block: 1.5rem; }\n.feature-static-heading h3 { min-inline-size: 0; flex: 1; }\n" : ""}.product .quote-section { text-align: center; }
 .product .quote-section blockquote { margin-inline: auto; }
 .showcase .site-shell { max-inline-size: none; padding-inline: 0; }
-.showcase .site-header, .showcase .hero-copy, .showcase .feature-index, .showcase .details-section, .showcase .quote-section, .showcase .closing, .showcase .site-footer { max-inline-size: 1440px; margin-inline: auto; padding-inline: clamp(1.25rem, 5vw, 5rem); }
+.showcase .site-header, .showcase .hero-copy, .showcase .feature-index, .showcase .metrics-section, .showcase .details-section, .showcase .plans-section, .showcase .faq-section, .showcase .quote-section, .showcase .closing, .showcase .site-footer { max-inline-size: 1440px; margin-inline: auto; padding-inline: clamp(1.25rem, 5vw, 5rem); }
 .showcase .site-header { border-block-end: 0; }
 .showcase .hero { padding-block: 0; }
 .showcase .hero .visual, .showcase .owner-image { border-radius: 0; }
@@ -406,14 +444,14 @@ ${hasStaticProductFeatures ? ".feature-static-heading { display: flex; align-ite
 .journal-index a { display: flex; align-items: baseline; gap: .85rem; min-block-size: 44px; min-inline-size: 44px; padding-block: 1.1rem; border-block-start: 1px solid var(--border-subtle); color: var(--ink); text-decoration: none; }
 .journal-index a:hover span:last-child { text-decoration: underline; text-underline-offset: .25em; }
 .journal-index .feature-number { flex-shrink: 0; }
-.journal .details-section { max-inline-size: calc(66.666666% - 2rem); padding-block: 2.5rem; }
+.journal .details-section, .journal .plans-section, .journal .faq-section { max-inline-size: calc(66.666666% - 2rem); padding-block: 2.5rem; }
 .journal .section-heading { display: block; margin-block-end: 2rem; }
 .journal .section-heading h2 { font-size: clamp(1.5rem, 3.2vw, 2rem); }
 .journal .section-number { display: block; margin-block-end: .75rem; }
 .journal .feature-row { grid-template-columns: 2.5rem minmax(0, 1fr); column-gap: 1.25rem; row-gap: .75rem; }
 .journal .feature-row .feature-body { grid-column: 2; }
 .journal .quote-section { max-inline-size: calc(66.666666% - 2rem); border-radius: 0; }
-${t.card === "glass" ? "@supports (backdrop-filter: blur(1px)) { .visual, .quote-section { background: color-mix(in oklch, var(--surface) 82%, transparent); backdrop-filter: blur(14px) saturate(135%); -webkit-backdrop-filter: blur(14px) saturate(135%); border: 1px solid var(--border-subtle); box-shadow: var(--elevation-card); } }\n" : ""}/* Decorative texture never sits behind reading text. */
+${t.card === "glass" ? "@supports (backdrop-filter: blur(1px)) { .visual, .quote-section, .plan-card { background: color-mix(in oklch, var(--surface) 82%, transparent); backdrop-filter: blur(14px) saturate(135%); -webkit-backdrop-filter: blur(14px) saturate(135%); border: 1px solid var(--border-subtle); box-shadow: var(--elevation-card); } }\n" : ""}/* Decorative texture never sits behind reading text. */
 ${t.texture === "grid" ? ".visual { background-image: linear-gradient(var(--border-subtle) 1px, transparent 1px), linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px); background-size: 4rem 4rem; } .visual .original-art { background: var(--surface); margin: 1.25rem; inline-size: calc(100% - 2.5rem); }" : ""}
 ${t.texture === "grain" ? ".visual::before { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(var(--border-control) 0.75px, transparent 0.75px); background-size: 6px 6px; opacity: 0.45; border-radius: inherit; }" : ""}
 ${t.texture === "glow" ? ".site-header::before { content: ''; position: absolute; inset-inline: 0; inset-block-start: 0; block-size: 9rem; pointer-events: none; z-index: -1; background-image: radial-gradient(ellipse 65% 85% at 75% 0%, color-mix(in oklch, var(--accent) 18%, transparent), transparent 72%); } .visual { background-image: radial-gradient(circle at 78% 18%, color-mix(in oklch, var(--accent) 22%, transparent), transparent 65%); }" : ""}
@@ -443,7 +481,7 @@ ${framed && framed.narrowPosition !== framed.position ? `  .owner-image { object
   .journal .site-header { padding-block-start: 1.5rem; }
   .journal-grid { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
   .journal-index { padding-inline-start: 0; border-inline-start: 0; border-block-start: 3px double var(--ink); padding-block-start: 1.25rem; }
-  .journal .details-section, .journal .quote-section { max-inline-size: 100%; }
+  .journal .details-section, .journal .plans-section, .journal .faq-section, .journal .quote-section { max-inline-size: 100%; }
   .journal .hero h1 { font-size: clamp(2.15rem, 8vw, var(--type-display)); }
 }
 @media (max-width: 380px) {
@@ -460,12 +498,12 @@ h1, h2, h3, p, a, blockquote, summary { overflow-wrap: anywhere; }
   .action:active { transform: none; }
 }
 @media (prefers-contrast: more) {
-  .site-header, .details-section, .feature-row, .feature-disclosure, .closing, .site-footer, .quote-section, .visual { border-color: var(--ink); background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .quote-section, .visual { background: var(--surface); }
-  .hero-sub, .feature-body, .section-number, .feature-number, .detail-prose, .eyebrow, .footer-note { color: var(--ink); }
+  .site-header, .metrics-section, .details-section, .plans-section, .plan-card, .faq-section, .faq-item, .feature-row, .feature-disclosure, .closing, .site-footer, .quote-section, .visual { border-color: var(--ink); background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .quote-section, .visual, .plan-card { background: var(--surface); }
+  .hero-sub, .metric-label, .plan-detail, .faq-answer, .feature-body, .section-number, .feature-number, .detail-prose, .eyebrow, .footer-note { color: var(--ink); }
 }
 @media (forced-colors: active) {
-  .action, .visual, .quote-section { border: 1px solid CanvasText; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .action, .visual, .quote-section, .plan-card, .mobile-nav summary, .mobile-nav-panel { border: 1px solid CanvasText; backdrop-filter: none; -webkit-backdrop-filter: none; }
   .brand-mark { border-color: CanvasText; }
   a:focus-visible, summary:focus-visible { outline-color: Highlight; }
   .original-art { forced-color-adjust: auto; }
@@ -473,7 +511,7 @@ h1, h2, h3, p, a, blockquote, summary { overflow-wrap: anywhere; }
 `;
 
   const actionLink = (className = "action") =>
-    `<a class="${className}" href="${escape(action ?? "#details")}"><span>${escape(actionLabel)}</span><svg class="action-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><path d="M5 19 19 5M5 5h14v14"/></svg></a>`;
+    `<a class="${className}" href="${escape(action ?? fallbackAnchor)}"><span>${escape(actionLabel)}</span><svg class="action-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><path d="M5 19 19 5M5 5h14v14"/></svg></a>`;
   const visual =
     !image && (composition === "showcase" || composition === "journal")
       ? ""
@@ -497,6 +535,14 @@ h1, h2, h3, p, a, blockquote, summary { overflow-wrap: anywhere; }
         : composition === "journal"
           ? `<section class="hero" aria-label="Introduction"><div class="journal-grid${features.length ? "" : " journal-grid--solo"}"><div class="journal-lead">${visual}${intro}</div>${features.length ? `<aside class="journal-index" aria-labelledby="page-index-title"><h2 id="page-index-title">On this page</h2><nav aria-labelledby="page-index-title">${featureLinks}</nav></aside>` : ""}</div></section>`
           : `<section class="hero" aria-label="Introduction">${intro}${visual}</section>`;
+  const metricsSection = metrics.length
+    ? `<section id="metrics" class="metrics-section" aria-label="Key facts">${metrics
+        .map(
+          (metric) =>
+            `<div class="metric-item"><p class="metric-value">${escape(metric.value)}</p><p class="metric-label">${escape(metric.label)}</p></div>`,
+        )
+        .join("")}</section>`
+    : "";
   const rows = features
     .map((feature, index) => {
       const number = String(index + 1).padStart(2, "0");
@@ -509,18 +555,42 @@ h1, h2, h3, p, a, blockquote, summary { overflow-wrap: anywhere; }
       return `<section id="feature-${index + 1}" class="feature-row" tabindex="-1" aria-labelledby="feature-${index + 1}-title"><span class="feature-number" aria-hidden="true">${number}</span><h3 id="feature-${index + 1}-title">${escape(heading)}</h3>${text(feature.body) ? `<p class="feature-body">${escape(feature.body)}</p>` : ""}</section>`;
     })
     .join("\n");
+  let nextSectionNumber = 2;
+  const nextLabel = (title: string) => `${String(nextSectionNumber++).padStart(2, "0")} / ${title}`;
   const details = hasDetails
-    ? `<section id="details" class="details-section" aria-labelledby="details-title"><div class="section-heading"><span class="section-number">02 / Details</span><h2 id="details-title">A closer look.</h2></div><div class="feature-list">${rows}</div></section>`
+    ? `<section id="details" class="details-section" aria-labelledby="details-title"><div class="section-heading"><span class="section-number">${nextLabel("Details")}</span><h2 id="details-title">A closer look.</h2></div><div class="feature-list">${rows}</div></section>`
+    : "";
+  const plansSection = plans.length
+    ? `<section id="plans" class="plans-section" aria-labelledby="plans-title"><div class="section-heading"><span class="section-number">${nextLabel("Options")}</span><h2 id="plans-title">Options &amp; rates.</h2></div><div class="plans-grid">${plans
+        .map(
+          (plan, index) =>
+            `<article class="plan-card surface" aria-labelledby="plan-${index + 1}-title"><h3 id="plan-${index + 1}-title">${escape(plan.name)}</h3>${plan.price ? `<p class="plan-price">${escape(plan.price)}</p>` : ""}${plan.detail ? `<p class="plan-detail">${escape(plan.detail)}</p>` : ""}</article>`,
+        )
+        .join("")}</div></section>`
+    : "";
+  const faqSection = faqs.length
+    ? `<section id="faq" class="faq-section" aria-labelledby="faq-title"><div class="section-heading"><span class="section-number">${nextLabel("Questions")}</span><h2 id="faq-title">Common questions.</h2></div><div class="faq-list">${faqs
+        .map(
+          (faq, index) =>
+            `<details class="faq-item"${index === 0 ? " open" : ""}><summary><h3>${escape(faq.question)}</h3></summary><p class="faq-answer">${escape(faq.answer)}</p></details>`,
+        )
+        .join("")}</div></section>`
     : "";
   const quoteSection = quote
     ? `<section class="quote-section surface" aria-label="Supplied quotation"><blockquote><p>${escape(quote)}</p></blockquote></section>`
     : "";
   const closing =
-    action && (hasDetails || quote)
+    action && (hasStructuredBody || quote)
       ? `<section class="closing" aria-label="Next step"><h2>${escape(text(content.cta) || "Continue")}</h2>${actionLink()}</section>`
       : "";
+  const navLinks = [
+    ...sectionAnchors.map((item) => `<a href="${item.href}">${escape(item.label)}</a>`),
+    ...(action ? [`<a href="${escape(action)}">${escape(actionLabel)}</a>`] : []),
+  ].join("");
   const navigation = hasHeroAction
-    ? `<nav class="site-nav" aria-label="Main">${hasDetails ? `<a href="#details">Explore details</a>` : ""}${action ? `<a href="${escape(action)}">${escape(actionLabel)}</a>` : ""}</nav>`
+    ? hasExtendedNav
+      ? `<nav class="site-nav site-nav--collapsible" aria-label="Main">${navLinks}</nav><details class="mobile-nav surface"><summary>Sections</summary><nav class="mobile-nav-panel" aria-label="Mobile sections">${navLinks}</nav></details>`
+      : `<nav class="site-nav" aria-label="Main">${hasDetails ? `<a href="#details">Explore details</a>` : sectionAnchors[0] ? `<a href="${sectionAnchors[0].href}">${escape(sectionAnchors[0].label)}</a>` : ""}${action ? `<a href="${escape(action)}">${escape(actionLabel)}</a>` : ""}</nav>`
     : "";
   const html = `<!doctype html>
 <html lang="en">
@@ -537,7 +607,7 @@ h1, h2, h3, p, a, blockquote, summary { overflow-wrap: anywhere; }
   <a class="skip" href="#main">Skip to content</a>
   <div class="site-shell">
     <header class="site-header"><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>${escape(brand)}</a>${navigation}</header>
-    <main id="main" tabindex="-1">${hero}${details}${quoteSection}${closing}</main>
+    <main id="main" tabindex="-1">${hero}${metricsSection}${details}${plansSection}${faqSection}${quoteSection}${closing}</main>
     <footer class="site-footer"><span class="footer-note">${escape(brand)}</span><a class="footer-link" href="#top">Back to top ↑</a></footer>
   </div>
 </body>

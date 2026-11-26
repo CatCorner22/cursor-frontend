@@ -1384,8 +1384,13 @@ function Rx({ s, update, ask }: P) {
             tokens={s.tokens!}
             content={s.content!}
             settings={s.page}
+            purpose={s.purpose}
             onSettings={(page) => update({ page })}
             onContent={(content) => update({ content })}
+            onTokens={(tokens) => update({ tokens })}
+            onHeal={(patch) =>
+              update({ tokens: patch.tokens, content: patch.content, page: patch.settings })
+            }
             onExport={() => exported("project")}
             projectState={libState(s)}
           />

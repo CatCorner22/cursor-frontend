@@ -42,7 +42,27 @@ export function assertRestorableStudioState(
       !Array.isArray(c["features"]) ||
       !c["features"].every(
         (f) => object(f) && typeof f["title"] === "string" && typeof f["body"] === "string",
-      )
+      ) ||
+      (c["metrics"] !== undefined &&
+        (!Array.isArray(c["metrics"]) ||
+          !c["metrics"].every(
+            (m) => object(m) && typeof m["value"] === "string" && typeof m["label"] === "string",
+          ))) ||
+      (c["plans"] !== undefined &&
+        (!Array.isArray(c["plans"]) ||
+          !c["plans"].every(
+            (p) =>
+              object(p) &&
+              typeof p["name"] === "string" &&
+              typeof p["price"] === "string" &&
+              typeof p["detail"] === "string",
+          ))) ||
+      (c["faqs"] !== undefined &&
+        (!Array.isArray(c["faqs"]) ||
+          !c["faqs"].every(
+            (q) =>
+              object(q) && typeof q["question"] === "string" && typeof q["answer"] === "string",
+          )))
     )
       fail();
   }

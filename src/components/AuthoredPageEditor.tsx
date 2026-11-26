@@ -11,11 +11,13 @@ import {
 import JSZip from "jszip";
 import { Link } from "@tanstack/react-router";
 import type { Content, Tokens } from "@/lib/design";
+import type { Purpose } from "@/lib/engine";
 import { renderAuthoredPage } from "@/lib/render-authored-page";
 import type { BundledFamily } from "@/lib/authored-font-styles";
 import { readPageImage, savePageImage, type PageSettings } from "@/lib/page-settings";
 import { validatePageImageAsset } from "@/lib/page-image-asset";
 import { downloadBlob } from "@/lib/exportPack";
+import { buildComponentKitZip } from "@/lib/vibe-component-kit";
 import { ImageFramingControls } from "@/components/ImageFramingControls";
 import { compactImageFraming } from "@/lib/image-framing";
 import { ContentEditor } from "@/components/ContentEditor";
@@ -56,8 +58,11 @@ export function AuthoredPageEditor({
   tokens,
   content,
   settings,
+  purpose,
   onSettings,
   onContent,
+  onTokens,
+  onHeal,
   onExport,
   projectState,
   decisionRecord,
@@ -67,8 +72,11 @@ export function AuthoredPageEditor({
   tokens: Tokens;
   content: Content;
   settings: PageSettings;
+  purpose?: Purpose;
   onSettings: (settings: PageSettings) => void;
   onContent: (content: Content) => void;
+  onTokens?: (tokens: Tokens) => void;
+  onHeal?: (patch: { tokens: Tokens; content: Content; settings: PageSettings }) => void;
   onExport: () => void;
   projectState: Record<string, unknown>;
   decisionRecord?: string;
@@ -269,6 +277,34 @@ export function AuthoredPageEditor({
       if (mounted.current) setPacking(false);
     }
   };
+  const downloadReactKit = async () => {
+    if (packingNow.current || imageLoading || missingImage || needsImageDescription) return;
+    packingNow.current = true;
+    setPacking(true);
+    try {
+      const request = receipt.begin();
+      const owner = getBrowserOwnerId();
+      const blob = await buildComponentKitZip(tokens, content, settings);
+      if (!mounted.current) return;
+      if (!receipt.isCurrent(request))
+        throw new Error(
+          "Your design changed while the React kit was being prepared. Download the current version again.",
+        );
+      checkOwner(owner);
+      downloadBlob(blob, "focus-react-kit.zip");
+      receipt.offer(request, "focus-react-kit.zip", onExport);
+    } catch (error) {
+      if (mounted.current)
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : "The React component kit could not be prepared. Your design is still here.",
+        );
+    } finally {
+      packingNow.current = false;
+      if (mounted.current) setPacking(false);
+    }
+  };
   const missingImage = settings.imageId && !image;
   const needsImageDescription = !!image && !settings.imageAlt.trim();
 
@@ -415,6 +451,13 @@ export function AuthoredPageEditor({
           >
             {packing ? "Preparing…" : "Download page ZIP"}
           </Button>
+          <Button
+            variant="outline"
+            onClick={() => void downloadReactKit()}
+            disabled={packing || imageLoading || !!missingImage || needsImageDescription}
+          >
+            Download React + Tailwind kit
+          </Button>
         </div>
       </div>
       <ExportReceipt receipt={receipt.pending} />
@@ -494,8 +537,11 @@ export function AuthoredPageEditor({
             tokens={tokens}
             content={content}
             settings={settings}
+            {...(purpose ? { purpose } : {})}
             onSettings={onSettings}
             onContent={onContent}
+            {...(onTokens ? { onTokens } : {})}
+            {...(onHeal ? { onHeal } : {})}
           />
         </aside>
         <div className="authored-preview-area">

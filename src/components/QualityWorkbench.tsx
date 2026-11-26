@@ -16,6 +16,7 @@ import { toast } from "sonner";
 import { Link } from "@tanstack/react-router";
 import { AppHeader } from "@/components/AppHeader";
 import { BrowserAuditPanel } from "@/components/BrowserAuditPanel";
+import { VibeCodeSurgeonPanel } from "@/components/VibeCodeSurgeonPanel";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { inertMarkup } from "@/lib/quality-markup";
@@ -513,6 +514,7 @@ export function QualityWorkbench() {
             </Tabs>
           </section>
         )}
+        <VibeCodeSurgeonPanel />
       </main>
     </div>
   );

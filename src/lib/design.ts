@@ -73,6 +73,9 @@ export type Tokens = {
   card?: (typeof CARD_FINISHES)[number];
   buttonFinish?: (typeof BUTTON_FINISHES)[number];
 };
+export type ContentMetric = { value: string; label: string };
+export type ContentPlan = { name: string; price: string; detail: string };
+export type ContentFaq = { question: string; answer: string };
 export type Content = {
   brand: string;
   headline: string;
@@ -80,6 +83,9 @@ export type Content = {
   cta: string;
   features: { title: string; body: string }[];
   quote: string;
+  metrics?: ContentMetric[];
+  plans?: ContentPlan[];
+  faqs?: ContentFaq[];
 };
 export type Direction = { name: string; mood: string; why: string; tokens: Tokens };
 

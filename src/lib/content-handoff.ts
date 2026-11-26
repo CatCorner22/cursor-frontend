@@ -11,6 +11,15 @@ export function contentHandoffJson(content: Content): string {
       cta: content.cta,
       features: content.features.map(({ title, body }) => ({ title, body })),
       quote: content.quote,
+      ...(content.metrics !== undefined
+        ? { metrics: content.metrics.map(({ value, label }) => ({ value, label })) }
+        : {}),
+      ...(content.plans !== undefined
+        ? { plans: content.plans.map(({ name, price, detail }) => ({ name, price, detail })) }
+        : {}),
+      ...(content.faqs !== undefined
+        ? { faqs: content.faqs.map(({ question, answer }) => ({ question, answer })) }
+        : {}),
     },
   };
   // Encode inside JSON string tokens only: structural punctuation must stay JSON.
