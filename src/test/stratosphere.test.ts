@@ -542,14 +542,15 @@ describe("Stratosphere graph and output boundaries", () => {
     }
   });
 
-  it("reports omitted finishes and font availability without claiming those choices were rendered", () => {
+  it("retains selected finishes and reports texture placement and font availability", () => {
     const before = input();
     before.tokens.card = "glass";
     before.tokens.buttonFinish = "gloss";
     before.tokens.texture = "stars";
     before.tokens.accent2 = "#00ffaa";
     const graph = deriveStratosphereGraph(before);
-    expect(graph.issues.some((issue) => issue.id === "authored-omissions")).toBe(true);
+    expect(graph.issues.some((issue) => issue.id === "authored-omissions")).toBe(false);
+    expect(graph.issues.some((issue) => issue.id === "texture-interpretation")).toBe(true);
     expect(graph.issues.some((issue) => issue.id === "font-availability")).toBe(true);
     expect(graph.issues.some((issue) => issue.id === "browser-unverified")).toBe(true);
     expect(graph.snapshot.tokens.card).toBe("glass");

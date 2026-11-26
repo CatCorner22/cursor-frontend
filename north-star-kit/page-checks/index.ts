@@ -9,6 +9,10 @@ import {
   checkTextWrapping,
   checkJustification,
   checkTextContrast,
+  checkNestedRadius,
+  checkEmojiIcons,
+  checkCenteredProse,
+  checkHeadingHierarchy,
 } from "./checks";
 
 export * from "./checks";
@@ -26,4 +30,8 @@ export const checkRegistry = [
   { ruleId: "craft-text-wrap", run: checkTextWrapping, needsRealBrowser: true },
   { ruleId: "neuro-no-justification", run: checkJustification, needsRealBrowser: true },
   { ruleId: "floor-text-contrast", run: checkTextContrast, needsRealBrowser: true },
+  { ruleId: "craft-nested-radius", run: checkNestedRadius, needsRealBrowser: true },
+  { ruleId: "tells-emoji-icons", run: checkEmojiIcons, needsRealBrowser: false },
+  { ruleId: "tells-all-centered", run: checkCenteredProse, needsRealBrowser: true },
+  { ruleId: "tells-flat-heading-weight", run: checkHeadingHierarchy, needsRealBrowser: true },
 ] as const;

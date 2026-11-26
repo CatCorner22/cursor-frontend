@@ -817,3 +817,311 @@ export function checkTextContrast(page: Document): Finding[] {
     });
   return findings;
 }
+
+/** Concentric nested rounded boxes: inner radius should not exceed outer radius or bulge past outer minus inset. */
+export function checkNestedRadius(page: Document): Finding[] {
+  const inspect = (): Finding[] => {
+    const reportText = (value: string, limit = 239) =>
+      value
+        .replace(/[\p{Cc}\p{Cf}\u2028\u2029]/gu, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, limit);
+    const view = page.defaultView;
+    if (!view)
+      return [
+        {
+          ruleId: "craft-nested-radius",
+          status: "could-not-measure",
+          measured: "No rendered browsing context.",
+        },
+      ];
+    const candidates = Array.from(
+      page.querySelectorAll("div, section, article, aside, figure, blockquote"),
+    ).filter((el) =>
+      Array.from(el.getClientRects()).some((rect) => rect.width > 8 && rect.height > 8),
+    );
+    const results: Finding[] = [];
+    let pairsChecked = 0;
+    for (const inner of candidates) {
+      const outer = inner.parentElement;
+      if (!outer || outer === page.body || outer === page.documentElement) continue;
+      const innerStyle = view.getComputedStyle(inner);
+      const outerStyle = view.getComputedStyle(outer);
+      const rInner = Number.parseFloat(innerStyle.borderTopLeftRadius);
+      const rOuter = Number.parseFloat(outerStyle.borderTopLeftRadius);
+      if (
+        !Number.isFinite(rInner) ||
+        !Number.isFinite(rOuter) ||
+        rInner < 2 ||
+        rInner > 80 ||
+        rOuter < 2 ||
+        rOuter > 80
+      )
+        continue;
+      const innerRect = inner.getBoundingClientRect();
+      const outerRect = outer.getBoundingClientRect();
+      const insetX = innerRect.left - outerRect.left;
+      const insetY = innerRect.top - outerRect.top;
+      const gap = Math.min(insetX, insetY);
+      if (gap < 4 || gap > 40) continue;
+      pairsChecked += 1;
+      const expected = Math.max(0, rOuter - gap);
+      const delta = Math.abs(rInner - expected);
+      const fails = rInner > rOuter + 1 || delta > 8;
+      const where = inner.id
+        ? `#${reportText(inner.id)}`
+        : `${inner.tagName.toLowerCase()} (${pairsChecked})`;
+      results.push({
+        ruleId: "craft-nested-radius",
+        status: fails ? "fails" : "holds",
+        where,
+        measured: `inner ${Math.round(rInner)}px inside outer ${Math.round(rOuter)}px with ${Math.round(gap)}px inset`,
+        required: `approx. ${Math.round(expected)}px (outer radius minus inset)`,
+        fix: fails
+          ? "Set the inner border-radius near max(0px, outer radius minus padding) so nested corners stay concentric."
+          : "",
+      });
+    }
+    if (!results.length)
+      return [
+        {
+          ruleId: "craft-nested-radius",
+          status: "not-applicable",
+          measured: "No nested rounded container pairs within concentric inset bounds.",
+        },
+      ];
+    return results;
+  };
+  const findings = inspect();
+  const boundaries =
+    typeof page.querySelectorAll === "function"
+      ? Array.from(page.querySelectorAll("*")).filter(
+          (element) =>
+            element.tagName === "IFRAME" ||
+            element.tagName === "FRAME" ||
+            !!element.shadowRoot ||
+            String(element.tagName ?? "").includes("-"),
+        )
+      : [];
+  if (boundaries.length)
+    findings.push({
+      ruleId: "craft-nested-radius",
+      status: "could-not-measure",
+      where: "Embedded content",
+      measured:
+        "Frames, open shadow roots, or custom elements may contain content outside this document-only check.",
+      required:
+        "Inspect each embedded document and component; closed shadow content cannot be reliably enumerated through the standard DOM.",
+    });
+  return findings;
+}
+
+/** Emoji characters inside controls, navigation items, or structural headings. */
+export function checkEmojiIcons(page: Document): Finding[] {
+  const inspect = (): Finding[] => {
+    const reportText = (value: string, limit = 239) =>
+      value
+        .replace(/[\p{Cc}\p{Cf}\u2028\u2029]/gu, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, limit);
+    const targets = Array.from(
+      page.querySelectorAll("button, nav a, summary, [role='button'], h1, h2, h3"),
+    );
+    if (!targets.length)
+      return [
+        {
+          ruleId: "tells-emoji-icons",
+          status: "not-applicable",
+          measured: "No buttons, navigation links, or headings found.",
+        },
+      ];
+    const emojiPattern = /\p{Extended_Pictographic}/u;
+    const offending = targets.filter((el) => emojiPattern.test(el.textContent ?? ""));
+    if (!offending.length)
+      return [
+        {
+          ruleId: "tells-emoji-icons",
+          status: "holds",
+          measured: "No emoji used as control or heading icons.",
+          required: "Stable vector or typographic marks paired with clear words",
+        },
+      ];
+    return offending.map((el, index) => ({
+      ruleId: "tells-emoji-icons",
+      status: "fails",
+      where: el.id ? `#${reportText(el.id)}` : `${el.tagName.toLowerCase()} (${index + 1})`,
+      measured: `Emoji character in "${reportText(el.textContent ?? "", 60)}"`,
+      required: "Vector icon or plain text label",
+      fix: "Replace emoji in controls and headings with a consistent SVG icon or plain text.",
+    }));
+  };
+  const findings = inspect();
+  const boundaries =
+    typeof page.querySelectorAll === "function"
+      ? Array.from(page.querySelectorAll("*")).filter(
+          (element) =>
+            element.tagName === "IFRAME" ||
+            element.tagName === "FRAME" ||
+            !!element.shadowRoot ||
+            String(element.tagName ?? "").includes("-"),
+        )
+      : [];
+  if (boundaries.length)
+    findings.push({
+      ruleId: "tells-emoji-icons",
+      status: "could-not-measure",
+      where: "Embedded content",
+      measured:
+        "Frames, open shadow roots, or custom elements may contain content outside this document-only check.",
+      required:
+        "Inspect each embedded document and component; closed shadow content cannot be reliably enumerated through the standard DOM.",
+    });
+  return findings;
+}
+
+/** Long centered reading passages reduce left-edge eye-tracking anchors. */
+export function checkCenteredProse(page: Document): Finding[] {
+  const inspect = (): Finding[] => {
+    const reportText = (value: string, limit = 239) =>
+      value
+        .replace(/[\p{Cc}\p{Cf}\u2028\u2029]/gu, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, limit);
+    const view = page.defaultView;
+    if (!view)
+      return [
+        {
+          ruleId: "tells-all-centered",
+          status: "could-not-measure",
+          measured: "No rendered browsing context.",
+        },
+      ];
+    const blocks = Array.from(page.querySelectorAll("p, li, dd")).filter(
+      (el) =>
+        Array.from(el.getClientRects()).some((rect) => rect.width > 1 && rect.height > 1) &&
+        reportText(el.textContent ?? "", 500).length >= 160,
+    );
+    if (!blocks.length)
+      return [
+        {
+          ruleId: "tells-all-centered",
+          status: "not-applicable",
+          measured: "No long reading passages (160+ characters) present.",
+        },
+      ];
+    return blocks.map((el, index) => {
+      const align = view.getComputedStyle(el).textAlign;
+      const centered = align === "center";
+      return {
+        ruleId: "tells-all-centered",
+        status: centered ? "fails" : "holds",
+        where: el.id ? `#${reportText(el.id)}` : `${el.tagName.toLowerCase()} (${index + 1})`,
+        measured: `text-align: ${reportText(align, 40)}`,
+        required: "start-aligned reading prose",
+        fix: centered
+          ? "Align multi-sentence reading paragraphs to the start edge so readers have a steady return-sweep anchor."
+          : "",
+      };
+    });
+  };
+  const findings = inspect();
+  const boundaries =
+    typeof page.querySelectorAll === "function"
+      ? Array.from(page.querySelectorAll("*")).filter(
+          (element) =>
+            element.tagName === "IFRAME" ||
+            element.tagName === "FRAME" ||
+            !!element.shadowRoot ||
+            String(element.tagName ?? "").includes("-"),
+        )
+      : [];
+  if (boundaries.length)
+    findings.push({
+      ruleId: "tells-all-centered",
+      status: "could-not-measure",
+      where: "Embedded content",
+      measured:
+        "Frames, open shadow roots, or custom elements may contain content outside this document-only check.",
+      required:
+        "Inspect each embedded document and component; closed shadow content cannot be reliably enumerated through the standard DOM.",
+    });
+  return findings;
+}
+
+/** Main heading (h1) should carry clear visual hierarchy above section headings (h2). */
+export function checkHeadingHierarchy(page: Document): Finding[] {
+  const inspect = (): Finding[] => {
+    const reportText = (value: string, limit = 239) =>
+      value
+        .replace(/[\p{Cc}\p{Cf}\u2028\u2029]/gu, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, limit);
+    const view = page.defaultView;
+    if (!view)
+      return [
+        {
+          ruleId: "tells-flat-heading-weight",
+          status: "could-not-measure",
+          measured: "No rendered browsing context.",
+        },
+      ];
+    const visible = (el: Element) =>
+      Array.from(el.getClientRects()).some((rect) => rect.width > 1 && rect.height > 1);
+    const h1 = Array.from(page.querySelectorAll("h1")).find(visible);
+    const h2s = Array.from(page.querySelectorAll("h2")).filter(visible);
+    if (!h1 || !h2s.length)
+      return [
+        {
+          ruleId: "tells-flat-heading-weight",
+          status: "not-applicable",
+          measured: "Requires both a visible h1 and at least one visible h2.",
+        },
+      ];
+    const h1Style = view.getComputedStyle(h1);
+    const h1Size = Number.parseFloat(h1Style.fontSize);
+    const h1Weight = Number.parseFloat(h1Style.fontWeight) || 400;
+    return h2s.map((h2, index) => {
+      const h2Style = view.getComputedStyle(h2);
+      const h2Size = Number.parseFloat(h2Style.fontSize);
+      const h2Weight = Number.parseFloat(h2Style.fontWeight) || 400;
+      const ratio = h2Size > 0 ? h1Size / h2Size : 1;
+      const flat = ratio < 1.12 && h2Weight >= h1Weight;
+      return {
+        ruleId: "tells-flat-heading-weight",
+        status: flat ? "fails" : "holds",
+        where: h2.id ? `#${reportText(h2.id)}` : `h2 (${index + 1})`,
+        measured: `h1 ${h1Size.toFixed(1)}px/${h1Weight} vs h2 ${h2Size.toFixed(1)}px/${h2Weight} (${ratio.toFixed(2)}x)`,
+        required: "h1 at least 1.12x larger than h2 (or distinct weight)",
+        fix: flat
+          ? "Give h1 a clearly larger type-scale step than h2 so page hierarchy reads at a glance."
+          : "",
+      };
+    });
+  };
+  const findings = inspect();
+  const boundaries =
+    typeof page.querySelectorAll === "function"
+      ? Array.from(page.querySelectorAll("*")).filter(
+          (element) =>
+            element.tagName === "IFRAME" ||
+            element.tagName === "FRAME" ||
+            !!element.shadowRoot ||
+            String(element.tagName ?? "").includes("-"),
+        )
+      : [];
+  if (boundaries.length)
+    findings.push({
+      ruleId: "tells-flat-heading-weight",
+      status: "could-not-measure",
+      where: "Embedded content",
+      measured:
+        "Frames, open shadow roots, or custom elements may contain content outside this document-only check.",
+      required:
+        "Inspect each embedded document and component; closed shadow content cannot be reliably enumerated through the standard DOM.",
+    });
+  return findings;
+}

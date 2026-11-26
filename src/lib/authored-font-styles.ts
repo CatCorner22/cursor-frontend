@@ -51,7 +51,7 @@ export function buildSelectedFonts(
   src: url("data:font/woff2;base64,${face.base64}") format("woff2");
   font-style: normal;
   font-weight: ${face.weight};
-  font-display: swap;
+  font-display: optional;
   unicode-range: ${face.unicodeRange};
 }`,
     ),

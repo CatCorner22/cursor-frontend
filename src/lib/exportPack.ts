@@ -13,6 +13,7 @@ import {
   type Tokens,
 } from "./design";
 import { fontLinkTags, fontStack, fontsUrl } from "./fonts";
+import { compileColorScale } from "./oklch-scale";
 export { scopedTokensCss } from "./design";
 
 export function tailwindTheme(t: Tokens) {
@@ -33,6 +34,9 @@ export function tailwindTheme(t: Tokens) {
 // Design Tokens Community Group format, readable by Figma plugins and token tools.
 export function dtcgTokens(t: Tokens) {
   const c = (v: string) => ({ $type: "color", $value: v });
+  const scale = compileColorScale(t);
+  const steps = (arr: readonly string[]) =>
+    Object.fromEntries(arr.map((hex, idx) => [String(idx + 1), c(hex)]));
   return {
     color: {
       background: c(t.bg),
@@ -41,6 +45,12 @@ export function dtcgTokens(t: Tokens) {
       muted: c(t.muted),
       accent: c(t.accent),
       "on-accent": c(t.accentInk),
+      "border-subtle": c(scale.borderSubtle),
+      "border-control": c(scale.borderControl),
+      "border-strong": c(scale.borderStrong),
+      "accent-hover": c(scale.accentHover),
+      neutral: steps(scale.neutral),
+      "accent-scale": steps(scale.accent),
     },
     font: {
       heading: { $type: "fontFamily", $value: t.headingFont },

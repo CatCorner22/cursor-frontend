@@ -59,8 +59,8 @@ export function DesignPreview({
     borderRadius: t.buttonStyle === "pill" ? 999 : t.buttonStyle === "underline" ? 0 : t.radius,
     background: t.buttonStyle === "solid" || t.buttonStyle === "pill" ? t.accent : "transparent",
     color: t.buttonStyle === "solid" || t.buttonStyle === "pill" ? t.accentInk : signalText(t),
-    border: t.buttonStyle === "outline" ? `2px solid ${t.accent}` : "none",
-    borderBottom: t.buttonStyle === "underline" ? `2px solid ${t.accent}` : undefined,
+    border: t.buttonStyle === "outline" ? `2px solid ${signalText(t)}` : "none",
+    borderBottom: t.buttonStyle === "underline" ? `2px solid ${signalText(t)}` : undefined,
   };
   if (t.buttonFinish === "glow" && btn.background !== "transparent")
     btn.boxShadow = `0 0.4em 1.6em -0.3em ${t.accent}b3, 0 0 0 1px ${t.accent}`;

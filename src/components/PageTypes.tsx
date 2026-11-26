@@ -33,8 +33,8 @@ function kit(t: Tokens, phone: boolean) {
     borderRadius: t.buttonStyle === "pill" ? 999 : t.buttonStyle === "underline" ? 0 : t.radius,
     background: filled ? t.accent : "transparent",
     color: filled ? t.accentInk : signalText(t),
-    border: t.buttonStyle === "outline" ? `2px solid ${t.accent}` : "none",
-    borderBottom: t.buttonStyle === "underline" ? `2px solid ${t.accent}` : undefined,
+    border: t.buttonStyle === "outline" ? `2px solid ${signalText(t)}` : "none",
+    borderBottom: t.buttonStyle === "underline" ? `2px solid ${signalText(t)}` : undefined,
   };
   const card: CSSProperties = {
     background: t.surface,

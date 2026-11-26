@@ -6,6 +6,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import { loadChecks, runAudit } from "../north-star-audit.mjs";
+import { resolveChromiumExecutable } from "../browser-engine.mjs";
 import { parseArgs } from "./options.mjs";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -16,7 +17,7 @@ test(
   async () => {
     const check = (await loadChecks()).find((entry) => entry.ruleId === "floor-text-contrast");
     const browser = await chromium.launch({
-      executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
+      executablePath: resolveChromiumExecutable(),
       headless: true,
       args: ["--no-sandbox"],
     });
@@ -104,6 +105,10 @@ test(
         "craft-text-wrap",
         "neuro-no-justification",
         "floor-text-contrast",
+        "craft-nested-radius",
+        "tells-emoji-icons",
+        "tells-all-centered",
+        "tells-flat-heading-weight",
       ];
       assert.equal(report.scenarios.length, 6);
       for (const scenario of report.scenarios) {

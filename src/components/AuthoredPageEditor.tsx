@@ -28,6 +28,7 @@ import { getBrowserOwnerId } from "@/lib/browser-storage";
 import { useUser } from "@/hooks/useSession";
 import { useExportReceipt } from "@/hooks/useExportReceipt";
 import { ExportReceipt } from "@/components/ExportReceipt";
+import { ArtAndScienceMeter } from "@/components/ArtAndScienceMeter";
 
 const DECISION_RECORD_MAX_BYTES = 200_000;
 
@@ -489,6 +490,13 @@ export function AuthoredPageEditor({
               Check a rendered page <ArrowUpRight size={13} />
             </Link>
           </div>
+          <ArtAndScienceMeter
+            tokens={tokens}
+            content={content}
+            settings={settings}
+            onSettings={onSettings}
+            onContent={onContent}
+          />
         </aside>
         <div className="authored-preview-area">
           <div className="authored-preview-toolbar">

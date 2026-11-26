@@ -6,6 +6,7 @@ import {
   type Direction,
   type Tokens,
 } from "./design";
+import { tasteAlignmentBonus, type TastePreferences } from "./art-and-science";
 import { evaluate, fixContrast, type Purpose } from "./engine";
 import { GALLERY } from "./gallery";
 import { matchDirections } from "./matcher";
@@ -45,11 +46,13 @@ export function createLocalDirections(
   brief: string,
   purpose: Purpose = DEFAULT_PURPOSE,
   brand?: string,
+  preferences?: TastePreferences,
 ): {
   content: Content;
   directions: Direction[];
 } {
-  const matches = matchDirections(brief, GALLERY, 6);
+  const matchQuery = [brief, preferences?.portrait?.inspiration ?? ""].filter(Boolean).join(" ");
+  const matches = matchDirections(matchQuery, GALLERY, 6);
   const matched = new Map(matches.map((match) => [match.item.id, match]));
   const fallbacks = FALLBACKS.flatMap((id) => GALLERY.find((item) => item.id === id) ?? []);
   const seen = new Set<string>();
@@ -59,27 +62,35 @@ export function createLocalDirections(
       seen.add(item.id);
       return true;
     })
-    .map((item, order) => ({ item, order, suitability: evaluate(purpose, item.direction.tokens) }))
+    .map((item, order) => {
+      const suitability = evaluate(purpose, item.direction.tokens);
+      const taste = tasteAlignmentBonus(item.direction.tokens, preferences);
+      return { item, order, suitability, taste };
+    })
     .sort(
       (a, b) =>
         Number(a.suitability.blocked) - Number(b.suitability.blocked) ||
         Number(matched.has(b.item.id)) - Number(matched.has(a.item.id)) ||
-        b.suitability.score - a.suitability.score ||
+        b.suitability.score + b.taste.bonus - (a.suitability.score + a.taste.bonus) ||
         a.order - b.order,
     );
   const fingerprints = new Set<string>();
   const directions: Direction[] = [];
-  for (const { item } of candidates) {
+  for (const { item, taste } of candidates) {
     const tokens = readableDirection(item.direction.tokens);
     const key = JSON.stringify(tokens);
     if (fingerprints.has(key)) continue;
     fingerprints.add(key);
     const match = matched.get(item.id);
+    const tasteNote =
+      taste.reasons.length > 0
+        ? ` Matches your saved preferences (${taste.reasons.join(", ")}).`
+        : "";
     directions.push({
       ...item.direction,
       why: match
-        ? `Selected from the design library for: ${match.because.slice(0, 4).join(", ")}. ${item.direction.why}`
-        : `A starting point from the design library. ${item.direction.why}`,
+        ? `Selected from the design library for: ${match.because.slice(0, 4).join(", ")}.${tasteNote} ${item.direction.why}`
+        : `A starting point from the design library.${tasteNote} ${item.direction.why}`,
       tokens,
     });
     if (directions.length === 3) break;
@@ -100,9 +111,9 @@ type Variant = { label: string; why: string; patch: Partial<Tokens> };
 const VARIANTS: Record<string, Variant[]> = {
   palette: [
     {
-      label: "Warm paper",
-      why: "Warm backgrounds with dark, quiet text.",
-      patch: { bg: "#f5f1e8", surface: "#fffdf8", ink: "#232821", muted: "#53594e" },
+      label: "Crisp mist",
+      why: "A calm blue-green mist ground with crisp white cards and deep forest ink.",
+      patch: { bg: "#f6faf9", surface: "#ffffff", ink: "#14211e", muted: "#475854" },
     },
     {
       label: "Clean daylight",
@@ -241,6 +252,7 @@ export function buildLocalOptions(
   stepId: string,
   input: Tokens,
   purpose: Purpose = DEFAULT_PURPOSE,
+  preferences?: TastePreferences,
 ): LocalOption[] {
   const step = STEPS.find((candidate) => candidate.id === stepId);
   if (!step) throw new Error(`Unknown design step: ${stepId}`);
@@ -251,15 +263,19 @@ export function buildLocalOptions(
   const fingerprint = (value: Tokens) => JSON.stringify(step.fields.map((field) => value[field]));
   const seen = new Set([fingerprint(tokens)]);
   const variants = (VARIANTS[stepId] ?? [])
-    .map((variant, order) => ({
-      variant,
-      order,
-      suitability: evaluate(purpose, normalizeTokens({ ...tokens, ...variant.patch })),
-    }))
+    .map((variant, order) => {
+      const candidateTokens = normalizeTokens({ ...tokens, ...variant.patch });
+      return {
+        variant,
+        order,
+        suitability: evaluate(purpose, candidateTokens),
+        taste: tasteAlignmentBonus(candidateTokens, preferences),
+      };
+    })
     .sort(
       (a, b) =>
         Number(a.suitability.blocked) - Number(b.suitability.blocked) ||
-        b.suitability.score - a.suitability.score ||
+        b.suitability.score + b.taste.bonus - (a.suitability.score + a.taste.bonus) ||
         a.order - b.order,
     );
   for (const { variant } of variants) {

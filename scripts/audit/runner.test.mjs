@@ -5,10 +5,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadChecks, serveLocalFile, SCENARIOS } from "../north-star-audit.mjs";
 
-test("loads ten standalone ES2022 functions without a runtime TypeScript helper", async () => {
+test("loads fourteen standalone ES2022 functions without a runtime TypeScript helper", async () => {
   const checks = await loadChecks();
-  assert.equal(checks.length, 10);
-  assert.equal(new Set(checks.map((check) => check.ruleId)).size, 10);
+  assert.equal(checks.length, 14);
+  assert.equal(new Set(checks.map((check) => check.ruleId)).size, 14);
   for (const check of checks) {
     assert.match(check.source, /^function check/);
     assert.doesNotMatch(check.source, /\b(?:import|export|Finding|__awaiter|__spreadArray)\b/);

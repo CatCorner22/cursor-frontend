@@ -17,9 +17,10 @@ describe("quality workbench evidence", () => {
   it("finds static sample defects without pretending layout checks ran", () => {
     render(<QualityWorkbench />);
     fireEvent.click(screen.getByRole("button", { name: "Flawed sample" }));
-    expect(screen.getByRole("heading", { name: "3 findings to work through." })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "4 findings to work through." })).toBeTruthy();
     expect(screen.getByText("Native autoplay attribute present")).toBeTruthy();
-    expect(screen.getByRole("tab", { name: /Not measured 7/ })).toBeTruthy();
+    expect(screen.getByText(/Emoji character in/)).toBeTruthy();
+    expect(screen.getByRole("tab", { name: /Not measured 10/ })).toBeTruthy();
     expect(screen.queryByText(/1600px content/)).toBeNull();
   });
   it("identifies stale results and clears the editor and receipt together", () => {

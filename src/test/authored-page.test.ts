@@ -397,7 +397,7 @@ describe("authored page export", () => {
   });
 
   it.each(["glow", "gloss"] as const)(
-    "discloses omitted secondary colors, glass surfaces, and %s buttons",
+    "renders selected secondary colors, glass surfaces, %s buttons, and stars texture in CSS without omissions",
     (buttonFinish) => {
       const selected = normalizeTokens({
         ...tokens,
@@ -407,12 +407,15 @@ describe("authored page export", () => {
         texture: "stars",
       });
       const result = buildAuthoredPage(selected, content, options);
-      const note = result.readiness.find((item) => item.id === "finish-omissions");
-      expect(note?.message).toContain("second accent #005577");
-      expect(note?.message).toContain("glass card finish");
-      expect(note?.message).toContain(`${buttonFinish} button finish`);
-      expect(note?.message).toContain("stars background texture");
-      expect(result.files["README.txt"]).toContain(note!.message);
+      expect(result.readiness.map((item) => item.id)).not.toContain("finish-omissions");
+      expect(result.css).toContain("--accent-2: #005577;");
+      expect(result.css).toContain("backdrop-filter: blur(14px)");
+      if (buttonFinish === "glow") {
+        expect(result.css).toContain("color-mix(in oklch, var(--accent) 48%, transparent)");
+      } else {
+        expect(result.css).toContain("linear-gradient(180deg, rgb(255 255 255 / 0.24)");
+      }
+      expect(result.css).toContain("radial-gradient(circle at 22% 81%");
       expect(selected).toEqual(
         normalizeTokens({
           ...tokens,
@@ -425,15 +428,14 @@ describe("authored page export", () => {
     },
   );
 
-  it("discloses a glow texture and any composition override without claiming an exact layout match", () => {
+  it("renders a glow texture and discloses any composition override without claiming an exact layout match", () => {
     const result = buildAuthoredPage(
       normalizeTokens({ ...tokens, heroLayout: "poster", texture: "glow" }),
       content,
       options,
     );
-    expect(result.readiness.find((item) => item.id === "finish-omissions")?.message).toContain(
-      "glow background texture",
-    );
+    expect(result.readiness.map((item) => item.id)).not.toContain("finish-omissions");
+    expect(result.css).toContain("radial-gradient(ellipse 65% 85% at 75% 0%");
     expect(result.readiness.find((item) => item.id === "composition-layout")?.message).toContain(
       "instead of the selected poster hero arrangement",
     );

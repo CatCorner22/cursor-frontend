@@ -37,12 +37,17 @@ export const craftRules: RuleRecord[] = [
     appliesWhen:
       "The check inspects text-wrap declarations; a person must judge the actual line breaks and browser support.",
   },
-  craft(
-    "craft-nested-radius",
-    "Make an inner rounded corner follow its outer corner minus the space between them.",
-    "Unrelated curves inside one another can leave visibly uneven corner spacing.",
-    "For nested rounded boxes, compare inner radius with max(0, outer radius minus padding), then judge border thickness and optical exceptions.",
-  ),
+  {
+    ...craft(
+      "craft-nested-radius",
+      "Make an inner rounded corner follow its outer corner minus the space between them.",
+      "Unrelated curves inside one another can leave visibly uneven corner spacing.",
+      "For nested rounded boxes, compare inner radius with max(0, outer radius minus padding), then judge border thickness and optical exceptions.",
+    ),
+    check: { kind: "page-check", fn: "checkNestedRadius" },
+    appliesWhen:
+      "The check compares directly nested rounded boxes within ordinary inset padding; pill controls and deliberate optical exceptions require human review.",
+  },
   craft(
     "craft-icon-alignment",
     "Size icons for their neighboring text and align them by their visible shape.",

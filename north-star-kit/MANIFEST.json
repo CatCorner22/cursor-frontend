@@ -270,11 +270,11 @@
     {
       "ruleId": "craft-nested-radius",
       "group": "craft",
-      "checkKind": "person",
-      "functionName": null,
-      "needsRealBrowser": null,
-      "fixture": null,
-      "controlFixture": null
+      "checkKind": "page-check",
+      "functionName": "checkNestedRadius",
+      "needsRealBrowser": true,
+      "fixture": "fixtures/flawed.html",
+      "controlFixture": "fixtures/good.html"
     },
     {
       "ruleId": "craft-icon-alignment",
@@ -378,20 +378,20 @@
     {
       "ruleId": "tells-all-centered",
       "group": "craft",
-      "checkKind": "person",
-      "functionName": null,
-      "needsRealBrowser": null,
-      "fixture": null,
-      "controlFixture": null
+      "checkKind": "page-check",
+      "functionName": "checkCenteredProse",
+      "needsRealBrowser": true,
+      "fixture": "fixtures/flawed.html",
+      "controlFixture": "fixtures/good.html"
     },
     {
       "ruleId": "tells-emoji-icons",
       "group": "craft",
-      "checkKind": "person",
-      "functionName": null,
-      "needsRealBrowser": null,
-      "fixture": null,
-      "controlFixture": null
+      "checkKind": "page-check",
+      "functionName": "checkEmojiIcons",
+      "needsRealBrowser": false,
+      "fixture": "fixtures/flawed.html",
+      "controlFixture": "fixtures/good.html"
     },
     {
       "ruleId": "tells-uniform-surfaces",
@@ -423,11 +423,11 @@
     {
       "ruleId": "tells-flat-heading-weight",
       "group": "craft",
-      "checkKind": "person",
-      "functionName": null,
-      "needsRealBrowser": null,
-      "fixture": null,
-      "controlFixture": null
+      "checkKind": "page-check",
+      "functionName": "checkHeadingHierarchy",
+      "needsRealBrowser": true,
+      "fixture": "fixtures/flawed.html",
+      "controlFixture": "fixtures/good.html"
     }
   ],
   "scriptedWalks": "data/states.ts#scriptedWalks"

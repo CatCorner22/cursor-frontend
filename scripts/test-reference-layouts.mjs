@@ -77,8 +77,9 @@ try {
   };
   const output = [];
   const requests = [];
+  const { resolveChromiumExecutable } = await import("./browser-engine.mjs");
   browser = await chromium.launch({
-    executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
+    executablePath: resolveChromiumExecutable(),
     headless: true,
     args: ["--no-sandbox"],
   });

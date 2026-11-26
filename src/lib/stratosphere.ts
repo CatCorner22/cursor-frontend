@@ -581,20 +581,6 @@ function outputLimitations(input: StratosphereInput): StratosphereIssue[] {
     );
   if (authored) {
     const t = input.tokens;
-    const omitted = [
-      t.accent2 ? "tokens.accent2" : "",
-      t.card === "glass" ? "tokens.card" : "",
-      ["glow", "gloss"].includes(t.buttonFinish ?? "") ? "tokens.buttonFinish" : "",
-      ["glow", "stars"].includes(t.texture) ? "tokens.texture" : "",
-    ].filter(Boolean);
-    if (omitted.length)
-      result.push(
-        note(
-          "authored-omissions",
-          `The authored renderer does not apply these retained choices: ${omitted.join(", ")}. They remain in the saved design; this tool does not silently remove them.`,
-          omitted,
-        ),
-      );
     if (layoutFor[input.page.composition] !== t.heroLayout)
       result.push(
         note(
@@ -619,11 +605,11 @@ function outputLimitations(input: StratosphereInput): StratosphereIssue[] {
           ["page.composition", "tokens.radius", "tokens.buttonStyle"],
         ),
       );
-    if (["grain", "grid"].includes(t.texture))
+    if (t.texture !== "none")
       result.push(
         note(
           "texture-interpretation",
-          "Authored grain is a dotted visual border; grid decorates the visual surface. These details may be absent or covered when there is no visual or a full-cover owner image.",
+          "Decorative textures render on visual and header atmosphere layers so they never sit behind reading text; an owner cover image can obscure the visual texture layer.",
           ["tokens.texture", "page.composition", "page.imageId"],
         ),
       );

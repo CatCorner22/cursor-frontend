@@ -19,6 +19,10 @@
     #bad-alignment { text-align: justify; max-width: 36rem; }
     #bad-contrast { color: #bbbbbb; background: #ffffff; }
     #bad-overflow { width: 1600px; border-bottom: 1px solid #172a26; }
+    #bad-nested-outer { border: 1px solid #172a26; border-radius: 8px; padding: 14px; max-width: 26rem; margin-block: 12px; }
+    #bad-nested-radius { border: 1px solid #172a26; border-radius: 24px; padding: 10px; }
+    #bad-centered { text-align: center; max-width: 34rem; }
+    #bad-flat-heading { font-size: 2em; font-weight: 700; }
   </style>
 </head>
 <body>
@@ -35,6 +39,10 @@
     <h2 id="bad-wrap" data-defect="craft-text-wrap">A heading with ordinary wrapping instead of balanced lines</h2>
     <p id="bad-alignment" data-defect="neuro-no-justification">This paragraph uses justified alignment, stretching the gaps between words and making the rhythm of reading less predictable.</p>
     <p id="bad-contrast" data-defect="floor-text-contrast">This text deliberately has too little contrast.</p>
+    <div id="bad-nested-outer"><div id="bad-nested-radius" data-defect="craft-nested-radius">An inner box whose corner radius bulges past its outer container.</div></div>
+    <button id="bad-emoji" data-defect="tells-emoji-icons" type="button">🚀 Launch faster</button>
+    <p id="bad-centered" data-defect="tells-all-centered">This long centered reading passage deliberately spans multiple sentences without a consistent left margin, forcing the reader to hunt for a new starting edge on every single line of prose.</p>
+    <h2 id="bad-flat-heading" data-defect="tells-flat-heading-weight">A section heading with the exact same visual emphasis as the main heading</h2>
   </main>
 </body>
 </html>

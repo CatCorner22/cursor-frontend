@@ -17,6 +17,7 @@ import { IntegrationChoice } from "@/components/IntegrationChoice";
 import { AI_SPENDING_ENABLED } from "@/lib/ai-policy";
 import { hasCloudBackend } from "@/lib/runtime-config";
 import { createLocalDirections, buildLocalOptions } from "@/lib/local-design";
+import { recommendedCompositionFor } from "@/lib/art-and-science";
 import {
   readStudioRecoveries,
   restoreStudioSave,
@@ -585,7 +586,10 @@ function Brief({ s, update }: P) {
                 taste: profileText(readProfile()),
               },
             })
-          : createLocalDirections(s.brief, s.purpose);
+          : createLocalDirections(s.brief, s.purpose, undefined, {
+              portrait: readProfile(),
+              taste: parseTaste(focusLocalStorage.getItem(TASTE_KEY)),
+            });
       if (id !== req.current) return; // cancelled
       update({
         stage: "directions",
@@ -611,7 +615,10 @@ function Brief({ s, update }: P) {
       stage: mode,
       brief: g.brief,
       content: g.content,
-      page: { ...DEFAULT_PAGE_SETTINGS },
+      page: {
+        ...DEFAULT_PAGE_SETTINGS,
+        composition: recommendedCompositionFor(g.direction.tokens.heroLayout, s.purpose.reading),
+      },
       directions: [g.direction],
       direction: g.direction.name,
       tokens: g.direction.tokens,
@@ -751,6 +758,10 @@ function Directions({ s, update }: P) {
                 stage: "exam",
                 direction: d.name,
                 tokens: d.tokens,
+                page: {
+                  ...s.page,
+                  composition: recommendedCompositionFor(d.tokens.heroLayout, s.purpose.reading),
+                },
                 stepIndex: 0,
                 picks: [],
                 history: [],
@@ -838,7 +849,12 @@ function Exam({ s, update }: P) {
                 history,
               },
             })
-          : { options: buildLocalOptions(step.id, s.tokens!, s.purpose) };
+          : {
+              options: buildLocalOptions(step.id, s.tokens!, s.purpose, {
+                portrait: readProfile(),
+                taste: parseTaste(focusLocalStorage.getItem(TASTE_KEY)),
+              }),
+            };
       if (id !== req.current) return; // cancelled
       update({
         cache: { ...s.cache, [step.id]: r.options },
