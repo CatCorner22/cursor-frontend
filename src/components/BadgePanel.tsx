@@ -79,7 +79,7 @@ function ConnectedBadgePanel({ tokens, picks = [], brand = "" }: BadgeProps) {
       <p className="mt-2 text-sm text-muted-foreground">
         Once your site is live, Focus measures the page and up to 9 pages it links to. If every page
         carries this design's signed code, scores 80 or more, has no serious problems and uses all
-        five Vision colors and fonts, you get a dated badge with a public proof page. Focus
+        five design colors and fonts, you get a dated badge with a public proof page. Focus
         re-checks it every week.
       </p>
       {!user ? (

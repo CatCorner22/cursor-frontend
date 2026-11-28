@@ -356,7 +356,7 @@ export function fitterBrief(
       "",
     );
   if (mismatches.length)
-    lines.push("## Match the Vision exactly", ...mismatches.map((m) => `- Use ${m}`), "");
+    lines.push("## Match the design plan exactly", ...mismatches.map((m) => `- Use ${m}`), "");
   lines.push(
     "## Done when",
     "- Every item above is fixed.",

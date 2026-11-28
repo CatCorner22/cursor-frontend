@@ -31,7 +31,7 @@ export function badgeReasons(c: BadgeCheck): BadgeReason[] {
         ? `${c.highFails} serious problem${c.highFails === 1 ? "" : "s"} found`
         : "No serious problems found",
     },
-    { ok: c.matched === 5, text: `${c.matched} of 5 Vision colors and fonts used` },
+    { ok: c.matched === 5, text: `${c.matched} of 5 design colors and fonts used` },
   ];
 }
 export const badgePasses = (c: BadgeCheck) => badgeReasons(c).every((r) => r.ok);

@@ -373,12 +373,12 @@ describe("Studio download receipts", () => {
 });
 
 describe("Studio clipboard evidence", () => {
-  it.each(["Copy Vision", "Copy message and Vision"])(
+  it.each(["Copy design plan", "Copy message and design plan"])(
     "credits an actual successful %s operation without a receipt prompt",
     async (name) => {
       mount();
-      await screen.findByRole("button", { name: "Copy Vision" });
-      if (name === "Copy message and Vision")
+      await screen.findByRole("button", { name: "Copy design plan" });
+      if (name === "Copy message and design plan")
         fireEvent.click(screen.getByText("What to say to Lovable, step by step"));
       fireEvent.click(screen.getByRole("button", { name }));
       await waitFor(() => expect(saved().savedHash).toBe(workHash(saved())));
@@ -390,7 +390,7 @@ describe("Studio clipboard evidence", () => {
   it("does not credit a failed clipboard operation", async () => {
     calls.clipboard.mockRejectedValue(new Error("Clipboard denied"));
     mount();
-    fireEvent.click(await screen.findByRole("button", { name: "Copy Vision" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Copy design plan" }));
     await waitFor(() => expect(calls.error).toHaveBeenCalledOnce());
     noCredit();
     expect(screen.queryByText("Copied ✓")).not.toBeInTheDocument();
@@ -409,7 +409,7 @@ describe("Studio clipboard evidence", () => {
       const job = deferred<void>();
       calls.clipboard.mockReturnValueOnce(job.promise);
       const app = mount();
-      fireEvent.click(await screen.findByRole("button", { name: "Copy Vision" }));
+      fireEvent.click(await screen.findByRole("button", { name: "Copy design plan" }));
       expect(calls.clipboard).toHaveBeenCalledOnce();
       if (change === "edit and return") {
         editHeadline("Temporary edit");

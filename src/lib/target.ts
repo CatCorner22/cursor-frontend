@@ -162,7 +162,7 @@ export function writeTargetDraft(
     if (parsed.error.issues.some((issue) => issue.message === SECRET_URL_MESSAGE))
       throw new Error(SECRET_URL_MESSAGE);
     throw new Error(
-      "These Target answers could not be saved. Check their lengths and remove hidden control characters.",
+      "These Download answers could not be saved. Check their lengths and remove hidden control characters.",
     );
   }
   let current: string | null;
@@ -170,16 +170,16 @@ export function writeTargetDraft(
     current = storage.getItem(TARGET_DRAFT_KEY);
   } catch {
     throw new Error(
-      "Your Target answers could not be saved because browser storage is unavailable. Keep this tab open or download your prepared plan.",
+      "Your Download answers could not be saved because browser storage is unavailable. Keep this tab open or download your prepared plan.",
     );
   }
   if (current !== expectedRaw)
     throw new Error(
-      "Saved Target answers changed in another tab. Reload them before saving; your current answers have not been applied.",
+      "Your saved Download answers changed in another tab. Reload them before saving; your current answers have not been applied.",
     );
   if (current !== null && !parseDraft(current))
     throw new Error(
-      "The saved Target draft is unreadable and has not been replaced. Keep your current answers in this tab while you recover the original.",
+      "The saved Download draft is unreadable and has not been replaced. Keep your current answers in this tab while you recover the original.",
     );
   const raw = JSON.stringify(parsed.data);
   try {
@@ -187,7 +187,7 @@ export function writeTargetDraft(
     if (storage.getItem(TARGET_DRAFT_KEY) !== raw) throw new Error("Write was not retained");
   } catch {
     throw new Error(
-      "Your Target answers could not be confirmed as saved. Keep this tab open and retry, or download your prepared plan.",
+      "Your Download answers could not be confirmed as saved. Keep this tab open and retry, or download your prepared plan.",
     );
   }
   return raw;
@@ -203,12 +203,12 @@ export function targetStepIssues(
     if (parsed.error.issues.some((issue) => issue.message === SECRET_URL_MESSAGE))
       return [SECRET_URL_MESSAGE];
     return [
-      "Some Target answers are unreadable or too long. Shorten them and remove hidden control characters before continuing.",
+      "Some Download answers are unreadable or too long. Shorten them and remove hidden control characters before continuing.",
     ];
   }
   const issues: string[] = [];
   if ((step === 0 || step === 3) && !entries.some((entry) => entry.id === draft.designId))
-    issues.push("Choose a saved design from My designs before preparing a trial.");
+    issues.push("Choose a saved design from Saved before preparing a trial.");
   if (step === 1 || step === 3) {
     if (!draft.page.trim()) issues.push("Name the one page or screen you want to work on.");
     if (!draft.improvement.trim())
@@ -241,11 +241,11 @@ const PLATFORM_LABELS: Record<TargetPlatform, string> = {
 function platformInspection(draft: TargetDraft): string {
   switch (draft.platform) {
     case "react":
-      return "Inspect the repository without changing files first. Identify the actual framework and version, package manager, build and test commands, routes, authentication boundaries and styling approach. Preserve uncommitted work. Use a separate branch and an isolated preview with test data and sandbox services. Do not assume React and Next.js use the same structure. Target has not connected to GitHub or inspected the repository.";
+      return "Inspect the repository without changing files first. Identify the actual framework and version, package manager, build and test commands, routes, authentication boundaries and styling approach. Preserve uncommitted work. Use a separate branch and an isolated preview with test data and sandbox services. Do not assume React and Next.js use the same structure. Focus has not connected to GitHub or inspected the repository.";
     case "lovable":
-      return "Identify the actual Lovable project, its current working version and how a duplicate or isolated branch can be previewed. Preserve its existing components, managed database and settings. Do not publish, change secrets or recreate the project. Confirm the available preview workflow with the owner; Target has not connected to Lovable.";
+      return "Identify the actual Lovable project, its current working version and how a duplicate or isolated branch can be previewed. Preserve its existing components, managed database and settings. Do not publish, change secrets or recreate the project. Confirm the available preview workflow with the owner; Focus has not connected to Lovable.";
     case "wordpress":
-      return "Identify the WordPress theme, editor or page builder, plugins and existing custom CSS without changing them. Use a staging copy with test accounts and disabled production messages/payments. Do not edit the parent theme, install plugins or replace site-wide styles. Ask a developer to confirm a compatible scoped styling approach before continuing; Target has not connected to WordPress.";
+      return "Identify the WordPress theme, editor or page builder, plugins and existing custom CSS without changing them. Use a staging copy with test accounts and disabled production messages/payments. Do not edit the parent theme, install plugins or replace site-wide styles. Ask a developer to confirm a compatible scoped styling approach before continuing; Focus has not connected to WordPress.";
     case "choose":
       return "Identify the actual platform, framework or page builder and its existing styling and test setup. Explain the compatible backup and isolated preview workflow in plain language, then stop for the owner's agreement before implementation. Do not guess the platform, create a replacement app or assume any service is connected.";
   }
@@ -259,7 +259,9 @@ const HANDOFF_BOUNDARY =
 export function targetPrompts(draft: TargetDraft, entry: LibraryEntry): TargetPrompt[] {
   if (targetStepIssues(draft, 3, [entry]).length) return [];
   const existing = draft.integration === "existing";
-  const selectedDesign = existing ? literal(entry.title, 120) : "the saved Vision in DESIGN.md";
+  const selectedDesign = existing
+    ? literal(entry.title, 120)
+    : "the saved design plan in DESIGN.md";
   const scope = `Selected saved design: ${selectedDesign}. Page or screen: ${literal(draft.page, TARGET_LIMITS.page)}. Desired visible improvement: ${literal(draft.improvement, TARGET_LIMITS.improvement)}.`;
   const preserve = existing
     ? "Keep every existing word, image, route, link destination, control, validation rule, permission, data call and working behavior. Do not replace customer copy with the design preview's sample content. Do not overwrite existing rules, configuration or styles; do not upgrade dependencies. If the requested visual improvement conflicts with preservation, leave that part unchanged and report it."
@@ -292,7 +294,7 @@ export function targetPrompts(draft: TargetDraft, entry: LibraryEntry): TargetPr
     {
       id: "release",
       title: "Ask the owner to review the release",
-      text: `Prepare the review package for ${selectedDesign}: the exact revision and file diff, isolated preview, before/after views, visitor-task results, unresolved issues, untested areas and demonstrated rollback instructions. Preview supplied by the owner: ${literal(draft.preview, TARGET_LIMITS.preview)}.\n\nStop for the owner's explicit approval of the tested changes and rollback plan. Only after approval, use the team's own pull request and release workflow${draft.platform === "react" ? " in GitHub" : ""}. Target does not open a pull request, merge, deploy or apply changes. After an approved release, the owner or developer must check the published page and important journeys using safe test accounts. Record remaining limits honestly; this prepared pack is not launch certification.`,
+      text: `Prepare the review package for ${selectedDesign}: the exact revision and file diff, isolated preview, before/after views, visitor-task results, unresolved issues, untested areas and demonstrated rollback instructions. Preview supplied by the owner: ${literal(draft.preview, TARGET_LIMITS.preview)}.\n\nStop for the owner's explicit approval of the tested changes and rollback plan. Only after approval, use the team's own pull request and release workflow${draft.platform === "react" ? " in GitHub" : ""}. Focus does not open a pull request, merge, deploy or apply changes. After an approved release, the owner or developer must check the published page and important journeys using safe test accounts. Record remaining limits honestly; this prepared pack is not launch certification.`,
     },
   ];
 }
@@ -324,7 +326,7 @@ export async function prepareTargetPack(draft: TargetDraft, entry: LibraryEntry)
       throw new Error("Oversized design");
   } catch {
     throw new TargetPreparationError([
-      "This saved design cannot be prepared safely. Reopen it in My designs and save a readable, bounded design first.",
+      "This saved design cannot be prepared safely. Reopen it in Saved and save a readable, bounded design first.",
     ]);
   }
   const tokens = normalizeTokens(entry.state.tokens);
@@ -343,7 +345,7 @@ export async function prepareTargetPack(draft: TargetDraft, entry: LibraryEntry)
         ? entry.state["direction"]
         : draft.integration === "existing"
           ? entry.title
-          : "Selected saved Vision",
+          : "Selected saved design",
     tokens,
     picks,
     tool: draft.platform === "lovable" ? "Lovable" : "Human developer",
@@ -352,12 +354,12 @@ export async function prepareTargetPack(draft: TargetDraft, entry: LibraryEntry)
     nav: typeof entry.state["nav"] === "string" ? entry.state["nav"] : undefined,
   });
   const prompts = targetPrompts(draft, entry);
-  const contextual = `\n\n## Target — prepared trial plan\n\nPrepared for a trial. ${HANDOFF_BOUNDARY}\n\nPlatform guidance: ${PLATFORM_LABELS[draft.platform]}. ${draft.integration === "new" ? "Use a new, empty separate project. This is a specification, not a finished app." : "Restyle one existing page while preserving its original content and behavior."}\n\n${prompts.map((prompt, index) => `### ${index + 1}. ${prompt.title}\n\n${prompt.text}`).join("\n\n")}\n`;
+  const contextual = `\n\n## Focus Download — prepared trial plan\n\nPrepared for a trial. ${HANDOFF_BOUNDARY}\n\nPlatform guidance: ${PLATFORM_LABELS[draft.platform]}. ${draft.integration === "new" ? "Use a new, empty separate project. This is a specification, not a finished app." : "Restyle one existing page while preserving its original content and behavior."}\n\n${prompts.map((prompt, index) => `### ${index + 1}. ${prompt.title}\n\n${prompt.text}`).join("\n\n")}\n`;
   const markdown = prescription + contextual;
   // Leave room below buildPack's hard 60k budget; never clip the prepared plan.
   if (markdown.length > MAX_HANDOFF_LENGTH)
     throw new TargetPreparationError([
-      `The prepared plan is too long for one ZIP. Nothing was cut; your answers remain here. Use “Download these answers” to keep a copy. In a separate tab, open this saved Vision from My designs in Studio. Choose “${draft.integration === "new" ? "A new site or app" : "Restyle my existing site or app"}” to match this trial. Expand “Design specification & handoff tools” if shown, then use “Download DESIGN.md” for the complete specification. Give that file and each prompt under “Your next conversations” below to your developer separately; the specification alone does not include this Target trial plan.`,
+      `The prepared plan is too long for one ZIP. Nothing was cut; your answers remain here. Use “Download these answers” to keep a copy. In a separate tab, open this saved design from Saved in the studio. Choose “${draft.integration === "new" ? "A new site or app" : "Restyle my existing site or app"}” to match this trial. Expand “Design specification & handoff tools” if shown, then use “Download DESIGN.md” for the complete specification. Give that file and each prompt under “Your next conversations” below to your developer separately; the specification alone does not include this Download trial plan.`,
     ]);
   return buildPack(markdown, tokens, entry.state.content.brand, undefined, draft.integration);
 }

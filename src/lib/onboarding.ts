@@ -12,8 +12,8 @@ export const ONBOARDING_STEPS = [
       "Focus helps you choose a visual direction, review a public page, and prepare a design handoff. You keep control of your project and its release.",
     tasks: [
       "For a new project, explore the Design studio and choose a direction. For a working app or website, follow the existing-project path in this guide.",
-      "Your design plan is called Vision. Target helps you prepare a saved design for a real project. Horizon shows project progress and next steps. Telescope holds advanced build inspection and test-planning tools.",
-      "You can open the tools as you go and return to this guide. Opening the guide does not replace your current design.",
+      "Focus has five steps: Plan, Design, Refine, Check and Download. Download helps you prepare a saved design for a real project. Progress shows next steps, and Inspect a build looks inside a built file and helps you plan tests.",
+      "You can open any step as you go and return to this guide. Opening the guide does not replace your current design.",
       "Reading a guide is preparation, not proof that a project is ready. Your own app still needs testing before changes go live.",
     ],
   },
@@ -28,7 +28,7 @@ export const ONBOARDING_STEPS = [
       "Save a named backup or commit, including uncommitted work. Keep the original project and write down the backup name or commit hash.",
       "In your own host or coding tool, create an isolated preview. Disconnect production credentials, webhooks, email delivery and payment services; use test accounts, sandbox services and test data.",
       "List your routes and important tasks: sign-in, forms, navigation, saving, checkout and role permissions where applicable. Record their working behavior and before screenshots on desktop and phone.",
-      "If you already have Focus designs, open My designs and choose Back up library. A Focus library backup does not back up your website's source or database.",
+      "If you already have Focus designs, open Saved and choose Back up library. A Focus library backup does not back up your website's source or database.",
     ],
   },
   {
@@ -48,15 +48,15 @@ export const ONBOARDING_STEPS = [
   {
     id: "design",
     shortTitle: "Choose a direction",
-    title: "Give your existing project a clear Vision.",
+    title: "Give your existing project a clear design.",
     reverie: "A little color, a little clarity. Still your project.",
     summary:
       "In the Design studio, under Where will this design go?, choose Restyle my existing site or app. Opening the studio keeps your current work; the guide does not reset it or switch its mode for you.",
     tasks: [
       "Describe the actual business, audience and main visitor task. Keep real customer copy and working functionality in the original app.",
       "Choose a direction, answer the design questions, and review your choices. The preview is a style study; its sample text and navigation are not replacements for customer content.",
-      "Continue to Vision. Check that Restyle my existing site or app is still selected before copying instructions or downloading a pack.",
-      "If you are editing a different saved design, finish or back up that work before deliberately starting another. Use My designs to reopen a saved design.",
+      "Continue to your design. Make sure Restyle my existing site or app is still selected before copying instructions or downloading a pack.",
+      "If you are editing a different saved design, finish or back up that work before deliberately starting another. Use Saved to reopen a saved design.",
     ],
   },
   {
@@ -65,9 +65,9 @@ export const ONBOARDING_STEPS = [
     title: "Take the right pieces with you.",
     reverie: "Packed with care. Let's check the label together.",
     summary:
-      "Open Target to choose a saved design and answer a few questions about your project, visitor tasks, backup and trial. You can also download an existing-site pack from Vision, under Design specification & handoff tools.",
+      "Open Download to choose a saved design and answer a few questions about your project, visitor tasks, backup and trial. You can also download an existing-site pack from your design, under Design specification & handoff tools.",
     tasks: [
-      "In Target, choose Restyle an existing app or website. Describe one visible improvement and the tasks that must keep working. Its project-specific prompts and design pack prepare the trial; they do not apply changes for you.",
+      "In Download, choose Restyle an existing app or website. Describe one visible improvement and the tasks that must keep working. Its project-specific prompts and design pack prepare the trial; they do not apply changes for you.",
       "Extract the ZIP into a new, empty location. It contains a focus-restyle folder. If that folder already exists in the destination project, stop and choose a fresh name; never merge over existing files.",
       "Read START-HERE.md, PRESERVE.md and UNDO.md inside the pack before asking your coding tool to change anything.",
       "Give the tool DESIGN.md and FOCUS-RULES.md, then use What to say to your tool, step by step in Focus. Append any optional rule reminder; never replace existing customer rules or configuration.",

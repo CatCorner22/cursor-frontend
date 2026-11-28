@@ -706,8 +706,8 @@ export function SourceTrialPanel({
         >
           <p>{error}</p>
           <p>
-            Your Target answers and project files are unchanged. You can replace the source files or
-            use the ordinary design handoff.
+            Your Download answers and project files are unchanged. You can replace the source files
+            or use the ordinary design handoff.
           </p>
           <p>
             This adapter may not support the page’s format; that does not mean the app is broken.

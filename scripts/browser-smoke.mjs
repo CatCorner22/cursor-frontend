@@ -30,7 +30,7 @@ try {
   for (let i = 0; i < 3; i++)
     await page.getByRole("button", { name: "Choose 1", exact: true }).click();
   await page.getByRole("heading", { name: "Check your 3 answers" }).waitFor();
-  await page.getByRole("button", { name: "Create my Vision" }).click();
+  await page.getByRole("button", { name: "Create my design" }).click();
   await page.getByRole("button", { name: /Design specification.*handoff tools/ }).click();
   await page.getByText("Make the words yours", { exact: true }).click();
   await page.getByLabel("Business or project name").fill("Clay House");
@@ -63,7 +63,7 @@ try {
   await skipped.getByRole("button", { name: /WARM & ORGANIC Garden Ledger/ }).click();
   for (let i = 0; i < 3; i++)
     await skipped.getByRole("button", { name: "Skip", exact: true }).click();
-  await skipped.getByRole("button", { name: "Create my Vision" }).click();
+  await skipped.getByRole("button", { name: "Create my design" }).click();
   await skipped.getByRole("link", { name: "Focus home", exact: true }).click();
   await skipped.getByRole("button", { name: "Continue design", exact: true }).click();
   await skipped.getByRole("heading", { name: "See it. Use it. Take it with you." }).waitFor();
@@ -80,7 +80,7 @@ try {
   }));
   assert.equal(mobileWidths.viewport, mobileWidths.document);
   await mobile.screenshot({ path: "artifacts/home-mobile.png", fullPage: true });
-  await mobile.getByRole("link", { name: "Quality lab", exact: true }).click();
+  await mobile.getByRole("link", { name: "Check", exact: true }).click();
   await mobile.getByRole("button", { name: "Flawed sample", exact: true }).click();
   await mobile.getByRole("button", { name: "Check this HTML", exact: true }).click();
   await mobile.getByRole("heading", { name: "3 findings to work through." }).waitFor();

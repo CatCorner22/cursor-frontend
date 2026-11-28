@@ -166,8 +166,8 @@ export function HostedLibraryPanel({
         Your online library
       </h2>
       <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-        Save a private copy of the designs in My designs, including their images and saved history.
-        On another device, restore this copy to continue. Your unfinished studio draft and other
+        Save a private copy of the designs in Saved, including their images and saved history. On
+        another device, restore this copy to continue. Your unfinished studio draft and other
         browser settings stay in this browser.
       </p>
       {session.user ? (

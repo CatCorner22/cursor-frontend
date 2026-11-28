@@ -8,7 +8,7 @@ import { useDesignFonts } from "@/lib/useDesignFonts";
 import type { ReactNode } from "react";
 import type { Integration } from "@/lib/design";
 import { IntegrationChoice } from "./IntegrationChoice";
-import { ReverieArt } from "@/components/BrandArt";
+import { ReverieLook } from "@/components/BrandArt";
 
 const featured = ["purr-and-paper", "midnight-muse", "wildflower-hour"]
   .map((id) => GALLERY.find((g) => g.id === id)!)
@@ -47,13 +47,13 @@ export function StudioWelcome({
     <main id="main-content" className="studio-welcome studio-welcome--calm">
       <section id="start-design" className="start-design" aria-labelledby="start-title">
         <div>
-          <p className="eyebrow">Vision · your design direction</p>
+          <p className="eyebrow">Step 2 · Design</p>
           <h1 id="start-title">What should this page help people do?</h1>
           <p>
             Tell me who it is for, what they need, and the feeling you have in mind. We’ll find
             three starting points from the collection.
           </p>
-          <ReverieArt pose="library" />
+          <ReverieLook look="painter" size={150} className="studio-welcome-reverie" />
           <div className="local-method">
             <Sparkles size={18} />
             <span>

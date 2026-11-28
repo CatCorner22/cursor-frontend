@@ -2,6 +2,8 @@
 
 *Last updated: 17 Nov 2026. Written from the current source code.*
 
+> **Module names (Nov 2026):** the UI now uses plain verbs — Plan → Design → Refine → Check → Download, plus Saved; Progress, Inspect a build and How it works sit under More/Help. In this guide, “Vision” means the design specification the Design step produces (shown to users as “your design” or “design plan”). Retired UI names: Garden Path → Plan, Stratosphere → Refine, Quality lab → Check, Target → Download, My designs → Saved, Horizon → Progress, Telescope → Inspect a build. Code identifiers, routes and MCP tool names (e.g. `get_vision`) are unchanged.
+
 ---
 
 ## 1. What Focus is
@@ -13,7 +15,7 @@ It then closes the loop: **Check a site** measures the page that was actually bu
 **North Star:** beautiful, sophisticated, non-fungible frontend output, guided by an LLM but governed by deterministic, tested design rules.
 
 Key product principles:
-- Plain, literal language (no jargon; "Vision", "Check a site", "Redesign this site", "Report for a client").
+- Plain, literal language (no jargon; "Design", "Check a site", "Redesign this site", "Report for a client").
 - Measured evidence is always separated from AI opinion.
 - Works fully signed out (browser storage); an account adds cross-device sync.
 - Never ship unreadable text: contrast is re-checked after every change.

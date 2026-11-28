@@ -4,16 +4,21 @@ import { Button } from "./ui/button";
 export function Journey({ current }: { current: 0 | 1 | 2 | 3 }) {
   return (
     <nav
-      aria-label="Design journey"
+      aria-label="Where you are"
       className="mx-auto flex max-w-7xl flex-wrap items-center gap-3 border-b border-border px-5 py-3 text-xs md:px-10"
     >
-      {["Start", "Look", "Hand-off", "Proof"].map((name, i) => (
+      {["Plan", "Design", "Download", "Check the live site"].map((name, i) => (
         <span
           key={name}
           aria-current={i === current ? "step" : undefined}
           className={i === current ? "font-semibold text-foreground" : "text-muted-foreground"}
         >
-          {i + 1}. {name}
+          {i > 0 && (
+            <span aria-hidden="true" className="mr-3 text-muted-foreground">
+              →
+            </span>
+          )}
+          {name}
         </span>
       ))}
       {current === 2 && (

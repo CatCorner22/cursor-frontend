@@ -4,7 +4,7 @@ import { QualityWorkbench } from "@/components/QualityWorkbench";
 export const Route = createFileRoute("/quality")({
   head: () => ({
     meta: [
-      { title: "Quality lab — Focus" },
+      { title: "Check — measure your page with Focus" },
       {
         name: "description",
         content:

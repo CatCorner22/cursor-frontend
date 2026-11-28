@@ -135,7 +135,7 @@ describe("Garden home", () => {
     );
     visitStep("direction");
     expect(screen.getByText(/Your starting point: a new page/)).toBeVisible();
-    const navigation = screen.getByRole("navigation", { name: "Garden Path steps" });
+    const navigation = screen.getByRole("navigation", { name: "Plan steps" });
     expect(within(navigation).getAllByRole("button")).toHaveLength(9);
     expect(GARDEN_STEPS.map((step) => step.id)).toEqual(
       expect.arrayContaining([
@@ -371,11 +371,11 @@ describe("Garden home", () => {
     }
     expect(screen.getByRole("img", { name: "Reverie reading a map" })).toHaveAttribute(
       "src",
-      "/brand/reverie-map-guide.png",
+      "/brand/looks/map.png",
     );
     expect(screen.getByRole("img", { name: "Reverie walking with her kite" })).toHaveAttribute(
       "src",
-      "/brand/reverie-kite.png",
+      "/brand/looks/kite.png",
     );
     expect(document.querySelector(".garden-river")).toHaveAttribute(
       "src",

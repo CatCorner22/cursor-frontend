@@ -28,7 +28,7 @@ import { Journey } from "@/components/Journey";
 import { BeforeAfter } from "@/components/BeforeAfter";
 import { BadgePanel } from "@/components/BadgePanel";
 import { LiveVisionPanel } from "@/components/LiveVisionPanel";
-import { BrandLogo, ReverieArt } from "@/components/BrandArt";
+import { ReverieArt, ReverieLook } from "@/components/BrandArt";
 import { WaitLine } from "@/components/WaitLine";
 import { ReviewAnswers } from "@/components/ReviewAnswers";
 import { designId } from "@/lib/launch";
@@ -117,7 +117,8 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Focus — your point of view, by design" },
       {
         property: "og:description",
-        content: "Focus turns your taste, step by step, into a precise Vision for AI builders.",
+        content:
+          "Focus turns your taste, step by step, into a precise design plan for AI builders.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -271,7 +272,7 @@ function Studio({
       setPersistenceIssue("");
     } catch {
       setPersistenceIssue(
-        "Your current design is saved for refresh, but My designs could not be updated. Download your work before switching designs, or free some browser storage and retry.",
+        "Your current design is saved for refresh, but your Saved list could not be updated. Download your work before switching designs, or free some browser storage and retry.",
       );
     }
   }, [s, loaded, saveAttempt]);
@@ -386,7 +387,7 @@ function Studio({
           <>
             <div className="flex items-center gap-4">
               {workshop ? (
-                <span className="eyebrow">Stratosphere</span>
+                <span className="eyebrow">Step 3 · Refine</span>
               ) : (
                 <Progress stage={s.stage} step={s.stepIndex} total={questionCount(s.quick)} />
               )}
@@ -553,7 +554,7 @@ function Progress({ stage, step, total }: { stage: State["stage"]; step: number;
           ? `Question ${step + 1} of ${total}`
           : stage === "review"
             ? "Check your answers"
-            : "Vision";
+            : "Your design";
   return <span className="eyebrow">{label}</span>;
 }
 
@@ -1408,7 +1409,7 @@ function Rx({ s, update, ask }: P) {
         </button>
       )}
       <div hidden={showAuthored && !advanced} className="min-w-0 space-y-5">
-        <BrandLogo variant="vision" />
+        <ReverieLook look="painter" size={140} />
         <h2 className="font-display text-5xl leading-none">
           A clear direction.
           <br />
@@ -1480,8 +1481,9 @@ function Rx({ s, update, ask }: P) {
           <SkinBar id={s.libraryId} tokens={s.tokens} onChange={(tokens) => update({ tokens })} />
         )}
         <p className="text-muted-foreground">
-          Paste this <Term term="prescription">Vision</Term> into your AI builder. It carries every
-          decision, your reasons, measured contrast, and the craft rules generic AI pages skip.
+          Paste this <Term term="prescription">design plan</Term> into your AI builder. It carries
+          every decision, your reasons, measured contrast, and the craft rules generic AI pages
+          skip.
         </p>
 
         <label className="block text-sm">
@@ -1499,8 +1501,8 @@ function Rx({ s, update, ask }: P) {
           </select>
           <span className="mt-1 block text-xs text-muted-foreground">
             {integration === "existing"
-              ? "The Vision adds safe restyle steps for that tool. The pack adds rule lines you paste into your own rules file, plus a short version for small or local models."
-              : "The Vision adds instructions for that tool. The design pack also includes files for every major tool and a short version for small or local models."}
+              ? "The design plan adds safe restyle steps for that tool. The pack adds rule lines you paste into your own rules file, plus a short version for small or local models."
+              : "The design plan adds instructions for that tool. The design pack also includes files for every major tool and a short version for small or local models."}
           </span>
         </label>
         {(() => {
@@ -1515,7 +1517,7 @@ function Rx({ s, update, ask }: P) {
                   <li key={msg}>
                     <p className="text-xs text-muted-foreground">
                       {i === 0
-                        ? "1. Send first, with the Vision pasted after it"
+                        ? "1. Send first, with the design plan pasted after it"
                         : `${i + 1}. Send next`}
                     </p>
                     <p className="mt-1">{msg}</p>
@@ -1528,7 +1530,7 @@ function Rx({ s, update, ask }: P) {
                       {copied === `msg${i}`
                         ? "Copied ✓"
                         : i === 0
-                          ? "Copy message and Vision"
+                          ? "Copy message and design plan"
                           : "Copy message"}
                     </Button>
                   </li>
@@ -1570,7 +1572,7 @@ function Rx({ s, update, ask }: P) {
         </div>
         <div className="flex flex-wrap gap-2">
           <Button className="min-w-44" onClick={() => copy("rx", md)}>
-            {copied === "rx" ? "Copied ✓" : "Copy Vision"}
+            {copied === "rx" ? "Copied ✓" : "Copy design plan"}
           </Button>
           <Button
             variant="outline"

@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Sparkles, FlaskConical, Moon, Palette, Sun, Wand2 } from "lucide-react";
+import { useId, useMemo, useState } from "react";
+import { Sparkles, Eye, FlaskConical, Moon, Palette, Sun, Wand2 } from "lucide-react";
 import type { Content, Tokens } from "@/lib/design";
 import type { Purpose } from "@/lib/engine";
 import type { PageSettings } from "@/lib/page-settings";
@@ -8,9 +8,89 @@ import {
   splitRepeatedSubhead,
   type PillarDimension,
 } from "@/lib/art-and-science";
+import { auditCvdPalette } from "@/lib/cvd-and-gamut";
 import { compileColorScale } from "@/lib/oklch-scale";
 import { healVibeDesign, synthesizePolarityTwin, type RepairStep } from "@/lib/ui-self-healer";
 import { Button } from "@/components/ui/button";
+
+function ColorBlindCheck({ tokens }: { tokens: Tokens }) {
+  const headingId = useId();
+  const cvd = useMemo(
+    () =>
+      auditCvdPalette({
+        ink: tokens.ink,
+        background: tokens.bg,
+        accent: tokens.accent,
+        surface: tokens.surface,
+        muted: tokens.muted,
+      }),
+    [tokens.ink, tokens.bg, tokens.accent, tokens.surface, tokens.muted],
+  );
+  return (
+    <section aria-labelledby={headingId} className="space-y-2" data-testid="color-blind-check">
+      <h3 id={headingId} className="flex items-center gap-1.5 font-medium text-foreground">
+        <Eye size={14} aria-hidden="true" />
+        Color-blind check
+      </h3>
+      <p className="leading-relaxed text-muted-foreground">
+        How your text and accent read for people who see color differently. About 8% of men and 0.5%
+        of women have some red-green difference.
+      </p>
+      <ul className="space-y-2">
+        {cvd.simulations.map((sim) => (
+          <li
+            key={sim.type}
+            className="flex items-start gap-2.5 rounded border border-border bg-card p-2.5"
+          >
+            <span
+              aria-hidden="true"
+              className="inline-flex h-8 w-12 shrink-0 items-center justify-center gap-1 rounded border border-border text-[11px] font-semibold"
+              style={{ background: sim.palette.background, color: sim.palette.ink }}
+            >
+              Aa
+              <span
+                className="inline-block size-2.5 rounded-full"
+                style={{ background: sim.palette.accent }}
+              />
+            </span>
+            <div className="min-w-0 flex-1 space-y-0.5">
+              <div className="flex items-start justify-between gap-2">
+                <span className="font-medium text-foreground">{sim.label}</span>
+                <span
+                  className={`shrink-0 rounded border px-1.5 py-0.5 text-[11px] font-medium ${
+                    sim.pass
+                      ? "border-border bg-secondary text-secondary-foreground"
+                      : "border-destructive/40 bg-destructive/10 text-destructive"
+                  }`}
+                >
+                  {sim.pass ? "Pass" : "Needs attention"}
+                </span>
+              </div>
+              <p className="font-mono text-[11px] text-muted-foreground tabular-nums">
+                Text {sim.checks[0]?.ratio.toFixed(2)}:1 · accent vs text ΔE{" "}
+                {sim.accentInkDeltaE.toFixed(2)}
+              </p>
+              {sim.issues.map((issue) => (
+                <p key={issue} className="leading-relaxed text-foreground">
+                  {issue.replace(`${sim.label}: `, "")}
+                </p>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
+      {cvd.suggestions.length > 0 && (
+        <ul className="list-disc space-y-1 pl-4 text-foreground">
+          {cvd.suggestions.map((tip) => (
+            <li key={tip} className="leading-relaxed">
+              {tip}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
 
 function StatusBadge({ status }: { status: PillarDimension["status"] }) {
   const label = status === "strong" ? "Strong" : status === "watch" ? "Refine" : "Needs attention";
@@ -209,6 +289,8 @@ export function ArtAndScienceMeter({
             ))}
           </ul>
         </div>
+
+        <ColorBlindCheck tokens={tokens} />
 
         {report.copyIssues.length > 0 && (
           <div className="space-y-1.5 rounded border border-border bg-muted/40 p-2.5">

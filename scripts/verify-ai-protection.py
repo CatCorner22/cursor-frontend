@@ -69,7 +69,7 @@ try:
                 await page.get_by_label('Website address',exact=True).fill('https://example.com')
                 await page.get_by_role('button',name='Check this page',exact=True).click()
                 await page.get_by_text('Quality score',exact=True).wait_for(timeout=60000)
-                await page.get_by_text('Open a saved Vision in this browser to compare its design values.',exact=True).wait_for()
+                await page.get_by_text('Open a saved design in this browser to compare its design values.',exact=True).wait_for()
                 assert await page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 await page.screenshot(path=str(D/f'measured-check-{width}.png'))
             result=await page.evaluate("""async () => {

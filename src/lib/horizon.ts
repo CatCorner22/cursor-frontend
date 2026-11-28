@@ -51,13 +51,13 @@ export function horizonGuidance(details: LaunchDetails): { label: string; next: 
   switch (details.status) {
     case "ready":
       return {
-        label: "Vision completed",
-        next: "Reopen this design in My designs. Keep a backup, prepare the handoff, and try one page in an isolated preview before changing the live project.",
+        label: "Design completed",
+        next: "Reopen this design in Saved. Keep a backup, prepare the handoff, and try one page in an isolated preview before changing the live project.",
       };
     case "built":
       return {
         label: "Build recorded",
-        next: "Reopen the design's Vision to review the build. Test the original visitor tasks on phone, desktop and keyboard in the isolated preview, then keep the results with the design.",
+        next: "Reopen the design plan to review the build. Test the original visitor tasks on phone, desktop and keyboard in the isolated preview, then keep the results with the design.",
       };
     case "reviewed":
       return {

@@ -247,7 +247,7 @@ export function fixPlan(reviews: ReviewEvidence[]) {
       item: {
         key: `rx:${p.name}`,
         title: `Doesn't match your design: ${p.name}`,
-        fix: `Make the built page use the Vision's ${p.name} exactly.`,
+        fix: `Make the built page use the design plan's ${p.name} exactly.`,
         source: "prescription" as const,
       },
     })),

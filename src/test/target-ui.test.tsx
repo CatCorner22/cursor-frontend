@@ -82,7 +82,7 @@ function seed(draft: TargetDraft = complete) {
 }
 async function openReview() {
   render(<Target />);
-  await screen.findByLabelText("Which saved Vision should guide this?");
+  await screen.findByLabelText("Which saved design should guide this?");
   for (let index = 0; index < 3; index++)
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
   expect(screen.getByRole("heading", { name: "Prepare the handoff" })).toHaveFocus();
@@ -392,7 +392,7 @@ describe("Target guided preparation", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "original copy has not been changed",
     );
-    fireEvent.change(screen.getByLabelText("Which saved Vision should guide this?"), {
+    fireEvent.change(screen.getByLabelText("Which saved design should guide this?"), {
       target: { value: entry.id },
     });
     expect(writes).not.toHaveBeenCalled();
@@ -419,14 +419,11 @@ describe("Target guided preparation", () => {
     unmount();
     localStorage.removeItem(LIBRARY_KEY);
     render(<Target />);
-    expect(await screen.findByRole("link", { name: "Create a Vision" })).toHaveAttribute(
+    expect(await screen.findByRole("link", { name: "Create a design" })).toHaveAttribute(
       "href",
       "/?view=studio",
     );
-    expect(screen.getByRole("link", { name: "Open My designs" })).toHaveAttribute(
-      "href",
-      "/library",
-    );
+    expect(screen.getByRole("link", { name: "Open Saved" })).toHaveAttribute("href", "/library");
   });
 
   it("keeps the last readable design visible when a subsequent library read is corrupt", async () => {

@@ -29,7 +29,7 @@ export function Gallery({ onPick }: { onPick: (g: GalleryItem) => void }) {
       </h2>
       <p className="mt-2 max-w-xl text-muted-foreground">
         {GALLERY.length} finished designs, including your original Directions. Open one to fine-tune
-        it, change the words, and take its Vision.
+        it, change the words, and take its design plan.
       </p>
       <div className="mt-6 flex flex-wrap items-center gap-2">
         {["All", ...GALLERY_GROUPS].map((g) => (

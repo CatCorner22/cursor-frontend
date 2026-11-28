@@ -67,7 +67,7 @@ export function ShotReview({
           name: p.item,
           ok: p.followed,
           detail: p.note,
-          fix: p.followed ? "" : `Match the Vision: ${p.item}`,
+          fix: p.followed ? "" : `Match your design: ${p.item}`,
         })),
         prescription: result.prescription.map((p) => ({ name: p.item, ok: p.followed })),
         priorities: result.priorities,
@@ -104,7 +104,7 @@ export function ShotReview({
       </p>
       <p className="mt-1 text-sm text-muted-foreground">
         Great for pages an AI builder just made in its preview.
-        {rx ? " We'll also check it against your saved Vision." : ""} The image isn't stored.
+        {rx ? " We'll also check it against your saved design." : ""} The image isn't stored.
       </p>
       <label className="mt-3 inline-flex max-w-full">
         <span className="sr-only">Screenshot file</span>
@@ -183,7 +183,7 @@ export function ShotReview({
             {r.prescription.length > 0 && (
               <div>
                 <p className="eyebrow">
-                  Followed your Vision? ({r.prescription.filter((p) => p.followed).length} of{" "}
+                  Followed your design? ({r.prescription.filter((p) => p.followed).length} of{" "}
                   {r.prescription.length})
                 </p>
                 <ul className="mt-1 space-y-1 text-sm">

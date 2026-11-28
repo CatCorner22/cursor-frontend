@@ -25,12 +25,12 @@ export const Route = createFileRoute("/.lovable/oauth/consent")({
       { title: "Connect an AI tool — Focus" },
       {
         name: "description",
-        content: "Approve read-only access to your Focus Visions for an AI tool.",
+        content: "Approve read-only access to your Focus designs for an AI tool.",
       },
       { property: "og:title", content: "Connect an AI tool — Focus" },
       {
         property: "og:description",
-        content: "Approve read-only access to your Focus Visions for an AI tool.",
+        content: "Approve read-only access to your Focus designs for an AI tool.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -109,7 +109,7 @@ function Consent() {
         <p className="eyebrow">Connect an AI tool</p>
         <h1 className="mt-2 font-display text-4xl">Let {name} use Focus as you?</h1>
         <p className="mt-3 text-muted-foreground">
-          It will be able to read your live Visions and measure public pages for you. It can't
+          It will be able to read your live designs and measure public pages for you. It can't
           change or delete anything.
         </p>
         {error && (

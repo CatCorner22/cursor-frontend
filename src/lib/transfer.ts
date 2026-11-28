@@ -238,7 +238,7 @@ export function matchVision(
       known: !!facts.style?.spaces.length,
       ok:
         facts.style?.spaces.includes({ airy: 1.5, balanced: 1, compact: 0.7 }[t.density]) ?? false,
-      fix: `Use the Vision spacing unit ${{ airy: 1.5, balanced: 1, compact: 0.7 }[t.density]}rem; preserve usable touch targets and existing layout behavior.`,
+      fix: `Use the design plan's spacing unit ${{ airy: 1.5, balanced: 1, compact: 0.7 }[t.density]}rem; preserve usable touch targets and existing layout behavior.`,
     },
   ];
   return { items, matched: items.filter((v) => v.known && v.ok).length };
@@ -480,7 +480,7 @@ function parsedLibraryEnvelope(raw: string) {
   const parsed = libraryEnvelopeSchema.safeParse(value);
   if (!parsed.success)
     throw new Error(
-      "This file could not be restored. Choose a Focus library backup downloaded from My designs. Your existing designs have not changed.",
+      "This file could not be restored. Choose a Focus library backup downloaded from Saved. Your existing designs have not changed.",
     );
   return parsed.data;
 }
@@ -488,7 +488,7 @@ function parsedLibraryEnvelope(raw: string) {
 export async function validateCompleteLibraryBackup(raw: string): Promise<void> {
   const envelope = parsedLibraryEnvelope(raw);
   if (envelope.kind !== "focus-library-backup" || !envelope.assets)
-    throw new Error("Choose a complete library backup with its image files from My designs.");
+    throw new Error("Choose a complete library backup with its image files from Saved.");
   const incoming = validatedEntries(envelope.entries);
   const images = envelope.assets.images;
   const keys = Object.keys(images);

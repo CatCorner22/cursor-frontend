@@ -1,7 +1,7 @@
 // Plain words for every design term the app shows. One source, so wording stays consistent.
 export const GLOSSARY = {
   prescription: {
-    plain: "Vision",
+    plain: "design plan",
     def: "A written recipe of every design decision, which you paste into an AI builder so it builds exactly what you chose.",
   },
   tokens: {

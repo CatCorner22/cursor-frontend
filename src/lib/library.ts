@@ -212,7 +212,7 @@ export function undoLibraryChange(
 export function resumeLabel(state: Record<string, unknown>): string {
   const total = state["quick"] === true ? 3 : 8;
   const picks = Array.isArray(state["picks"]) ? state["picks"].length : 0;
-  if (state["stage"] === "rx") return "Open its Vision";
+  if (state["stage"] === "rx") return "Open its design";
   if (state["stage"] === "review" || picks >= total) return "Review its answers";
   const at = Math.min(Number(state["stepIndex"] ?? 0) + 1, total);
   return `Continue at question ${at} of ${total}`;

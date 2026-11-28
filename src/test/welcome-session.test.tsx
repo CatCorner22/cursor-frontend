@@ -47,7 +47,7 @@ describe("Reverie-guided welcome session", () => {
     expect(reviewer).toHaveAttribute("target", "_blank");
     fireEvent.click(screen.getByRole("button", { name: "Next guide step" }));
     expect(
-      screen.getByRole("heading", { name: /Give your existing project a clear Vision/ }),
+      screen.getByRole("heading", { name: /Give your existing project a clear design/ }),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
     expect(

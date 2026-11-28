@@ -76,7 +76,7 @@ export function GardenHome() {
     <div className="garden-page">
       <AppHeader />
       <main id="main-content" className="garden-layout" aria-busy={!ready}>
-        <aside className="garden-landscape" aria-label="Your journey with Reverie">
+        <aside className="garden-landscape" aria-label="Your plan with Reverie">
           <p className="garden-motto">A little clarity. A calmer path.</p>
           <div className="garden-map">
             <img
@@ -89,14 +89,14 @@ export function GardenHome() {
             />
             <img
               className="garden-reverie"
-              src="/brand/reverie-kite.png"
-              width="1254"
-              height="1254"
+              src="/brand/looks/kite.png"
+              width="431"
+              height="440"
               alt="Reverie walking with her kite"
               style={{ left: position.catLeft, top: position.catTop }}
               decoding="async"
             />
-            <nav aria-label="Garden Path steps">
+            <nav aria-label="Plan steps">
               <ol>
                 {GARDEN_STEPS.map((stop, i) => (
                   <li key={stop.id} style={{ left: stops[i]!.left, top: stops[i]!.top }}>
@@ -130,7 +130,7 @@ export function GardenHome() {
         <section className="garden-work" aria-labelledby="garden-heading">
           <div className="garden-work-top">
             <p className="eyebrow">
-              Step {index + 1} of {GARDEN_STEPS.length}
+              Plan · step {index + 1} of {GARDEN_STEPS.length}
             </p>
             <label className="garden-brief-toggle">
               <input
@@ -175,9 +175,9 @@ export function GardenHome() {
             </dl>
             <figure className="garden-map-guide">
               <img
-                src="/brand/reverie-map-guide.png"
-                width="1280"
-                height="1280"
+                src="/brand/looks/map.png"
+                width="384"
+                height="440"
                 loading="lazy"
                 alt="Reverie reading a map"
                 decoding="async"
@@ -308,8 +308,7 @@ export function GardenHome() {
           )}
           {!isGoal && (
             <p className="garden-return-note">
-              Use “Your journey” in the menu to return here. Visiting a stop does not mark its work
-              as done.
+              Use “Plan” in the menu to return here. Visiting a stop does not mark its work as done.
             </p>
           )}
 

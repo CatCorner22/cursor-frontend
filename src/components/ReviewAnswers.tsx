@@ -29,12 +29,12 @@ export function ReviewAnswers({
   return (
     <main className="mx-auto grid max-w-6xl gap-8 px-5 py-10 md:px-10 lg:grid-cols-[1fr_24rem]">
       <section>
-        <p className="eyebrow">Before your Vision</p>
+        <p className="eyebrow">Before your design</p>
         <h1 className="mt-2 font-display text-4xl leading-tight md:text-5xl">
           Check your {total} answers
         </h1>
         <p className="mt-3 max-w-prose text-muted-foreground">
-          Your Vision is made from these choices. Change any of them now, or create your Vision.
+          Your design is made from these choices. Change any of them now, or create your design.
         </p>
         <ol className="mt-6 divide-y divide-border rounded-sm border border-border bg-card">
           {asked.map((st, i) => {
@@ -63,7 +63,7 @@ export function ReviewAnswers({
         </ol>
         <div className="mt-6 flex flex-wrap gap-3">
           <Button size="lg" onClick={onCreate}>
-            Create my Vision
+            Create my design
             <ArrowRight />
           </Button>
           {s.quick && (

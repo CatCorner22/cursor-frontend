@@ -24,14 +24,14 @@ export function LiveVisionPanel(props: LiveVisionProps) {
   if (!isHostedBuild()) return <ConnectedLiveVisionPanel {...props} />;
   return (
     <section className="rounded-sm border border-border bg-card p-5">
-      <h3 className="font-display text-2xl">Live Vision link</h3>
+      <h3 className="font-display text-2xl">Live design link</h3>
       <p className="mt-2 text-sm text-muted-foreground">
-        Live links are not configured in this workspace. Copy your Vision or download DESIGN.md to
+        Live links are not configured in this workspace. Copy your design or download DESIGN.md to
         give your coding tool the current instructions. To share editable designs with a colleague,
-        use Back up library in My designs and review its contents before sharing.
+        use Back up library in Saved and review its contents before sharing.
       </p>
       <Button asChild variant="outline" className="mt-4">
-        <Link to="/library">Open My designs</Link>
+        <Link to="/library">Open Saved</Link>
       </Button>
     </section>
   );
@@ -87,7 +87,7 @@ function ConnectedLiveVisionPanel({ designId, title, vision }: LiveVisionProps) 
     try {
       await toggle({ data: { designId, enabled: false } });
       save(null);
-      toast("Live Vision turned off. The old link no longer works.");
+      toast("Live design link turned off. The old link no longer works.");
     } catch (e) {
       toast.error((e as Error).message);
     } finally {
@@ -99,11 +99,11 @@ function ConnectedLiveVisionPanel({ designId, title, vision }: LiveVisionProps) 
     <section className="rounded-sm border border-border bg-card p-5">
       <h3 className="flex items-center gap-2 font-display text-2xl">
         <Radio className="size-5" aria-hidden />
-        Live Vision link
+        Live design link
       </h3>
       <p className="mt-2 text-sm text-muted-foreground">
         Give your AI tool one link instead of pasting. When you change this design, the link shows
-        the new Vision, so every tool stays up to date. The link is secret; turn it off at any time.
+        the new design, so every tool stays up to date. The link is secret; turn it off at any time.
       </p>
       {!user ? (
         <Button asChild variant="outline" className="mt-4">
@@ -111,7 +111,7 @@ function ConnectedLiveVisionPanel({ designId, title, vision }: LiveVisionProps) 
         </Button>
       ) : !token ? (
         <Button className="mt-4" variant="outline" disabled={busy} onClick={() => void turnOn()}>
-          {busy ? "Making your link…" : "Make a live Vision link"}
+          {busy ? "Making your link…" : "Make a live design link"}
         </Button>
       ) : (
         <div className="mt-4 space-y-2">
@@ -120,7 +120,7 @@ function ConnectedLiveVisionPanel({ designId, title, vision }: LiveVisionProps) 
             {synced ? `Up to date · ${new Date(synced).toLocaleTimeString()}` : "Updating…"}
           </p>
           <p className="text-sm">
-            Tell your tool: “Read my design Vision at this link before every change and follow it
+            Tell your tool: “Read my design plan at this link before every change and follow it
             exactly.”
           </p>
           <div className="flex flex-wrap gap-2">

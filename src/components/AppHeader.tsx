@@ -5,11 +5,13 @@ import { useUser } from "@/hooks/useSession";
 import { hasCloudBackend } from "@/lib/runtime-config";
 import { useHostedSession } from "@/components/HostedBoundary";
 import { BrandLogo } from "@/components/BrandArt";
+import { CommandMenu } from "@/components/CommandMenu";
+import { ModuleLink } from "@/components/ModuleLink";
+import { APP_MODULES, STEP_MODULES, appModule } from "@/lib/app-modules";
 
 export function AppHeader({ children }: { children?: ReactNode }) {
   const user = useUser();
   const hosted = useHostedSession();
-  const active = { "aria-current": "page" as const };
   return (
     <header
       className="studio-header"
@@ -52,31 +54,27 @@ export function AppHeader({ children }: { children?: ReactNode }) {
           <BrandLogo decorative />
         </Link>
         <nav className="studio-navigation" aria-label="Main">
-          <Link to="/" search={{}} activeOptions={{ exact: true }} activeProps={active}>
-            Your journey
-          </Link>
-          <Link to="/library" activeProps={active}>
-            My designs
-          </Link>
+          <ol className="studio-steps" aria-label="Steps">
+            {STEP_MODULES.filter((m) => m.id !== "saved").map((module, index) => (
+              <li key={module.id}>
+                <ModuleLink module={module}>
+                  <span className="studio-step-number" aria-hidden="true">
+                    {index + 1}
+                  </span>
+                  {module.label}
+                </ModuleLink>
+              </li>
+            ))}
+          </ol>
+          <ModuleLink module={appModule("saved")} className="studio-saved" />
           <details className="studio-more">
             <summary>
-              Tools <ChevronDown size={13} />
+              More <ChevronDown size={13} />
             </summary>
             <div className="studio-more-menu">
-              <Link to="/" search={{ view: "studio" }}>
-                Design studio · Vision
-              </Link>
-              <Link to="/stratosphere">Fine-tune your design · Stratosphere</Link>
-              <Link to="/target">Prepare the build · Target</Link>
-              <Link to="/telescope">Inspect a build · Telescope</Link>
-              <Link to="/progress">Project progress · Horizon</Link>
-              <Link to="/quality">Quality lab</Link>
-              <Link to="/review-room">Blind review room</Link>
-              <Link to="/taste">Discover my taste</Link>
-              <Link to="/critic">Check a live site</Link>
-              <Link to="/brands">Brand collections</Link>
-              <Link to="/watchtower">Site monitor</Link>
-              <Link to="/proof">Before & after</Link>
+              {APP_MODULES.filter((m) => m.group === "more").map((module) => (
+                <ModuleLink key={module.id} module={module} />
+              ))}
             </div>
           </details>
           <details className="studio-more">
@@ -84,12 +82,12 @@ export function AppHeader({ children }: { children?: ReactNode }) {
               Help <ChevronDown size={13} />
             </summary>
             <div className="studio-more-menu">
-              <Link to="/field-guide">Start here · Reverie’s field guide</Link>
-              <Link to="/welcome">Detailed walkthrough</Link>
-              <Link to="/reverie">About Reverie</Link>
-              <Link to="/privacy">Privacy and your data</Link>
+              {APP_MODULES.filter((m) => m.group === "help").map((module) => (
+                <ModuleLink key={module.id} module={module} />
+              ))}
             </div>
           </details>
+          <CommandMenu />
         </nav>
         {hosted ? (
           hosted.user ? (

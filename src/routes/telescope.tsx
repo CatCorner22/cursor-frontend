@@ -2,7 +2,8 @@ import { createFileRoute, Link, useBlocker } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { ArrowUpRight, Download, FileSearch, Upload, X } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
-import { BrandLogo } from "@/components/BrandArt";
+import { ReverieCue } from "@/components/BrandArt";
+import { appModule } from "@/lib/app-modules";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { downloadBlob } from "@/lib/exportPack";
@@ -21,7 +22,7 @@ import {
 export const Route = createFileRoute("/telescope")({
   head: () => ({
     meta: [
-      { title: "Telescope — inspect a build with Focus" },
+      { title: "Inspect a build — Focus" },
       {
         name: "description",
         content:
@@ -92,7 +93,7 @@ export function Telescope() {
     setReadingReceipt(true);
     try {
       if (file.size > TELESCOPE_LIMITS.receiptBytes)
-        throw new Error("Choose a Telescope receipt smaller than 256 KiB.");
+        throw new Error("Choose a build receipt smaller than 256 KiB.");
       const imported = parseTelescopeReceipt(await file.text());
       if (id === importId.current) setPrevious(imported);
     } catch (cause) {
@@ -152,15 +153,15 @@ export function Telescope() {
       <AppHeader />
       <main id="main-content" className="mx-auto max-w-6xl px-5 py-10 md:px-10">
         <header className="mb-8 max-w-3xl">
-          <BrandLogo variant="telescope" decorative />
-          <p className="eyebrow mt-5">Advanced tools</p>
-          <h1 className="mt-2 font-display text-4xl sm:text-5xl">Telescope</h1>
+          <ReverieCue look={appModule("inspect").look}>{appModule("inspect").cue}</ReverieCue>
+          <p className="eyebrow mt-5">More tools</p>
+          <h1 className="mt-2 font-display text-4xl sm:text-5xl">Inspect a build</h1>
           <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
             Look closer at the build you intend to deliver.
           </p>
           <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
             Inspect a local HTML or ZIP export, identify its exact bytes, and prepare the tasks a
-            real browser must test. Your files stay in this tab. Telescope does not render your
+            real browser must test. Your files stay in this tab. This check does not render your
             HTML, execute scripts, contact your site, or install changes.
           </p>
         </header>
@@ -338,7 +339,7 @@ export function Telescope() {
             Does it describe the same file?
           </h2>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-            Import a Telescope build receipt to compare its recorded hash with your selected file. A
+            Import an earlier build receipt to compare its recorded hash with your selected file. A
             matching hash identifies the same bytes; it does not authenticate the receipt's author
             or independently verify its findings.
           </p>
@@ -347,7 +348,7 @@ export function Telescope() {
             type="file"
             accept=".json,application/json"
             className="hidden"
-            aria-label="Previous Telescope receipt JSON"
+            aria-label="Previous build receipt JSON"
             onChange={(event) => {
               const file = event.target.files?.[0];
               if (file) void importReceipt(file);
@@ -361,7 +362,7 @@ export function Telescope() {
             onClick={() => receiptInput.current?.click()}
           >
             <Upload size={16} />
-            {readingReceipt ? "Reading receipt…" : "Import Telescope receipt"}
+            {readingReceipt ? "Reading receipt…" : "Import build receipt"}
           </Button>
           {importError && (
             <p role="alert" className="mt-3 text-sm text-destructive">
@@ -462,14 +463,14 @@ export function Telescope() {
         <aside className="mt-9 border-t border-border pt-6">
           <h2 className="font-display text-xl">Continue the review</h2>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-            Use Quality lab for detailed checks and browser-audit receipts, and the Blind review
-            room for independent craft comparisons. Neither a static inventory nor a good score
-            replaces the customer's task tests and rollback evidence.
+            Use Check for detailed checks and browser-audit receipts, and the Blind review room for
+            independent craft comparisons. Neither a static inventory nor a good score replaces the
+            customer's task tests and rollback evidence.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <Button asChild variant="outline">
               <Link to="/quality" target="_blank" rel="noopener noreferrer">
-                Open Quality lab <span className="sr-only">(opens in a new tab)</span>
+                Open Check <span className="sr-only">(opens in a new tab)</span>
                 <ArrowUpRight size={16} />
               </Link>
             </Button>
@@ -496,8 +497,8 @@ export function Telescope() {
           if (!open && blocker.status === "blocked") blocker.reset();
         }}
         title="Leave your task plan?"
-        body="Your task and edited state expectations will be lost when you leave Telescope. Stay here to download the plan first."
-        confirmLabel="Leave Telescope"
+        body="Your task and edited state expectations will be lost when you leave the build inspector. Stay here to download the plan first."
+        confirmLabel="Leave build inspector"
         onConfirm={() => {
           if (blocker.status === "blocked") blocker.proceed();
         }}

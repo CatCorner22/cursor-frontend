@@ -20,7 +20,7 @@ export class LazySourceTrialPanel extends Component<Props, State> {
       return (
         <div className="space-y-3 py-4 text-sm">
           <p role="alert">
-            The optional source-change tools couldn’t load. Your Target answers are intact.
+            The optional source-change tools couldn’t load. Your Download answers are intact.
           </p>
           <Button
             type="button"

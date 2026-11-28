@@ -170,7 +170,7 @@ function authoredProps(): AuthoredProps {
 function visitGroup(id: StratosphereGroupId) {
   const group = STRATOSPHERE_GROUPS.find((item) => item.id === id)!;
   fireEvent.click(
-    within(screen.getByRole("navigation", { name: "Stratosphere decisions" })).getByRole("button", {
+    within(screen.getByRole("navigation", { name: "Refine decisions" })).getByRole("button", {
       name: group.label,
     }),
   );
@@ -250,7 +250,7 @@ describe("Stratosphere workshop", () => {
       "/library",
     );
     expect(screen.getByRole("main")).toHaveAttribute("id", "main-content");
-    expect(screen.getByRole("link", { name: "Your journey" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "Back to Plan" })).toHaveAttribute("href", "/");
     expect(writes).not.toHaveBeenCalled();
     expect(localStorage.getItem("refraction:v1")).toBe("unfinished owner work");
   });
@@ -268,7 +268,7 @@ describe("Stratosphere workshop", () => {
       const setup = mount(initial, groupId);
       const group = STRATOSPHERE_GROUPS.find((candidate) => candidate.id === groupId)!;
       expect(screen.getByRole("heading", { name: group.label })).toBeVisible();
-      expect(screen.getByRole("link", { name: "Your journey" })).toHaveAttribute("href", "/");
+      expect(screen.getByRole("link", { name: "Back to Plan" })).toHaveAttribute("href", "/");
       expect(currentState()).toEqual(initial);
       expect(localStorage.getItem("refraction:v1")).toBe(JSON.stringify(initial));
       expect(writes).not.toHaveBeenCalled();
@@ -389,7 +389,7 @@ describe("Stratosphere workshop", () => {
 
   it("moves focus between decision groups using labelled native controls", () => {
     mount();
-    const navigation = screen.getByRole("navigation", { name: "Stratosphere decisions" });
+    const navigation = screen.getByRole("navigation", { name: "Refine decisions" });
     for (const group of [...STRATOSPHERE_GROUPS.slice(1), STRATOSPHERE_GROUPS[0]!]) {
       visitGroup(group.id);
       expect(screen.getByRole("heading", { name: group.label })).toHaveFocus();
@@ -448,7 +448,7 @@ describe("Stratosphere workshop", () => {
       const option = STRATOSPHERE_GROUPS[0]!.options[0]!;
       expect(screen.getByRole("checkbox", { name: "Keep it brief" })).not.toBeChecked();
       expect(optionRadio(option.label)).toHaveAccessibleDescription(option.lesson);
-      expect(screen.getByText(/Garden preferences could not be confirmed as saved/)).toBeVisible();
+      expect(screen.getByText(/Plan preferences could not be confirmed as saved/)).toBeVisible();
       expect(setup.onPatch).not.toHaveBeenCalled();
       expect(currentState()).toEqual(setup.initial);
     },
@@ -459,7 +459,7 @@ describe("Stratosphere workshop", () => {
       throw new Error("Storage denied");
     });
     const setup = mount();
-    expect(screen.getByText(/Garden preferences could not be read/)).toBeVisible();
+    expect(screen.getByText(/Plan preferences could not be read/)).toBeVisible();
     expect(screen.getByRole("checkbox", { name: "Keep it brief" })).toBeChecked();
     const { option, expected } = changedOption(setup.initial, "spacing");
     visitGroup("spacing");

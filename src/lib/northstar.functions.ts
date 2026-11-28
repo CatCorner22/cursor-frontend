@@ -50,7 +50,7 @@ export const publishVision = createServerFn({ method: "POST" })
       )
       .select("token,enabled,updated_at")
       .single();
-    if (error || !row) throw new Error("Could not update your live Vision.");
+    if (error || !row) throw new Error("Could not update your live design link.");
     return row;
   });
 export const setVisionLink = createServerFn({ method: "POST" })
@@ -65,7 +65,7 @@ export const setVisionLink = createServerFn({ method: "POST" })
       .eq("design_id", data.designId)
       .select("token,enabled")
       .single();
-    if (error || !row) throw new Error("Could not change the live Vision link.");
+    if (error || !row) throw new Error("Could not change the live design link.");
     return row;
   });
 

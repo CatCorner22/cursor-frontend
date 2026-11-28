@@ -69,7 +69,7 @@ describe("Telescope workbench boundaries", () => {
       .mockResolvedValueOnce(report())
       .mockResolvedValueOnce(report("changed.html", "b"));
     render(<Telescope />);
-    fireEvent.change(screen.getByLabelText("Previous Telescope receipt JSON"), {
+    fireEvent.change(screen.getByLabelText("Previous build receipt JSON"), {
       target: { files: [receiptFile(report())] },
     });
     await screen.findByText(/Receipt loaded. Choose the corresponding build/);
@@ -162,7 +162,7 @@ describe("Telescope workbench boundaries", () => {
 
   it("retains the previous imported receipt after malformed replacement JSON", async () => {
     render(<Telescope />);
-    const input = screen.getByLabelText("Previous Telescope receipt JSON");
+    const input = screen.getByLabelText("Previous build receipt JSON");
     fireEvent.change(input, { target: { files: [receiptFile(report())] } });
     await screen.findByText(/Recorded file: build.html/);
     fireEvent.change(input, { target: { files: [receiptFile({ claimed: "passed" })] } });
@@ -193,9 +193,10 @@ describe("Telescope workbench boundaries", () => {
     });
     expect(operations.blocker.mock.lastCall?.[0].shouldBlockFn()).toBe(true);
     expect(operations.blocker.mock.lastCall?.[0].enableBeforeUnload).toBe(true);
-    expect(
-      screen.getByRole("link", { name: "Open Quality lab (opens in a new tab)" }),
-    ).toHaveAttribute("target", "_blank");
+    expect(screen.getByRole("link", { name: "Open Check (opens in a new tab)" })).toHaveAttribute(
+      "target",
+      "_blank",
+    );
     expect(
       screen.getByRole("link", { name: "Open Blind review room (opens in a new tab)" }),
     ).toHaveAttribute("target", "_blank");
@@ -207,7 +208,7 @@ describe("Telescope workbench boundaries", () => {
     expect(reset).toHaveBeenCalledTimes(1);
     expect(proceed).not.toHaveBeenCalled();
     expect(screen.getByLabelText("error expected outcome")).toHaveValue("Keep the chosen slot");
-    fireEvent.click(screen.getByRole("button", { name: "Leave Telescope" }));
+    fireEvent.click(screen.getByRole("button", { name: "Leave build inspector" }));
     expect(proceed).toHaveBeenCalledTimes(1);
   });
 });

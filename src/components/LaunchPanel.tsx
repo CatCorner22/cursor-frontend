@@ -186,7 +186,7 @@ export function LaunchPanel({
         </h2>
         <Button asChild variant="link">
           <Link to="/progress">
-            Horizon
+            Progress
             <ArrowRight />
           </Link>
         </Button>

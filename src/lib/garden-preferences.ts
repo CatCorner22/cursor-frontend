@@ -28,7 +28,7 @@ const STEPS: readonly GardenStepId[] = [
   "check",
 ];
 const FIELDS = ["version", "step", "goal", "brief"];
-const INVALID_SAVE = "These Garden preferences could not be saved because they are invalid.";
+const INVALID_SAVE = "These plan preferences could not be saved because they are invalid.";
 
 function parsePreferences(value: unknown): GardenPreferences | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
@@ -64,7 +64,7 @@ export function readGardenPreferences(storage: Pick<Storage, "getItem">): {
     return {
       value: { ...GARDEN_DEFAULTS },
       issue:
-        "Garden preferences could not be read from this browser. You can still use your choices in this tab.",
+        "Plan preferences could not be read from this browser. You can still use your choices in this tab.",
     };
   }
   if (raw === null) return { value: { ...GARDEN_DEFAULTS }, issue: "" };
@@ -79,7 +79,7 @@ export function readGardenPreferences(storage: Pick<Storage, "getItem">): {
   return {
     value: { ...GARDEN_DEFAULTS },
     issue:
-      "Saved Garden preferences could not be read. Default settings are shown; the saved copy has not been changed.",
+      "Saved plan preferences could not be read. Default settings are shown; the saved copy has not been changed.",
   };
 }
 
@@ -102,5 +102,5 @@ export function writeGardenPreferences(
   } catch {
     // A write may have reached storage even when its confirmation failed.
   }
-  return "Garden preferences could not be confirmed as saved. Your choices remain available in this tab.";
+  return "Plan preferences could not be confirmed as saved. Your choices remain available in this tab.";
 }

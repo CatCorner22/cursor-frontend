@@ -5,7 +5,7 @@ import { FieldGuide } from "@/components/FieldGuide";
 export const Route = createFileRoute("/field-guide")({
   head: () => ({
     meta: [
-      { title: "Welcome to Focus — Reverie’s field guide" },
+      { title: "How it works — Focus" },
       {
         name: "description",
         content:

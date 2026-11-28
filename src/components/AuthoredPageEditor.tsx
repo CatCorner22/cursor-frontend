@@ -18,6 +18,7 @@ import { readPageImage, savePageImage, type PageSettings } from "@/lib/page-sett
 import { validatePageImageAsset } from "@/lib/page-image-asset";
 import { downloadBlob } from "@/lib/exportPack";
 import { buildComponentKitZip } from "@/lib/vibe-component-kit";
+import { ASTRO_KIT_FILENAME, buildAstroKitZip } from "@/lib/vibe-astro-kit";
 import { ImageFramingControls } from "@/components/ImageFramingControls";
 import { compactImageFraming } from "@/lib/image-framing";
 import { ContentEditor } from "@/components/ContentEditor";
@@ -305,6 +306,34 @@ export function AuthoredPageEditor({
       if (mounted.current) setPacking(false);
     }
   };
+  const downloadAstroKit = async () => {
+    if (packingNow.current || imageLoading || missingImage || needsImageDescription) return;
+    packingNow.current = true;
+    setPacking(true);
+    try {
+      const request = receipt.begin();
+      const owner = getBrowserOwnerId();
+      const blob = await buildAstroKitZip(tokens, content, settings);
+      if (!mounted.current) return;
+      if (!receipt.isCurrent(request))
+        throw new Error(
+          "Your design changed while the Astro starter was being prepared. Download the current version again.",
+        );
+      checkOwner(owner);
+      downloadBlob(blob, ASTRO_KIT_FILENAME);
+      receipt.offer(request, ASTRO_KIT_FILENAME, onExport);
+    } catch (error) {
+      if (mounted.current)
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : "The Astro starter could not be prepared. Your design is still here.",
+        );
+    } finally {
+      packingNow.current = false;
+      if (mounted.current) setPacking(false);
+    }
+  };
   const missingImage = settings.imageId && !image;
   const needsImageDescription = !!image && !settings.imageAlt.trim();
 
@@ -457,6 +486,13 @@ export function AuthoredPageEditor({
             disabled={packing || imageLoading || !!missingImage || needsImageDescription}
           >
             Download React + Tailwind kit
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => void downloadAstroKit()}
+            disabled={packing || imageLoading || !!missingImage || needsImageDescription}
+          >
+            Download Astro starter (zero-JS)
           </Button>
         </div>
       </div>

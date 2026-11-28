@@ -223,7 +223,7 @@ describe("Field Guide practice", () => {
     if (revised.route) {
       const destination = within(consequences).getByRole("link");
       expect(destination).toHaveAttribute("href", revised.route);
-      expect(destination).toHaveAccessibleName(/Target|studio|quality/i);
+      expect(destination).toHaveAccessibleName(/Download|studio|Check/);
       expect(within(consequences).getByText(/practice choice is not applied/)).toBeVisible();
     }
   });
@@ -350,10 +350,7 @@ describe("Field Guide practice", () => {
     for (const station of FIELD_GUIDE_CHOICES)
       for (const id of station.termIds)
         expect(FIELD_GUIDE_TERMS.some((term) => term.id === id)).toBe(true);
-    expect(screen.getByRole("link", { name: "Back to the Garden Path" })).toHaveAttribute(
-      "href",
-      "/",
-    );
+    expect(screen.getByRole("link", { name: "Back to your plan" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("link", { name: "Open the design studio" })).toHaveAttribute(
       "href",
       "/?view=studio",

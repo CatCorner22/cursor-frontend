@@ -1,4 +1,6 @@
 import { useMemo, useRef, useState } from "react";
+import { ReverieCue } from "@/components/BrandArt";
+import { appModule } from "@/lib/app-modules";
 import {
   ArrowRight,
   Check,
@@ -169,7 +171,7 @@ export function QualityWorkbench() {
         <div className="mb-10 flex flex-wrap items-end justify-between gap-6 border-b border-border pb-10">
           <div>
             <p className="eyebrow mb-4 flex items-center gap-2">
-              <FlaskConical size={14} aria-hidden /> Quality lab
+              <FlaskConical size={14} aria-hidden /> Step 4 · Check
             </p>
             <h1 className="max-w-3xl font-display text-4xl leading-[1.08] tracking-tight sm:text-5xl">
               A small check.
@@ -181,9 +183,12 @@ export function QualityWorkbench() {
               exactly what still needs a real browser or a human eye.
             </p>
           </div>
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <ShieldCheck size={17} aria-hidden /> Local checks · No AI requests
-          </p>
+          <div className="grid justify-items-start gap-3">
+            <ReverieCue look={appModule("check").look}>{appModule("check").cue}</ReverieCue>
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <ShieldCheck size={17} aria-hidden /> Local checks · No AI requests
+            </p>
+          </div>
         </div>
 
         <BrowserAuditPanel />

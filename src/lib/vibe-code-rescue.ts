@@ -6,6 +6,7 @@ import { normalizeTokens, type Tokens } from "./design";
 import { compileColorScale } from "./oklch-scale";
 import { healVibeDesign, synthesizePolarityTwin } from "./ui-self-healer";
 import { DEFAULT_PAGE_SETTINGS } from "./page-settings";
+import { applyJsxCodemods, type JsxCodemodChange } from "./vibe-jsx-codemods";
 
 export const MAX_VIBE_SOURCE_LENGTH = 200_000;
 
@@ -28,7 +29,18 @@ export type VibeRescueReport = {
   appliedFixes: string[];
   healedCode: string;
   companionTokensCss: string;
+  /** AST codemod fixes and review items (present when the input looked like JSX / TSX). */
+  astChanges?: JsxCodemodChange[];
+  /** Whether @babel/parser accepted the input; false means the regex-only path was used. */
+  astParsed?: boolean;
+  /** Parse error message when the AST path was attempted but the input could not be parsed. */
+  astError?: string;
 };
+
+/** Cheap sniff: only JSX / TSX-looking input goes through the Babel AST codemods. */
+export function looksLikeJsx(source: string): boolean {
+  return source.includes("<") && (source.includes("/>") || source.includes("className="));
+}
 
 export const SAMPLE_VIBE_SLOP_SNIPPET = `export function VibeHeroCard() {
   return (
@@ -400,6 +412,31 @@ export function auditAndRescueVibeCode(source: string, seedTokens?: Tokens): Vib
   const appliedFixes: string[] = [];
   let healed = original;
 
+  // 0. Real AST codemods first (clickable <div>/<span> -> <button type="button">,
+  //    bare <button> -> type="button"). The regex path below only *flags* clickable
+  //    containers (vibe-div-click-handler is report-only) and never injects button
+  //    types, so no regex repair overlaps these edits and nothing is double-applied.
+  //    When Babel cannot parse the input, the regex-only path runs exactly as before.
+  const ast = looksLikeJsx(original) ? applyJsxCodemods(original) : null;
+  let astConvertedClickable = false;
+  if (ast?.parsed) {
+    healed = ast.code;
+    const fixes = ast.changes.filter((c) => c.kind === "fix");
+    const converted = fixes.filter((c) => c.ruleId === "jsx-clickable-div-to-button").length;
+    const typed = fixes.filter((c) => c.ruleId === "jsx-button-missing-type").length;
+    if (converted > 0) {
+      astConvertedClickable = true;
+      appliedFixes.push(
+        `Converted ${converted} clickable <div>/<span> into native <button type="button"> so ${converted === 1 ? "it works" : "they work"} with Tab, Enter, and Space.`,
+      );
+    }
+    if (typed > 0) {
+      appliedFixes.push(
+        `Added type="button" to ${typed} button${typed === 1 ? "" : "s"} so ${typed === 1 ? "it never submits" : "they never submit"} a form by accident.`,
+      );
+    }
+  }
+
   // 1. Replace unprompted indigo/purple/violet gradients & chromatic sprawl with semantic Focus tokens
   if (
     findings.some(
@@ -571,14 +608,25 @@ export function auditAndRescueVibeCode(source: string, seedTokens?: Tokens): Vib
 
   const remainingFindings = detectVibeDefects(healed);
   const afterScore = scoreFindings(remainingFindings);
+  const clickableResolved =
+    astConvertedClickable && !remainingFindings.some((f) => f.ruleId === "vibe-div-click-handler");
 
   return {
     beforeScore,
     afterScore,
-    findings,
+    findings: clickableResolved
+      ? findings.map((f) => (f.ruleId === "vibe-div-click-handler" ? { ...f, autoFixed: true } : f))
+      : findings,
     remainingFindings,
     appliedFixes,
     healedCode: healed,
     companionTokensCss: buildCompanionVibeTokensCss(seedTokens),
+    ...(ast
+      ? {
+          astChanges: ast.changes,
+          astParsed: ast.parsed,
+          ...(ast.error ? { astError: ast.error } : {}),
+        }
+      : {}),
   };
 }

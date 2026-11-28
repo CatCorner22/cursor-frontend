@@ -110,7 +110,7 @@ function BadgePage() {
           These are measurements of the live site (the address above and up to 9 pages it links to),
           not an opinion of its taste. Every one of those pages needs a signed Focus design code
           that matches the design, a Quality score of at least {BADGE_MIN_SCORE}, no serious
-          problems, and all five Vision colors and fonts in use. Design code {b.design_id}.
+          problems, and all five design colors and fonts in use. Design code {b.design_id}.
         </p>
         <p className="mt-6 flex flex-wrap gap-4">
           <Link to="/" className="underline">

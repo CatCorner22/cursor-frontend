@@ -670,7 +670,7 @@ export async function inspectTelescopeArtifact(
         level: "warn",
         path: file,
         message:
-          "Scripts, event handlers or embedded frames are present. Telescope did not execute them or establish that their behavior is safe.",
+          "Scripts, event handlers or embedded frames are present. Focus did not execute them or establish that their behavior is safe.",
       });
     incomplete ||= result.incomplete;
     for (const raw of result.refs) {
@@ -800,12 +800,12 @@ export function parseTelescopeReceipt(text: string): TelescopeReceipt {
     text.length > TELESCOPE_LIMITS.receiptBytes ||
     new TextEncoder().encode(text).length > TELESCOPE_LIMITS.receiptBytes
   )
-    failure("Choose a Telescope receipt smaller than 256 KiB.");
+    failure("Choose a build receipt smaller than 256 KiB.");
   try {
     return receiptSchema.parse(JSON.parse(text));
   } catch {
     return failure(
-      "This is not a supported Telescope static build receipt. Browser reports belong in Quality lab.",
+      "This is not a supported Focus static build receipt. Browser reports belong in Check.",
     );
   }
 }
@@ -851,5 +851,5 @@ export function telescopeTestPlan(
   task: string,
   expectations: Partial<Record<TelescopeState, string>> = {},
 ): string {
-  return `# Telescope interaction test plan\n\nStatus: manual — not run. This is a blank plan, not browser evidence or release approval.\n\nArtifact: ${markdownLine(receipt.artifact.name)}\nSHA-256 of exact selected file: ${receipt.artifact.sha256}\nStatic receipt scope: ${receipt.scope}\n\nPrimary visitor task: ${markdownLine(task.trim() || "Define the primary task before testing.")}\n\nUse an isolated staging/local copy, test accounts and sandbox integrations. Disconnect production writes. Record a backup and the exact tested revision.\n\n| State | Expected outcome | Status | Actual evidence / issue |\n| --- | --- | --- | --- |\n${TELESCOPE_STATES.map((state) => `| ${state} | ${markdownLine(expectations[state]?.trim() || TELESCOPE_STATE_HINTS[state])} | manual — not run | |`).join("\n")}\n\nRepeat on desktop, phone and keyboard; inspect focus, errors, dialogs, overflow and readable text. Capture before/after evidence at the same viewport. Record browser and assistive technology used.\n\nDemonstrate selective rollback and rerun the original task. Preserve customer files and unrelated later work. Record unresolved findings and obtain owner review before deploying through the customer's own hosting tool. A changed artifact hash needs a new inspection and task review.\n`;
+  return `# Interaction test plan (Focus build inspector)\n\nStatus: manual — not run. This is a blank plan, not browser evidence or release approval.\n\nArtifact: ${markdownLine(receipt.artifact.name)}\nSHA-256 of exact selected file: ${receipt.artifact.sha256}\nStatic receipt scope: ${receipt.scope}\n\nPrimary visitor task: ${markdownLine(task.trim() || "Define the primary task before testing.")}\n\nUse an isolated staging/local copy, test accounts and sandbox integrations. Disconnect production writes. Record a backup and the exact tested revision.\n\n| State | Expected outcome | Status | Actual evidence / issue |\n| --- | --- | --- | --- |\n${TELESCOPE_STATES.map((state) => `| ${state} | ${markdownLine(expectations[state]?.trim() || TELESCOPE_STATE_HINTS[state])} | manual — not run | |`).join("\n")}\n\nRepeat on desktop, phone and keyboard; inspect focus, errors, dialogs, overflow and readable text. Capture before/after evidence at the same viewport. Record browser and assistive technology used.\n\nDemonstrate selective rollback and rerun the original task. Preserve customer files and unrelated later work. Record unresolved findings and obtain owner review before deploying through the customer's own hosting tool. A changed artifact hash needs a new inspection and task review.\n`;
 }

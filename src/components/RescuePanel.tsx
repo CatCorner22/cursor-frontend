@@ -131,7 +131,7 @@ export function RescuePanel({
               experience={experience}
             />
           )}
-          <Button onClick={requestOpen}>Open redesign Vision</Button>
+          <Button onClick={requestOpen}>Open redesign plan</Button>
           <p className="text-sm text-muted-foreground">
             This preview uses the extracted public copy. The handoff asks your developer to keep
             existing content and behavior. Your live site is unchanged.

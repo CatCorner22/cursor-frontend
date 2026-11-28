@@ -3,7 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { AppHeader } from "@/components/AppHeader";
-import { BrandLogo } from "@/components/BrandArt";
+import { ReverieCue } from "@/components/BrandArt";
+import { appModule } from "@/lib/app-modules";
 import { Button } from "@/components/ui/button";
 import { useUser } from "@/hooks/useSession";
 import { parseDetails, weeklyTotals, TASKS, type ProgressRecord } from "@/lib/launch";
@@ -13,16 +14,16 @@ import { hasCloudBackend } from "@/lib/runtime-config";
 export const Route = createFileRoute("/progress")({
   head: () => ({
     meta: [
-      { title: "Horizon — project progress in Focus" },
+      { title: "Progress — what’s done and what’s next in Focus" },
       {
         name: "description",
         content: "Your project progress, saved review records, and practical next steps.",
       },
-      { property: "og:title", content: "Horizon — Focus" },
+      { property: "og:title", content: "Progress — Focus" },
       {
         property: "og:description",
         content:
-          "See the next step for each design, from a completed Vision to an owner-recorded launch.",
+          "See the next step for each design, from a completed design to an owner-recorded launch.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -79,13 +80,13 @@ export function Horizon() {
         <div className="flex flex-wrap items-center justify-between gap-5">
           <div className="min-w-0 max-w-2xl flex-1 basis-80">
             <p className="eyebrow">Your next step, in view</p>
-            <h1 className="mt-2 font-display text-5xl">Horizon</h1>
+            <h1 className="mt-2 font-display text-5xl">Progress</h1>
             <p className="mt-3 leading-relaxed text-muted-foreground">
-              Project progress and practical next steps. Pick up a completed Vision, review the
+              What’s done and the practical next step. Pick up a finished design, review the
               evidence, and keep moving with care.
             </p>
           </div>
-          <BrandLogo variant="horizon" decorative />
+          <ReverieCue look={appModule("progress").look}>{appModule("progress").cue}</ReverieCue>
         </div>
         <section
           aria-labelledby="horizon-week-heading"
@@ -97,7 +98,7 @@ export function Horizon() {
           <div className="mt-4 grid gap-6 sm:grid-cols-2">
             <div>
               <p className="font-display text-6xl">{partial ? "—" : totals.completed}</p>
-              <p>Visions completed</p>
+              <p>Designs completed</p>
             </div>
             <div>
               <p className="font-display text-6xl">{partial ? "—" : totals.launched}</p>
@@ -170,7 +171,7 @@ export function Horizon() {
                       <strong>Next step:</strong> {guidance.next}
                     </p>
                     <Button asChild variant="outline" size="sm" className="mt-4">
-                      <Link to="/library">Find this design in My designs</Link>
+                      <Link to="/library">Find this design in Saved</Link>
                     </Button>
                   </li>
                 );
@@ -184,8 +185,8 @@ export function Horizon() {
               No project progress recorded in this browser yet.
             </h2>
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              Your saved designs may already be in My designs. Open a design and continue to Vision
-              to begin its progress record, or start a new direction in the studio.
+              Your saved designs may already be in Saved. Open one and continue to your design to
+              begin its progress record, or start a new direction in the studio.
             </p>
           </div>
         )}
@@ -210,7 +211,7 @@ export function Horizon() {
         <p className="mt-6 max-w-3xl text-xs leading-relaxed text-muted-foreground">
           Each design counts once in its completion week. Browser progress stays in this browser
           profile; account progress appears only when that service is configured and records are
-          explicitly saved. Horizon shows saved history and owner-reported checks. It does not
+          explicitly saved. Progress shows saved history and owner-reported checks. It does not
           certify safety, deploy a project, or approve a release. Test changes in an isolated
           preview and keep the project owner's release and rollback decisions with the project.
         </p>

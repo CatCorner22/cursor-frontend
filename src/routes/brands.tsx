@@ -195,9 +195,9 @@ function Brands() {
               Automatic brand synchronization is not configured here. Brand changes stay in this
               browser. Open{" "}
               <Link to="/library" className="underline underline-offset-2">
-                My designs
+                Saved
               </Link>{" "}
-              to save the full library online or download a backup, then restore it on another
+              to keep the full library online or download a backup, then restore it on another
               device.
             </p>
           ) : (

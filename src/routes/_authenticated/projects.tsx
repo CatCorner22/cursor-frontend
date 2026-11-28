@@ -16,9 +16,9 @@ export const Route = createFileRoute("/_authenticated/projects")({
   head: () => ({
     meta: [
       { title: "My projects — Focus" },
-      { name: "description", content: "Your saved designs and Visions." },
+      { name: "description", content: "Your saved designs and design plans." },
       { property: "og:title", content: "My projects — Focus" },
-      { property: "og:description", content: "Your saved designs and Visions." },
+      { property: "og:description", content: "Your saved designs and design plans." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

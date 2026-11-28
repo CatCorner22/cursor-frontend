@@ -8,9 +8,9 @@ import {
 } from "@/lib/field-guide";
 
 const practiceDestinationLabels: Record<string, string> = {
-  "/target": "Open Target to prepare a handoff",
+  "/target": "Open Download to prepare a handoff",
   "/?view=studio": "Open the design studio",
-  "/quality": "Open the quality lab",
+  "/quality": "Open Check to measure the page",
 };
 
 /** Learning choices stay in this mounted guide; they never change a design or a project. */
@@ -65,7 +65,7 @@ export function FieldGuide() {
       <header className="field-guide-hero">
         <div className="field-guide-intro">
           <p className="field-guide-eyebrow">Welcome to Focus · learn with Reverie</p>
-          <h1>Your design field guide</h1>
+          <h1>How it works</h1>
           <p className="field-guide-lead">
             A few useful words. A little room to play. You don’t need to know the jargon to make
             thoughtful choices for your project.
@@ -100,10 +100,10 @@ export function FieldGuide() {
       </header>
 
       <details className="field-guide-area-legend">
-        <summary>What do Focus’s feature names mean?</summary>
+        <summary>What does each step in Focus do?</summary>
         <p>
-          These are the names used inside Focus. They are separate from the general design terms
-          below.
+          Five steps, in order: Plan, Design, Refine, Check, Download. Saved keeps your work. These
+          are separate from the general design terms below.
         </p>
         <dl>
           {FIELD_GUIDE_AREAS.map((area) => (
@@ -264,8 +264,8 @@ export function FieldGuide() {
         </p>
         {explored === FIELD_GUIDE_CHOICES.length && (
           <p className="field-guide-explored">
-            You’ve explored all five choices. Revisit any station, or bring your questions to the
-            Garden Path.
+            You’ve explored all five choices. Revisit any station, or bring your questions back to
+            your plan.
           </p>
         )}
 
@@ -423,12 +423,12 @@ export function FieldGuide() {
           <p className="field-guide-eyebrow">Whenever you’re ready</p>
           <h2 id={`${id}-next-title`}>Bring one idea back to your project.</h2>
           <p>
-            Use the Garden Path for a guided next step, or open the studio to work on your design.
+            Go back to your plan for a guided next step, or open the studio to work on your design.
           </p>
         </div>
         <div className="field-guide-actions">
           <Link to="/" search={{}} className="field-guide-primary">
-            Back to the Garden Path
+            Back to your plan
           </Link>
           <Link to="/" search={{ view: "studio" }} className="field-guide-secondary">
             Open the design studio

@@ -670,7 +670,7 @@ function evaluateChoice(
         id: "unknown-choice",
         kind: "invalid",
         severity: "block",
-        message: "Choose a supported Stratosphere option. No design values changed.",
+        message: "Choose a supported Refine option. No design values changed.",
         fields: [],
       },
     ]);

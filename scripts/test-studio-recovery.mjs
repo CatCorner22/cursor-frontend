@@ -303,7 +303,7 @@ try {
       await page.reload({ waitUntil: "networkidle" });
       await page
         .getByText(
-          "Your current design is saved for refresh, but My designs could not be updated.",
+          "Your current design is saved for refresh, but your Saved list could not be updated.",
           { exact: false },
         )
         .waitFor();

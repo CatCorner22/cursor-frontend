@@ -61,7 +61,7 @@ const surfaces = [
     name: "Live Vision",
     element: () => <LiveVisionPanel designId="one" title="Workshop" vision="My vision" />,
     action: "Sign in to make a live link",
-    alternative: "Open My designs",
+    alternative: "Open Saved",
     href: "/library",
   },
   {
@@ -82,7 +82,7 @@ const surfaces = [
     name: "brands",
     element: () => <Brands />,
     action: "Sign in",
-    alternative: "My designs",
+    alternative: "Saved",
     href: "/library",
   },
 ];
@@ -123,10 +123,7 @@ describe("design export sharing action", () => {
     mode.hosted = true;
     const share = vi.fn();
     show(<DesignShareAction signedIn busy={false} sharing={false} onShare={share} />);
-    expect(screen.getByRole("link", { name: "Open My designs" })).toHaveAttribute(
-      "href",
-      "/library",
-    );
+    expect(screen.getByRole("link", { name: "Open Saved" })).toHaveAttribute("href", "/library");
     expect(screen.getByText(/Public share links are not configured/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Copy share link" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /sign in/i })).not.toBeInTheDocument();

@@ -35,7 +35,7 @@ export type GardenStep = {
   id: GardenStepId;
   title: string;
   shortTitle: string;
-  brand: "Vision" | "Stratosphere" | "Quality" | "Target" | "Telescope";
+  brand: "Design" | "Refine" | "Check" | "Download" | "Inspect a build";
   intro: string;
   purpose: string;
   essentials: readonly string[];
@@ -51,7 +51,7 @@ export const GARDEN_STEPS: readonly GardenStep[] = [
     id: "goal",
     title: "Choose your goal",
     shortTitle: "Choose",
-    brand: "Vision",
+    brand: "Design",
     intro: "Let’s begin with one thing you want to make better.",
     purpose: "Give the design a clear purpose before choosing its appearance.",
     essentials: [
@@ -106,7 +106,7 @@ export const GARDEN_STEPS: readonly GardenStep[] = [
     id: "content",
     title: "Gather your content",
     shortTitle: "Gather",
-    brand: "Vision",
+    brand: "Design",
     intro: "Let’s give the page something useful and truthful to say.",
     purpose: "Identify the words, images, and main action the design needs to support.",
     essentials: [
@@ -162,7 +162,7 @@ export const GARDEN_STEPS: readonly GardenStep[] = [
     id: "plan",
     title: "Arrange the page",
     shortTitle: "Arrange",
-    brand: "Vision",
+    brand: "Design",
     intro: "Let’s put the information in the order someone will need it.",
     purpose: "Plan the reading order, grouping, and routes through your content.",
     essentials: [
@@ -218,7 +218,7 @@ export const GARDEN_STEPS: readonly GardenStep[] = [
     id: "direction",
     title: "Pick a visual direction",
     shortTitle: "Explore",
-    brand: "Vision",
+    brand: "Design",
     intro: "We’ll find a look that feels right and helps people find their way.",
     purpose: "Choose a coherent visual starting point for your content.",
     essentials: [
@@ -274,15 +274,15 @@ export const GARDEN_STEPS: readonly GardenStep[] = [
     id: "craft",
     title: "Refine the details",
     shortTitle: "Refine",
-    brand: "Stratosphere",
+    brand: "Refine",
     intro: "Let’s make the small decisions work together.",
-    purpose: "Use Stratosphere to refine the design and explore how its choices connect.",
+    purpose: "Use Refine to fine-tune the design and see how its choices connect.",
     essentials: [
       "Adjust composition, color, type, spacing, and form in the studio.",
       "Open the choice map when you want to understand what a decision affects.",
     ],
     action: "stratosphere",
-    actionLabel: "Open Stratosphere",
+    actionLabel: "Open Refine",
     choices: [
       {
         id: "keep-coordinated",
@@ -314,7 +314,7 @@ export const GARDEN_STEPS: readonly GardenStep[] = [
         id: "read-the-choice-map",
         title: "Read connections as explanations, not scores",
         paragraphs: [
-          "Stratosphere’s choice map follows defined rules connecting settings to their effects. It helps explain which parts of the design a change touches. A preference such as a more restrained heading is different from a constraint such as readable text against a particular background. Neither a neat graph nor a recommendation proves that a page is easy to use.",
+          "Refine’s choice map follows defined rules connecting settings to their effects. It helps explain which parts of the design a change touches. A preference such as a more restrained heading is different from a constraint such as readable text against a particular background. Neither a neat graph nor a recommendation proves that a page is easy to use.",
           "Read the scope of the output as carefully as the choice. A composition can arrange a new authored page, while an existing-app restyle must preserve the host page’s structure. Some handoff preferences are instructions for a builder rather than finished behavior. Fonts also need checking in the delivered environment, where an unavailable face may be replaced by its fallback.",
         ],
         example: {
@@ -324,17 +324,17 @@ export const GARDEN_STEPS: readonly GardenStep[] = [
       },
     ],
     evidenceNote:
-      "Stratosphere edits design choices; its map does not verify a finished app or change your repository.",
+      "Refine edits design choices; its map does not verify a finished app or change your repository.",
   },
   {
     id: "behavior",
     title: "Plan how it responds",
     shortTitle: "Respond",
-    brand: "Stratosphere",
+    brand: "Refine",
     intro: "Let’s think about the moments after someone presses a button.",
     purpose: "Explore sample controls and feedback, then plan what your own app needs.",
     essentials: [
-      "In Stratosphere, open ‘Try the interaction lab’ below your design for buttons, form feedback, and example states.",
+      "In Refine, open ‘Try the interaction lab’ below your design for buttons, form feedback, and example states.",
       "Use the examples to plan controls that work with a keyboard and without hovering.",
     ],
     action: "stratosphere",
@@ -386,7 +386,7 @@ export const GARDEN_STEPS: readonly GardenStep[] = [
     id: "responsive",
     title: "Make room for everyone",
     shortTitle: "Adapt",
-    brand: "Quality",
+    brand: "Check",
     intro: "Let’s make sure the page still makes sense when the way it is used changes.",
     purpose: "Explore checks and sample pages, then plan a browser review of your own build.",
     essentials: [
@@ -443,15 +443,15 @@ export const GARDEN_STEPS: readonly GardenStep[] = [
     id: "handoff",
     title: "Prepare the handoff",
     shortTitle: "Prepare",
-    brand: "Target",
+    brand: "Download",
     intro: "I’ll help you explain the change clearly to the person or tool building it.",
     purpose: "Prepare the design files and instructions for a controlled first build.",
     essentials: [
-      "Target prepares a design ZIP and guided prompts for your chosen project.",
+      "Download prepares a design ZIP and guided prompts for your chosen project.",
       "For an existing app, name what must keep working, where to preview, and how to undo.",
     ],
     action: "target",
-    actionLabel: "Prepare with Target",
+    actionLabel: "Prepare in Download",
     choices: [
       {
         id: "files",
@@ -472,7 +472,7 @@ export const GARDEN_STEPS: readonly GardenStep[] = [
         title: "Explain both the change and its boundaries",
         paragraphs: [
           "A useful handoff names the page to change, the intended improvement, and the behavior to preserve. For an existing React or Next.js app, ask the builder to inspect the project before making edits. Its current components, routing, and styling conventions matter; starting from a familiar template can accidentally replace decisions the app already depends on.",
-          "Target’s ZIP packages a design specification and starter styling. Its validation checks the pack before download; it does not build, test, or publish your app. The guided prompts complement the files by asking for inspection, a scoped change, testing, and rollback. You can use both. Focus does not apply these changes to your GitHub repository.",
+          "The Download ZIP packages a design specification and starter styling. Its validation checks the pack before download; it does not build, test, or publish your app. The guided prompts complement the files by asking for inspection, a scoped change, testing, and rollback. You can use both. Focus does not apply these changes to your GitHub repository.",
         ],
         example: {
           title: "A clear boundary",
@@ -499,15 +499,15 @@ export const GARDEN_STEPS: readonly GardenStep[] = [
     id: "check",
     title: "Check the result",
     shortTitle: "Review",
-    brand: "Telescope",
+    brand: "Inspect a build",
     intro: "Now we can look at what was built, and what still needs a real try.",
     purpose: "Inspect the built files and prepare meaningful browser checks.",
     essentials: [
-      "Bring a built HTML file or built-site ZIP to Telescope for local inspection.",
+      "Bring a built HTML file or built-site ZIP to the build inspector for a local look.",
       "Try the important tasks in a real browser before deciding the page is ready.",
     ],
     action: "telescope",
-    actionLabel: "Inspect with Telescope",
+    actionLabel: "Inspect a build",
     choices: [
       {
         id: "file-inspection",
@@ -528,7 +528,7 @@ export const GARDEN_STEPS: readonly GardenStep[] = [
         id: "match-claims-to-evidence",
         title: "Know what each kind of check can tell you",
         paragraphs: [
-          "Telescope inspects local built HTML or ZIP files in your tab and identifies the exact bytes you supplied. Its receipt records supported findings and limitations, and its test plan helps describe what to try next. It does not render the HTML, execute its scripts, visit your site, or install changes.",
+          "The build inspector reads local built HTML or ZIP files in your tab and identifies the exact bytes you supplied. Its receipt records supported findings and limitations, and its test plan helps describe what to try next. It does not render the HTML, execute its scripts, visit your site, or install changes.",
           "A browser check answers a different question: what happens when someone uses the running page? Record the build, browser, screen size, action, and observed result. If the code changes afterward, earlier observations may no longer describe the current page. A useful review keeps conclusions as specific as the evidence behind them.",
         ],
         example: {

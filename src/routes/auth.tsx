@@ -12,11 +12,11 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Sign in — Focus" },
-      { name: "description", content: "Sign in to save your design projects and Visions." },
+      { name: "description", content: "Sign in to save your design projects and design plans." },
       { property: "og:title", content: "Sign in — Focus" },
       {
         property: "og:description",
-        content: "Save your design projects and Visions across devices.",
+        content: "Save your design projects and design plans across devices.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -113,12 +113,12 @@ function AuthPage() {
           </p>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
             {hosted.storageAvailable
-              ? "To continue on another device, open My designs and choose Save library online. Restore online library on the other device brings back those saved designs, images and history. Unfinished studio drafts and other browser settings are not included."
-              : "Online storage is unavailable right now. Use My designs → Back up library to keep your saved designs and images, then restore that file in another browser."}
+              ? "To continue on another device, open Saved and choose Save library online. Restore online library on the other device brings back those saved designs, images and history. Unfinished studio drafts and other browser settings are not included."
+              : "Online storage is unavailable right now. Use Saved → Back up library to keep your saved designs and images, then restore that file in another browser."}
           </p>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
             The design studio, measured public-site checks, quality tools, library and customer
-            downloads are available. Paid AI generation is paused. Public share links, live Vision
+            downloads are available. Paid AI generation is paused. Public share links, live design
             publishing, account profiles, synced progress and scheduled monitoring need a separate
             connected backend and are not configured here.
           </p>
@@ -131,7 +131,7 @@ function AuthPage() {
                   </Link>
                 </Button>
                 <Link to="/library" className="text-sm underline">
-                  My designs
+                  Saved
                 </Link>
                 <a href="/signout-with-chatgpt" target="_top" className="text-sm underline">
                   Sign out

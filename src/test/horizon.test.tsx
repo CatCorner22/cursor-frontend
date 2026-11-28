@@ -141,7 +141,7 @@ describe("Horizon progress view", () => {
     const writes = vi.spyOn(Storage.prototype, "setItem");
     openHorizon();
     await screen.findByRole("heading", { name: "Customer direction" });
-    expect(screen.getByText("Vision completed")).toBeInTheDocument();
+    expect(screen.getByText("Design completed")).toBeInTheDocument();
     expect(screen.getByText("Build recorded")).toBeInTheDocument();
     expect(screen.getByText("Review recorded")).toBeInTheDocument();
     expect(screen.getByText("Launch recorded by owner")).toBeInTheDocument();
@@ -159,7 +159,7 @@ describe("Horizon progress view", () => {
     expect(
       await screen.findByText("No project progress recorded in this browser yet."),
     ).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1, name: "Horizon" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Progress" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Open my design library" })).toHaveAttribute(
       "href",
       "/library",

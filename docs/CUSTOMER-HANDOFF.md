@@ -12,7 +12,7 @@ Choose the delivery that matches the recipient's task:
 | --- | --- | --- |
 | Open or review the page | **Download working HTML** | Send `index.html`. It includes the generated CSS and supplied image. Open it in a browser. |
 | Edit or host the website | **Download page ZIP** | Extract the whole ZIP. Open `index.html` with `styles.css` beside it. Edit words in the HTML and appearance in the CSS. |
-| Continue designing in Focus | **My designs → Back up library** | Send the JSON backup to the intended recipient. In their Focus browser, use **My designs → Restore backup**, open the restored design, and verify its words, composition and image. |
+| Continue designing in Focus | **Saved → Back up library** | Send the JSON backup to the intended recipient. In their Focus browser, use **Saved → Restore backup**, open the restored design, and verify its words, composition and image. |
 
 The page ZIP includes `focus-project.json`, an archival source snapshot for a developer. It is **not** a library backup accepted by Restore backup. The snapshot may contain earlier inputs and history. Keep it private. A library backup can include other designs and their images; review its scope before handing it to another person.
 

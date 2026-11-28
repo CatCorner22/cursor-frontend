@@ -53,7 +53,7 @@ describe("local existing-site rescue", () => {
     expect(calls.paid).not.toHaveBeenCalled();
     expect(screen.getByRole("heading", { name: source.content.headline })).toBeInTheDocument();
     expect(screen.getByText(source.content.sub)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Open redesign Vision" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open redesign plan" }));
     await waitFor(() =>
       expect(calls.navigate).toHaveBeenCalledWith({ to: "/", search: { view: "studio" } }),
     );
@@ -73,7 +73,7 @@ describe("local existing-site rescue", () => {
     render(<RescuePanel source={source} inventory={inventory} />);
     fireEvent.click(screen.getByRole("button", { name: "Create three redesigns" }));
     await screen.findByRole("group", { name: "Redesign direction" });
-    fireEvent.click(screen.getByRole("button", { name: "Open redesign Vision" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open redesign plan" }));
     fireEvent.click(await screen.findByRole("button", { name: /^Open redesign$/ }));
     expect(await screen.findByRole("alert")).toHaveTextContent(/comparison.*could not be saved/i);
     expect(calls.navigate).not.toHaveBeenCalled();
@@ -83,7 +83,7 @@ describe("local existing-site rescue", () => {
       screen.getByRole("group", { name: "Redesign direction" }).querySelectorAll("button"),
     ).toHaveLength(3);
     vi.mocked(saveBaseline).mockReturnValue(true);
-    fireEvent.click(screen.getByRole("button", { name: "Open redesign Vision" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open redesign plan" }));
     fireEvent.click(await screen.findByRole("button", { name: /^Open redesign$/ }));
     await waitFor(() => expect(calls.navigate).toHaveBeenCalledOnce());
   });

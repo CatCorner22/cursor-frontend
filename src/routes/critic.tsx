@@ -426,7 +426,7 @@ function Critic() {
             )}
             {!cmp && (
               <p className="text-sm text-muted-foreground">
-                Open a saved Vision in this browser to compare its design values.
+                Open a saved design in this browser to compare its design values.
               </p>
             )}
             <section
@@ -590,8 +590,8 @@ function Critic() {
             <div className="rounded-sm border border-border bg-card p-5">
               <p className="font-display text-2xl">Want a version that passes?</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                Answer eight quick questions in Focus and hand your AI builder a Vision with these
-                floors built in.
+                Answer eight quick questions in Focus and hand your AI builder a design plan with
+                these floors built in.
               </p>
               <Button asChild className="mt-3">
                 <Link to="/" search={{ view: "studio" }}>

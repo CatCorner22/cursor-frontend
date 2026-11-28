@@ -21,6 +21,6 @@ describe("continue a saved design", () => {
     expect(resumeLabel({ stage: "exam", stepIndex: 1, picks: [1], quick: true })).toBe(
       "Continue at question 2 of 3",
     );
-    expect(resumeLabel({ stage: "rx", picks: [] })).toBe("Open its Vision");
+    expect(resumeLabel({ stage: "rx", picks: [] })).toBe("Open its design");
   });
 });

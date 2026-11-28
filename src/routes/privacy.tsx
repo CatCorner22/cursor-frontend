@@ -47,8 +47,8 @@ function Privacy() {
         <section>
           <h2>Your optional online library</h2>
           <p>
-            When you choose Save library online in My designs, Focus sends a complete library backup
-            to private hosted object storage (Cloudflare R2). It includes the saved designs, their
+            When you choose Save library online in Saved, Focus sends a complete library backup to
+            private hosted object storage (Cloudflare R2). It includes the saved designs, their
             words and settings, referenced uploaded images, saved versions, and Undo/Redo history.
             It does not include an unfinished studio draft or unrelated browser settings. Restoring
             is explicit and merges the online designs with your browser library.
@@ -79,7 +79,7 @@ function Privacy() {
             Measured public-site checks request the address and selected public stylesheets from the
             site's host; DNS safety checks use a public DNS service. Those services receive the
             requests. Focus does not log in to the checked website. Paid AI generation and
-            screenshot AI review are paused in this workspace. Public sharing, live Vision
+            screenshot AI review are paused in this workspace. Public sharing, live design
             publishing, separate account profiles, synced progress and scheduled site monitoring are
             not connected here.
           </p>
@@ -150,7 +150,7 @@ function Privacy() {
           your website. Site monitor repeats measured checks on watched public addresses.
         </p>
         <p>
-          Anyone with a share or live Vision link can read its shared design. A badge proof page is
+          Anyone with a share or live design link can read its shared design. A badge proof page is
           public, and opting into the showcase publishes that site's listing. Do not share
           confidential material. Turning off a live link stops future access through that link but
           cannot erase copies already downloaded.
@@ -213,16 +213,16 @@ function Privacy() {
 function PreparationPrivacy() {
   return (
     <section>
-      <h2>Target answers and Telescope files</h2>
+      <h2>Download answers and build inspector files</h2>
       <p>
-        Target keeps your preparation answers in this browser's workspace. They are not part of
-        online library copies. A Target download includes your project descriptions, task list and
+        Download keeps your preparation answers in this browser's workspace. They are not part of
+        online library copies. A Download pack includes your project descriptions, task list and
         backup and preview plans. Review those details before sharing the pack or pasting its
         prompts into another tool. Do not include passwords, access tokens or customer records.
       </p>
       <p>
-        Telescope reads selected HTML, ZIP and receipt files locally in the open tab. It does not
-        execute customer code, fetch its resources, upload the files or save them in browser
+        Inspect a build reads selected HTML, ZIP and receipt files locally in the open tab. It does
+        not execute customer code, fetch its resources, upload the files or save them in browser
         storage. Leaving or reloading removes the session. Downloaded receipts and task plans
         include filenames, observations and the task descriptions you entered; those copies remain
         under their holders' control.

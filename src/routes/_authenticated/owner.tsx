@@ -10,7 +10,7 @@ export const Route = createFileRoute("/_authenticated/owner")({
       { title: "North Star counts — Focus" },
       {
         name: "description",
-        content: "Visions completed each week and badge results, for the Focus owner.",
+        content: "Designs completed each week and badge results, for the Focus owner.",
       },
       { property: "og:title", content: "North Star counts — Focus" },
       { property: "og:description", content: "Owner-only counts for Focus." },
@@ -32,7 +32,7 @@ function Owner() {
       <AppHeader />
       <main className="mx-auto max-w-4xl px-5 py-12 md:px-10">
         <p className="eyebrow">Owner only · no names or emails</p>
-        <h1 className="mt-2 font-display text-5xl">Design Visions completed each week</h1>
+        <h1 className="mt-2 font-display text-5xl">Designs completed each week</h1>
         {q.isLoading ? (
           <p className="mt-6" role="status">
             Loading the counts…
@@ -41,7 +41,7 @@ function Owner() {
           <p className="mt-6">This page is only for the Focus owner's account.</p>
         ) : (
           <>
-            <ol className="mt-8 space-y-2" aria-label="Visions per week">
+            <ol className="mt-8 space-y-2" aria-label="Designs per week">
               {d.weeks.length ? (
                 d.weeks.map((w) => (
                   <li
@@ -58,7 +58,7 @@ function Owner() {
                   </li>
                 ))
               ) : (
-                <li>No Visions completed yet.</li>
+                <li>No designs completed yet.</li>
               )}
             </ol>
             <dl className="mt-10 grid gap-4 sm:grid-cols-3">

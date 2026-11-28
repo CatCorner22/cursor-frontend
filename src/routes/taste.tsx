@@ -1,4 +1,6 @@
 import { focusLocalStorage } from "@/lib/browser-storage";
+import { ReverieCue } from "@/components/BrandArt";
+import { appModule } from "@/lib/app-modules";
 import { TASTE_KEY, parseTaste, styleSoFar } from "@/lib/taste";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -30,7 +32,7 @@ import { AI_SPENDING_ENABLED, AI_PAUSED_MESSAGE } from "@/lib/ai-policy";
 export const Route = createFileRoute("/taste")({
   head: () => ({
     meta: [
-      { title: "Taste Portrait & Design Duel — Focus" },
+      { title: "Compare looks — find your taste with Focus" },
       {
         name: "description",
         content:
@@ -141,8 +143,13 @@ function Taste() {
     <div className="paper min-h-screen">
       <AppHeader />
       <main className="mx-auto max-w-6xl px-5 py-10 md:px-10">
-        <p className="eyebrow">My taste</p>
-        <h1 className="mt-3 font-display text-5xl">Find out which looks you like best</h1>
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p className="eyebrow">Compare looks</p>
+            <h1 className="mt-3 font-display text-5xl">Find out which looks you like best</h1>
+          </div>
+          <ReverieCue look={appModule("compare").look}>{appModule("compare").cue}</ReverieCue>
+        </div>
         <StyleSoFar />
         <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_1.2fr]">
           <section aria-labelledby="portrait-title">

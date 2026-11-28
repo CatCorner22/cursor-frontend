@@ -10,9 +10,11 @@ export const Route = createFileRoute("/v/$token")({
         const { data } = await publicClient().rpc("get_vision", { _token: params.token });
         const row = data?.[0];
         if (!row)
-          return new Response("This live Vision is turned off or does not exist.", { status: 404 });
+          return new Response("This live design link is turned off or does not exist.", {
+            status: 404,
+          });
         return new Response(
-          `${row.vision}\n\n<!-- Live Vision from Focus · updated ${row.updated_at} -->\n`,
+          `${row.vision}\n\n<!-- Live design from Focus · updated ${row.updated_at} -->\n`,
           {
             headers: {
               "Content-Type": "text/markdown; charset=utf-8",

@@ -18,11 +18,11 @@ export function DesignShareAction({
     return (
       <div className="max-w-md text-sm">
         <p className="text-muted-foreground">
-          Public share links are not configured here. Use Back up library in My designs to share
-          editable work; review the backup's contents before sending it.
+          Public share links are not configured here. Use Back up library in Saved to share editable
+          work; review the backup's contents before sending it.
         </p>
         <Link to="/library" className="mt-2 inline-flex min-h-11 items-center underline">
-          Open My designs
+          Open Saved
         </Link>
       </div>
     );

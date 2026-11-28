@@ -2,7 +2,8 @@ import { createFileRoute, Link, useBlocker } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Copy, Download, RefreshCw } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
-import { BrandLogo } from "@/components/BrandArt";
+import { ReverieCue } from "@/components/BrandArt";
+import { appModule } from "@/lib/app-modules";
 import { LazySourceTrialPanel } from "@/components/LazySourceTrialPanel";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { Button } from "@/components/ui/button";
@@ -26,11 +27,11 @@ import {
 export const Route = createFileRoute("/target")({
   head: () => ({
     meta: [
-      { title: "Target — prepare a careful first trial with Focus" },
+      { title: "Download — a build pack for your builder, from Focus" },
       {
         name: "description",
         content:
-          "Turn a saved Vision into a scoped handoff and practical prompts for an isolated project trial.",
+          "Turn a saved design into a scoped handoff and practical prompts for an isolated project trial.",
       },
     ],
   }),
@@ -202,7 +203,7 @@ export function Target() {
         );
       if (savedRaw.current !== expectedDraft || currentDraft.raw !== expectedDraft)
         throw new Error(
-          "Saved Target answers changed in another tab. Reload the saved answers or keep a copy of your current answers before retrying.",
+          "Your saved Download answers changed in another tab. Reload the saved answers or keep a copy of your current answers before retrying.",
         );
     };
     verify();
@@ -400,18 +401,18 @@ export function Target() {
       <main id="main-content" className="mx-auto max-w-6xl px-5 py-10 md:px-10">
         <header className="flex flex-wrap items-center justify-between gap-6 border-b border-border pb-8">
           <div className="max-w-2xl flex-1 basis-80">
-            <p className="eyebrow">A useful change. A careful first step.</p>
-            <h1 className="mt-2 font-display text-5xl">Target</h1>
+            <p className="eyebrow">Step 5 · A useful change, a careful first step</p>
+            <h1 className="mt-2 font-display text-5xl">Download a build pack</h1>
             <p className="mt-4 text-lg leading-relaxed">
-              Turn your saved Vision into a practical first trial.
+              Turn your saved design into a practical first trial.
             </p>
             <p className="mt-3 leading-relaxed text-muted-foreground">
               Choose one improvement, protect what already works, and prepare the files and prompts
-              your coding assistant or developer needs. Target prepares a handoff; you or your
+              your coding assistant or developer needs. This step prepares a download; you or your
               builder apply it in your own project.
             </p>
           </div>
-          <BrandLogo variant="target" decorative />
+          <ReverieCue look={appModule("download").look}>{appModule("download").cue}</ReverieCue>
         </header>
 
         {!ready ? (
@@ -439,9 +440,9 @@ export function Target() {
               >
                 <p role="alert" className="text-sm">
                   {draftIssue === "invalid"
-                    ? "Your saved Target draft contains unreadable data. That original copy has not been changed. You can prepare a trial in this tab without replacing it."
+                    ? "Your saved Download draft contains unreadable data. That original copy has not been changed. You can prepare a trial in this tab without replacing it."
                     : draftIssue === "unavailable"
-                      ? "Saved Target answers could not be read. You can continue in this tab; saving is paused so an existing draft is not overwritten."
+                      ? "Your saved Download answers could not be read. You can continue in this tab; saving is paused so an existing draft is not overwritten."
                       : saveError}
                 </p>
                 <p className="mt-2 text-sm text-muted-foreground">
@@ -468,7 +469,7 @@ export function Target() {
               </section>
             )}
 
-            <nav aria-label="Target preparation steps" className="my-7">
+            <nav aria-label="Download preparation steps" className="my-7">
               <ol className="grid gap-2 sm:grid-cols-4">
                 {STEPS.map((label, index) => (
                   <li key={label}>
@@ -537,7 +538,7 @@ export function Target() {
                     )}
                     <div>
                       <label htmlFor="target-design" className="font-medium">
-                        Which saved Vision should guide this?
+                        Which saved design should guide this?
                       </label>
                       <select
                         id="target-design"
@@ -554,7 +555,7 @@ export function Target() {
                         ))}
                       </select>
                       <p className="mt-2 text-sm text-muted-foreground">
-                        A Vision is the set of design choices you saved in Focus. Target uses that
+                        Your design is the set of choices you saved in Focus. Download uses that
                         design's real values.
                       </p>
                       {entries.length === 0 && !libraryIssue && (
@@ -565,7 +566,7 @@ export function Target() {
                             search={{ view: "studio" }}
                             className="underline underline-offset-4"
                           >
-                            Create a Vision
+                            Create a design
                           </Link>
                           , save it, then return here.
                         </p>
@@ -574,7 +575,7 @@ export function Target() {
                         to="/library"
                         className="mt-2 inline-block text-sm underline underline-offset-4"
                       >
-                        Open My designs
+                        Open Saved
                       </Link>
                       {!libraryIssue && (
                         <Button variant="outline" className="ml-3 mt-2" onClick={loadLibrary}>
@@ -638,7 +639,7 @@ export function Target() {
                       </select>
                       <p className="mt-2 text-sm text-muted-foreground">
                         {draft.platform === "react"
-                          ? "The first supported path is a React or Next.js project in GitHub. A developer uses the prompts in your own repository; Target is not connected to GitHub."
+                          ? "The first supported path is a React or Next.js project in GitHub. A developer uses the prompts in your own repository; Focus is not connected to GitHub."
                           : draft.platform === "choose"
                             ? "The first prompt helps your developer identify the platform before making changes."
                             : "These are preparation prompts. Your developer must inspect the actual project and choose a compatible isolated preview before applying them."}
@@ -956,7 +957,7 @@ export function Target() {
               >
                 <p className="eyebrow">Your trial</p>
                 <p className="font-display text-2xl break-words">
-                  {selected?.title || "Choose your Vision"}
+                  {selected?.title || "Choose your design"}
                 </p>
                 {selected && (
                   <div
@@ -1010,7 +1011,7 @@ export function Target() {
         onOpenChange={(open) => {
           if (!open && blocker.status === "blocked") blocker.reset();
         }}
-        title="Leave with unsaved Target answers?"
+        title="Leave with unsaved Download answers?"
         body="These answers have not been saved in this browser. Stay and download a copy, or leave without keeping the unsaved changes."
         confirmLabel="Leave without saving"
         onConfirm={() => {

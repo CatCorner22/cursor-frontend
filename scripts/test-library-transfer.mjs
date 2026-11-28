@@ -32,7 +32,7 @@ try {
   await source.locator("main button").first().click();
   for (let i = 0; i < 3; i++)
     await source.getByRole("button", { name: "Skip", exact: true }).click();
-  await source.getByRole("button", { name: "Create my Vision", exact: true }).click();
+  await source.getByRole("button", { name: "Create my design", exact: true }).click();
   await source.getByText("Add your own image", { exact: true }).click();
   await source.getByLabel(/Describe the image/).fill("A test ceramic tile.");
   const bytes = Buffer.from(
@@ -58,7 +58,7 @@ try {
     .frameLocator('iframe[title="Working page preview"]')
     .locator(`img.owner-image[src="${laterSource}"]`)
     .waitFor();
-  await source.getByRole("link", { name: "My designs", exact: true }).click();
+  await source.getByRole("link", { name: "Saved", exact: true }).click();
   const downloadPromise = source.waitForEvent("download");
   await source.getByRole("button", { name: "Back up library", exact: true }).click();
   const downloaded = await downloadPromise;
@@ -115,7 +115,7 @@ try {
     await destination.evaluate(() => localStorage.getItem("refraction:library:v1")),
     persisted,
   );
-  await destination.getByRole("button", { name: /Open its Vision/ }).click();
+  await destination.getByRole("button", { name: /Open its design/ }).click();
   const restoredImage = destination
     .frameLocator('iframe[title="Working page preview"]')
     .locator("img.owner-image");
@@ -129,7 +129,7 @@ try {
       .getAttribute("src"),
     backup.assets.images[id],
   );
-  await destination.getByRole("link", { name: "My designs", exact: true }).click();
+  await destination.getByRole("link", { name: "Saved", exact: true }).click();
   await destination.getByLabel("Library backup JSON file").setInputFiles({
     name: "focus-design-library.json",
     mimeType: "application/json",
@@ -165,7 +165,7 @@ try {
       return false;
     }
   });
-  await destination.getByRole("link", { name: "My designs", exact: true }).click();
+  await destination.getByRole("link", { name: "Saved", exact: true }).click();
   await destination.getByRole("heading", { name: "Original library data preserved (1)" }).waitFor();
   const recoveryDownload = destination.waitForEvent("download");
   await destination
@@ -241,12 +241,12 @@ try {
     },
   );
   await blocked.goto(new URL("/", url).href, { waitUntil: "networkidle" });
-  await blocked.getByRole("alert").filter({ hasText: "My designs could not be updated" }).waitFor();
+  await blocked.getByRole("alert").filter({ hasText: "Saved list could not be updated" }).waitFor();
   assert.equal(
     await blocked.evaluate(() => localStorage.getItem("refraction:library:v1")),
     damaged,
   );
-  await blocked.getByRole("link", { name: "My designs", exact: true }).click();
+  await blocked.getByRole("link", { name: "Saved", exact: true }).click();
   await blocked.getByRole("alert").filter({ hasText: "could not keep a recovery copy" }).waitFor();
   const blockedDownload = blocked.waitForEvent("download");
   await blocked

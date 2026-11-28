@@ -640,8 +640,8 @@ static page, upload only index.html and styles.css to your static host. Open the
 hosted address and confirm your actual links and images before sharing that URL.
 No host, domain, contact service, or account is created by this download.
 
-To continue editing in Focus on another browser or device, also use My designs
-> Back up library, then My designs > Restore backup in the receiving browser.
+To continue editing in Focus on another browser or device, also use Saved
+> Back up library, then Saved > Restore backup in the receiving browser.
 That separate backup retains the library's designs, saved versions and images.
 It can include other designs, so share it only with their intended recipient.
 Keep the original backup until the restored design and its image have been checked.

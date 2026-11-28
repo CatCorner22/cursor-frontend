@@ -22,7 +22,7 @@ export const Route = createFileRoute("/proof")({
       { property: "og:title", content: "Proof — Focus vs. generic AI pages" },
       {
         property: "og:description",
-        content: "Side-by-side measured comparison: generic AI landing page vs. a Focus Vision.",
+        content: "Side-by-side measured comparison: generic AI landing page vs. a Focus design.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

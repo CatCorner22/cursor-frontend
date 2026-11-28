@@ -26,18 +26,18 @@ function StratosphereIntroduction() {
   return (
     <header className="stratosphere-introduction">
       <div>
-        <p className="eyebrow">A little wonder. A lot of craft.</p>
-        <h1>Stratosphere</h1>
+        <p className="eyebrow">Step 3 · A little wonder, a lot of craft</p>
+        <h1>Refine</h1>
         <p>
           Make the details work together. Reverie will show what each choice changes, what it
           depends on, and what still needs checking.
         </p>
       </div>
       <img
-        src="/brand/reverie-stratosphere.png"
+        src="/brand/looks/rocket.png"
         alt="Reverie riding a little red coin-operated rocket"
-        width="1254"
-        height="1254"
+        width="303"
+        height="440"
         decoding="async"
       />
     </header>
@@ -62,11 +62,11 @@ export function StratosphereStart() {
             Open a saved design
           </Link>
           <Link to="/" search={{}} className="garden-text-action">
-            Your journey
+            Back to Plan
           </Link>
         </div>
         <p className="garden-return-note">
-          Your existing designs stay intact. Open one, then choose Stratosphere from Tools.
+          Your existing designs stay intact. Open one, then choose Refine (step 3).
         </p>
       </section>
     </main>
@@ -212,7 +212,7 @@ export function StratospherePanel({
           <ArrowLeft size={16} aria-hidden="true" /> Return to your design
         </Link>
         <Link to="/" search={{}} className="garden-text-action">
-          Your journey
+          Back to Plan
         </Link>
         <label className="garden-brief-toggle">
           <input
@@ -230,7 +230,7 @@ export function StratospherePanel({
       )}
       <div className="stratosphere-workbench">
         <section className="stratosphere-decisions" aria-labelledby="stratosphere-choice-heading">
-          <nav aria-label="Stratosphere decisions" className="stratosphere-stops">
+          <nav aria-label="Refine decisions" className="stratosphere-stops">
             {STRATOSPHERE_GROUPS.map((step, index) => (
               <button
                 key={step.id}
@@ -394,7 +394,7 @@ export function StratospherePanel({
             <p>
               {authored
                 ? "The page preview, HTML and editable ZIP use the same renderer. Your action destination is kept with the page settings."
-                : "Your design pack carries preferences for your developer to apply. It does not convert the project’s language or replace working actions. Target prepares the scoped trial and rollback plan."}
+                : "Your design pack carries preferences for your developer to apply. It does not convert the project’s language or replace working actions. Download prepares the scoped trial and rollback plan."}
             </p>
           </aside>
           <p className="stratosphere-status" role="status" aria-live="polite">
@@ -555,7 +555,7 @@ export function StratospherePanel({
         </details>
         <div className="garden-footer">
           <Link to="/" search={{}}>
-            Return to your journey
+            Back to your plan
           </Link>
           <Link to="/quality">Plan component and usability checks</Link>
         </div>

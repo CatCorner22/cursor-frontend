@@ -64,17 +64,17 @@ export const GARDEN_FORMULA: Record<GardenStepId, GardenFormula> = {
   },
   responsive: {
     do: "Review one real page at narrow and wide widths.",
-    changes: "Quality tools help inspect the design; opening them does not repair your page.",
+    changes: "Check helps you inspect the design; opening it does not repair your page.",
     check: "Complete the main task on a phone-sized screen and with a keyboard.",
   },
   handoff: {
     do: "Prepare a bounded handoff with the page, intended change, and preservation checks.",
-    changes: "Target prepares instructions and files for a reviewed implementation.",
+    changes: "Download prepares instructions and files for a reviewed implementation.",
     check: "Confirm the scope, original files, preview steps, and a way to undo the change.",
   },
   check: {
     do: "Inspect the implemented page and repeat its main task.",
-    changes: "Telescope records review findings; a visit or download is not launch evidence.",
+    changes: "Inspect a build records review findings; a visit or download is not launch evidence.",
     check:
       "Check real behavior and recovery, then have the owner review the result before release.",
   },

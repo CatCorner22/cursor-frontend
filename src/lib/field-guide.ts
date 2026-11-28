@@ -53,32 +53,47 @@ export const FIELD_GUIDE_AREAS: readonly FieldGuideArea[] = [
     plain: "The whole tool: a place to plan, refine, and prepare the frontend you want to build.",
   },
   {
-    id: "vision",
-    name: "Vision",
-    plain: "The design studio, where you explore a direction and save your design decisions.",
+    id: "plan",
+    name: "Plan",
+    plain: "Say who the page is for and what it should help them do.",
   },
   {
-    id: "horizon",
-    name: "Horizon",
-    plain: "Your project progress record, showing the work and evidence recorded in Focus.",
+    id: "vision",
+    name: "Design",
+    plain: "The design studio, where you try a look, edit the words, and save your design.",
+  },
+  {
+    id: "stratosphere",
+    name: "Refine",
+    plain:
+      "A closer look at design choices, with a map explaining how settings connect to their effects.",
+  },
+  {
+    id: "quality",
+    name: "Check",
+    plain: "Measures the page and gives you a repair list. Anything not measured stays unchecked.",
   },
   {
     id: "target",
-    name: "Target",
+    name: "Download",
     plain:
       "Prepares a scoped design handoff and guided prompts for a builder to use in your project.",
   },
   {
-    id: "telescope",
-    name: "Telescope",
-    plain:
-      "Inspects a local built HTML file or ZIP. It does not run the page or test its live behavior.",
+    id: "library",
+    name: "Saved",
+    plain: "The designs you saved in this browser, ready to reopen, back up, or restore.",
   },
   {
-    id: "stratosphere",
-    name: "Stratosphere",
+    id: "horizon",
+    name: "Progress",
+    plain: "Your project progress record, showing the work and evidence recorded in Focus.",
+  },
+  {
+    id: "telescope",
+    name: "Inspect a build",
     plain:
-      "A closer look at design choices, with a map explaining how settings connect to their effects.",
+      "Inspects a local built HTML file or ZIP. It does not run the page or test its live behavior.",
   },
   {
     id: "reverie",
@@ -449,7 +464,7 @@ export const FIELD_GUIDE_CHOICES: readonly FieldGuideChoice[] = [
         downstream: [
           "List the tasks and content that must stay intact.",
           "Keep a recoverable version and compare a small change in a separate preview.",
-          "Target can prepare scoped styling and instructions for a builder to apply.",
+          "Download can prepare scoped styling and instructions for a builder to apply.",
         ],
         route: "/target",
       },
@@ -462,7 +477,7 @@ export const FIELD_GUIDE_CHOICES: readonly FieldGuideChoice[] = [
         downstream: [
           "Decide what the visitor needs to know and do before choosing a layout.",
           "Choose whether an existing service can handle the main action or new behavior is needed.",
-          "Target’s new-project handoff supplies design guidance and starter styling, not a finished app.",
+          "The new-project handoff in Download supplies design guidance and starter styling, not a finished app.",
         ],
         route: "/target",
       },
@@ -606,7 +621,7 @@ export const FIELD_GUIDE_CHOICES: readonly FieldGuideChoice[] = [
         downstream: [
           "Map the pages and shared components, then agree the first bounded trial with the builder.",
           "Give each stage its own preview, preservation checks and selective rollback plan.",
-          "Review the connected journey after each stage. Target prepares a one-page trial; it does not automatically coordinate or deploy the full refresh.",
+          "Review the connected journey after each stage. Download prepares a one-page trial; it does not automatically coordinate or deploy the full refresh.",
         ],
         route: "/target",
       },

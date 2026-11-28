@@ -30,7 +30,7 @@ beforeEach(() => {
 describe("hosted account navigation", () => {
   it("opens only one header disclosure at a time, including the account menu", () => {
     const { container } = render(<AppHeader />);
-    const tools = screen.getByText("Tools").closest("summary")!;
+    const tools = screen.getByText("More").closest("summary")!;
     const help = screen.getByText("Help").closest("summary")!;
     const account = screen.getByText("Your account").closest("summary")!;
     for (const summary of [tools, help, account, tools]) {
@@ -42,16 +42,16 @@ describe("hosted account navigation", () => {
         if (sibling !== summary) expect(sibling.parentElement).not.toHaveAttribute("open");
       }
     }
-    expect(screen.getByText("Detailed walkthrough")).not.toBeVisible();
+    expect(screen.getByText("Walkthrough")).not.toBeVisible();
     expect(screen.getByText("Your online library")).not.toBeVisible();
-    expect(screen.getByText("Design studio · Vision")).toBeVisible();
+    expect(screen.getByText("Compare looks")).toBeVisible();
     fireEvent.click(tools);
     expect(container.querySelectorAll("details[open]")).toHaveLength(0);
   });
 
   it.each([
-    ["Tools", "Quality lab"],
-    ["Help", "Detailed walkthrough"],
+    ["More", "Compare looks"],
+    ["Help", "Walkthrough"],
     ["Your account", "Your online library"],
   ])("closes %s with Escape from a menu link and returns focus to its summary", (label, link) => {
     render(<AppHeader />);

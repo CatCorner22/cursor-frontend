@@ -107,7 +107,7 @@ try {
     const before = await page.evaluate(
       () => JSON.parse(localStorage.getItem("refraction:library:v1")).entries[0],
     );
-    await page.getByRole("button", { name: "Open its Vision", exact: true }).click();
+    await page.getByRole("button", { name: "Open its design", exact: true }).click();
     await page.locator(".authored-workspace").waitFor();
     await page.waitForFunction(
       () =>
@@ -120,7 +120,7 @@ try {
       library: JSON.parse(localStorage.getItem("refraction:library:v1")).entries[0],
       studio: JSON.parse(localStorage.getItem("refraction:v1")),
     }));
-    await page.getByRole("link", { name: "My designs", exact: true }).click();
+    await page.getByRole("link", { name: "Saved", exact: true }).click();
     await page.getByLabel("Library backup JSON file").setInputFiles(fixture);
     await page
       .getByRole("status")
@@ -148,7 +148,7 @@ try {
     };
     result.undoRedoUsable = null;
     if (history && result.afterRepeatEntries === 1) {
-      await page.getByRole("button", { name: "Open its Vision", exact: true }).click();
+      await page.getByRole("button", { name: "Open its design", exact: true }).click();
       await page.getByTitle("Undo the last step (Ctrl+Z)").click();
       await page.waitForFunction(
         () =>

@@ -2,7 +2,20 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Download, ExternalLink } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
-import { BrandLogo, ReverieArt } from "@/components/BrandArt";
+import { ReverieLook } from "@/components/BrandArt";
+import type { ReverieLookId } from "@/lib/reverie-looks";
+
+/** Reverie changes outfit as the tour moves through the app. */
+const TOUR_LOOKS: Record<string, ReverieLookId> = {
+  welcome: "kite",
+  protect: "reader",
+  review: "map",
+  design: "painter",
+  pack: "parcel",
+  trial: "hoop",
+  verify: "astronaut",
+  publish: "rocket",
+};
 import { Button } from "@/components/ui/button";
 import { focusLocalStorage } from "@/lib/browser-storage";
 import { downloadBlob } from "@/lib/exportPack";
@@ -131,7 +144,7 @@ export function WelcomeSession() {
               >
                 <div className="mb-5 flex items-center gap-4">
                   <div className="w-24 shrink-0 sm:w-28" aria-hidden="true">
-                    <ReverieArt pose={progress.step >= 4 ? "handoff" : "library"} />
+                    <ReverieLook look={TOUR_LOOKS[step.id] ?? "reader"} size={104} eager />
                   </div>
                   <p className="rounded-2xl rounded-bl-sm bg-muted px-4 py-3 text-sm leading-relaxed">
                     <span className="mb-1 block font-medium">Reverie</span>
@@ -150,11 +163,6 @@ export function WelcomeSession() {
                   {step.title}
                 </h2>
                 <p className="mt-4 leading-relaxed text-muted-foreground">{step.summary}</p>
-                {step.id === "design" && (
-                  <div className="mt-5">
-                    <BrandLogo variant="vision" />
-                  </div>
-                )}
                 <ol className="mt-6 space-y-4">
                   {step.tasks.map((task, index) => (
                     <li key={task} className="flex gap-3 text-sm leading-relaxed">
@@ -184,7 +192,7 @@ export function WelcomeSession() {
                   {step.id === "pack" && (
                     <Button asChild>
                       <Link to="/target" target="_blank" rel="noopener noreferrer">
-                        Open Target <ExternalLink size={14} />
+                        Open Download <ExternalLink size={14} />
                         <span className="sr-only"> (new tab)</span>
                       </Link>
                     </Button>
@@ -205,7 +213,7 @@ export function WelcomeSession() {
                   {(step.id === "protect" || step.id === "design") && (
                     <Button asChild variant="outline">
                       <Link to="/library" target="_blank" rel="noopener noreferrer">
-                        Open My designs <ExternalLink size={14} />
+                        Open Saved <ExternalLink size={14} />
                         <span className="sr-only"> (new tab)</span>
                       </Link>
                     </Button>

@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppHeader } from "@/components/AppHeader";
-import { ReverieArt } from "@/components/BrandArt";
+import { ReverieLook } from "@/components/BrandArt";
+import { APP_MODULES } from "@/lib/app-modules";
+import { REVERIE_LOOKS, REVERIE_LOOK_IDS } from "@/lib/reverie-looks";
 import { Button } from "@/components/ui/button";
 import { REVERIE } from "@/lib/reverie";
 
@@ -35,7 +37,7 @@ export function AboutReverie() {
             </p>
           </header>
           <div className="reverie-portrait mx-auto" aria-hidden="true">
-            <ReverieArt pose="library" />
+            <ReverieLook look="reader" size={300} eager />
           </div>
         </div>
 
@@ -56,8 +58,9 @@ export function AboutReverie() {
           </p>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">
             I love peaceful corners, good books, and making something useful feel a little more
-            beautiful. You'll find me painting with Vision, looking ahead in Horizon, exploring with
-            Telescope, and getting ready for the real world in Target.
+            beautiful. I change outfits as we go: mapping the route while you Plan, painting at my
+            easel while you Design, riding my rocket while you Refine, suiting up to Check, and
+            lining up the shot when you Download.
           </p>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">
             My part is to guide you through the choices. Yours is to decide what feels right for
@@ -69,10 +72,43 @@ export function AboutReverie() {
             </Button>
             <Button asChild variant="outline" className="min-h-11">
               <Link to="/" search={{ view: "studio" }}>
-                Explore the design studio
+                Start designing
               </Link>
             </Button>
           </div>
+        </section>
+
+        <section aria-labelledby="reverie-wardrobe" className="mt-14 border-t border-border pt-8">
+          <h2 id="reverie-wardrobe" className="font-display text-3xl sm:text-4xl">
+            My wardrobe
+          </h2>
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
+            Each part of Focus has its own outfit, so you can tell where you are at a glance. I stay
+            in the app with you; I never appear on the pages you make.
+          </p>
+          <ul className="reverie-wardrobe">
+            {REVERIE_LOOK_IDS.map((id) => {
+              const look = REVERIE_LOOKS[id];
+              const places = APP_MODULES.filter((m) => m.look === id).map((m) => m.label);
+              return (
+                <li key={id}>
+                  <ReverieLook look={id} size={140} />
+                  <div>
+                    <h3 className="font-medium">{look.name}</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                      {look.doing.charAt(0).toUpperCase() + look.doing.slice(1)}.
+                    </p>
+                    {places.length > 0 && (
+                      <p className="mt-2 text-sm">
+                        <span className="text-muted-foreground">Spot me in: </span>
+                        {places.join(", ")}
+                      </p>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         </section>
       </main>
     </div>

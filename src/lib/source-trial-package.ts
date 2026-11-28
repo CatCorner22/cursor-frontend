@@ -184,13 +184,13 @@ Expected project paths for this proposal:
 
 ${paths}
 
-Before the trial, the owner keeps the exact original TSX and CSS from these paths as a separate baseline, including uncommitted work. Focus does not retain these source files as a backup. Recreating the same proposal after leaving or reloading Target requires those originals, the same saved design and design values, and the same Target plan. Do not substitute the changed files as a new baseline.
+Before the trial, the owner keeps the exact original TSX and CSS from these paths as a separate baseline, including uncommitted work. Focus does not retain these source files as a backup. Recreating the same proposal after leaving or reloading Focus Download requires those originals, the same saved design and design values, and the same Download plan. Do not substitute the changed files as a new baseline.
 
 Return the exact final TSX and CSS as two raw files, each identified with its expected path above. Send the files from the final state of the isolated working copy, not pasted snippets, screenshots or regenerated source. Preserve their encoding, line endings and formatting. Do not reformat or edit files to make them match Focus. If a rollback rehearsal left the originals in place, report that state; do not automatically reapply the trial just to return an after-state match.
 
-Send the existing evidence report separately from the two source files and this sealed bundle. Include the exact diff, preview conditions, commands actually run, observed task results, rollback observations, final state and anything not run. Do not alter the contract or place report text in the source files. Target's file comparison does not import or certify that report.
+Send the existing evidence report separately from the two source files and this sealed bundle. Include the exact diff, preview conditions, commands actually run, observed task results, rollback observations, final state and anything not run. Do not alter the contract or place report text in the source files. The file comparison in Focus Download does not import or certify that report.
 
-The owner can select the two returned files in Target for comparison with the current proposal. Focus checks selected file byte identity against its original and proposed snapshots. An original-byte match does not prove a rollback was performed. A proposed-byte match does not prove the deployment state or that tests passed. Neither establishes which files are active in a repository, build or server; actual project and browser evidence remains separate. A mismatch means stop and inspect the difference, not rewrite the returned files to obtain a match.
+The owner can select the two returned files in Focus Download for comparison with the current proposal. Focus checks selected file byte identity against its original and proposed snapshots. An original-byte match does not prove a rollback was performed. A proposed-byte match does not prove the deployment state or that tests passed. Neither establishes which files are active in a repository, build or server; actual project and browser evidence remains separate. A mismatch means stop and inspect the difference, not rewrite the returned files to obtain a match.
 `;
 }
 
@@ -222,7 +222,7 @@ export async function buildSourceTrialPackage(
     throw new Error("This source trial supports an existing React/Vite page only.");
   if (draft.designId !== prepared.contract.design.id)
     throw new Error(
-      "The Target design changed. Prepare the source trial again for the selected design.",
+      "The design chosen in Download changed. Prepare the source trial again for the selected design.",
     );
   const contents: Record<string, string> = {
     "forward.patch": prepared.patch,

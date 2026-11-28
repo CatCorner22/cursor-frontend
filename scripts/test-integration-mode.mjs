@@ -28,7 +28,7 @@ try {
   await page.locator("main button").first().click();
   for (let i = 0; i < 3; i++)
     await page.getByRole("button", { name: "Choose 1", exact: true }).click();
-  await page.getByRole("button", { name: "Create my Vision", exact: true }).click();
+  await page.getByRole("button", { name: "Create my design", exact: true }).click();
   await page.getByRole("radio", { name: /Restyle my existing/ }).waitFor();
   assert.equal(await page.getByRole("radio", { name: /Restyle my existing/ }).isChecked(), true);
   await page.getByRole("radio", { name: /A new site/ }).check();

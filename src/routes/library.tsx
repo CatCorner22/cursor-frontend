@@ -25,7 +25,7 @@ import {
 import { STUDIO_KEY } from "@/lib/projects";
 import { useDesignFonts } from "@/lib/useDesignFonts";
 import { downloadBlob } from "@/lib/exportPack";
-import { ReverieArt } from "@/components/BrandArt";
+import { ReverieLook } from "@/components/BrandArt";
 import {
   createLibraryBackup,
   restoreLibraryBackup,
@@ -250,7 +250,7 @@ function Library() {
     <div className="paper min-h-screen">
       <AppHeader />
       <main className="mx-auto max-w-6xl px-5 py-10 md:px-10">
-        <p className="eyebrow">Kept in this browser</p>
+        <p className="eyebrow">Saved · kept in this browser</p>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
           <h1 className="font-display text-5xl">Your saved designs</h1>
           <div className="flex flex-wrap gap-2">
@@ -392,7 +392,7 @@ function Library() {
           <p className="mt-8">Loading your designs…</p>
         ) : !list.length ? (
           <div className="brand-library-empty mt-12">
-            {!libraryError && !recoveries.length && <ReverieArt pose="library" />}
+            {!libraryError && !recoveries.length && <ReverieLook look="reader" size={180} />}
             <div>
               <h2 className="font-display text-3xl">
                 {libraryError || recoveries.length
@@ -453,7 +453,7 @@ function Library() {
                   />
                   <p className="text-xs text-muted-foreground">
                     {resumeLabel(e.state).startsWith("Open")
-                      ? "Vision ready"
+                      ? "Design ready"
                       : resumeLabel(e.state).replace("Continue at q", "Q")}{" "}
                     · {new Date(e.updated).toLocaleDateString()}
                   </p>
