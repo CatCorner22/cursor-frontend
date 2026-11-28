@@ -89,7 +89,7 @@ function JumpList({ onDone }: { onDone: () => void }) {
   return (
     <>
       <div className="studio-jump-heading">
-        <ReverieLook look="map" size={44} eager />
+        <ReverieLook look="face" size={44} eager />
         <div>
           <DialogTitle className="text-base">Where would you like to go?</DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground">

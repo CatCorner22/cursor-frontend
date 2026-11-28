@@ -180,9 +180,9 @@ describe("Jump menu (Cmd/Ctrl+K)", () => {
 });
 
 describe("Reverie's looks", () => {
-  it("has ten distinct looks whose artwork exists with the declared size", () => {
-    expect(REVERIE_LOOK_IDS).toHaveLength(10);
-    expect(new Set(REVERIE_LOOK_IDS.map((id) => REVERIE_LOOKS[id].src)).size).toBe(10);
+  it("has eleven distinct looks whose artwork exists with the declared size", () => {
+    expect(REVERIE_LOOK_IDS).toHaveLength(11);
+    expect(new Set(REVERIE_LOOK_IDS.map((id) => REVERIE_LOOKS[id].src)).size).toBe(11);
     for (const id of REVERIE_LOOK_IDS) {
       const look = REVERIE_LOOKS[id];
       expect(look.src).toMatch(/^\/brand\/looks\/[a-z]+\.png$/);
@@ -201,7 +201,7 @@ describe("Reverie's looks", () => {
     render(<AboutReverie />);
     const wardrobe = screen.getByRole("heading", { name: "My wardrobe" }).closest("section")!;
     const items = within(wardrobe).getAllByRole("listitem");
-    expect(items).toHaveLength(10);
+    expect(items).toHaveLength(11);
     expect(within(wardrobe).getByRole("heading", { name: "Painter" })).toBeInTheDocument();
     expect(within(wardrobe).getAllByText(/Spot me in:/).length).toBeGreaterThanOrEqual(6);
     for (const img of wardrobe.querySelectorAll("img")) {

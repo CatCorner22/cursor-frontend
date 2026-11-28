@@ -89,7 +89,10 @@ export function AboutReverie() {
           <ul className="reverie-wardrobe">
             {REVERIE_LOOK_IDS.map((id) => {
               const look = REVERIE_LOOKS[id];
-              const places = APP_MODULES.filter((m) => m.look === id).map((m) => m.label);
+              const places = [
+                ...APP_MODULES.filter((m) => m.look === id).map((m) => m.label),
+                ...(look.alsoIn ?? []),
+              ];
               return (
                 <li key={id}>
                   <ReverieLook look={id} size={140} />

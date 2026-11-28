@@ -171,7 +171,7 @@ export const APP_MODULES: AppModule[] = [
     label: "How it works",
     hint: "A two-minute tour with Reverie",
     to: "/field-guide",
-    look: "map",
+    look: "archer",
     cue: "Two minutes, five steps. I’ll walk you through.",
     group: "help",
     keywords: ["help", "guide", "field guide", "tour"],
