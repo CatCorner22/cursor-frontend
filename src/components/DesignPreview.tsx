@@ -49,6 +49,9 @@ export function DesignPreview({
     letterSpacing: t.headingCase === "uppercase" ? "0.03em" : "-0.015em",
     lineHeight: 1.05,
     textWrap: "balance",
+    // The preview clips overflow; break a long word only when it cannot fit.
+    overflowWrap: "anywhere",
+    hyphens: "auto",
     margin: 0,
     fontWeight: 600,
   };

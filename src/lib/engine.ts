@@ -252,8 +252,18 @@ export function fixContrast(t: Tokens): Tokens {
   };
 }
 
-// Measured checks from tokens (code facts, not opinions). Grades follow the knowledge cards.
-export function measuredChecks(t: Tokens) {
+// Checks from tokens. "token" checks are exact facts about the chosen values
+// (for example a contrast ratio). "estimate" checks guess how a page would
+// render from constants; only a rendered audit (Check) can measure those.
+export type CheckBasis = "token" | "estimate";
+export type TokenCheck = {
+  name: string;
+  value: string;
+  ok: boolean;
+  grade: "A" | "B";
+  basis: CheckBasis;
+};
+export function measuredChecks(t: Tokens): TokenCheck[] {
   const em = 0.5; // approx. average character width in em for Latin text
   const lineChars = Math.round(34 / em); // reading block max width is 34em
   const levels = [1, Math.pow(t.scale, 1.4), Math.pow(t.scale, 4.4)];
@@ -265,50 +275,63 @@ export function measuredChecks(t: Tokens) {
       value: `~${lineChars} characters`,
       ok: lineChars >= 45 && lineChars <= 75,
       grade: "A",
+      basis: "estimate",
     },
     {
       name: "Clear text levels",
       value: distinct ? "3 distinct" : "too close",
       ok: distinct,
       grade: "B",
+      basis: "token",
     },
     {
       name: "Main button height",
       value: `~${Math.round(btnHeight)}px`,
       ok: btnHeight >= 44,
       grade: "A",
+      basis: "estimate",
     },
     {
       name: "Uppercase headings",
       value: t.headingCase,
       ok: !(t.headingCase === "uppercase" && t.scale > 1.45),
       grade: "B",
+      basis: "token",
     },
     ...contrastChecks(t),
   ];
 }
-function contrastChecks(t: Tokens) {
+function contrastChecks(t: Tokens): TokenCheck[] {
   return [
     {
       name: "Text contrast",
       value: `${formatContrast(contrast(t.ink, t.bg))}:1`,
       ok: contrast(t.ink, t.bg) >= 4.5,
       grade: "A",
+      basis: "token",
     },
     {
       name: "Button text contrast",
       value: `${formatContrast(contrast(t.accentInk, t.accent))}:1`,
       ok: contrast(t.accentInk, t.accent) >= 4.5,
       grade: "A",
+      basis: "token",
     },
   ];
 }
 
-// Quality scale. Honest by design: measurements can prove a floor, never taste.
+// Quality scale. Honest by design: token checks can show a floor, never taste,
+// and never what a rendered page actually does.
 export type Grade = { level: 0 | 1 | 2; name: string; summary: string; missing: string[] };
-export function qualityGrade(checks: { name: string; ok: boolean; grade: string }[]): Grade {
+export function qualityGrade(
+  checks: { name: string; ok: boolean; grade: string; basis?: CheckBasis }[],
+): Grade {
   const missingA = checks.filter((c) => c.grade === "A" && !c.ok).map((c) => c.name);
   const missingAll = checks.filter((c) => !c.ok).map((c) => c.name);
+  const estimates = checks.some((c) => c.basis === "estimate");
+  const renderNote = estimates
+    ? " Line length and button height are estimates; open Check to measure the real page."
+    : "";
   if (missingA.length)
     return {
       level: 0,
@@ -319,15 +342,14 @@ export function qualityGrade(checks: { name: string; ok: boolean; grade: string 
   if (missingAll.length)
     return {
       level: 1,
-      name: "Meets the floor",
-      summary: "Every hard rule passes. A few craft guidelines could be tighter.",
+      name: "Meets the token floor",
+      summary: `Every hard rule passes on the chosen values. A few craft guidelines could be tighter.${renderNote}`,
       missing: missingAll,
     };
   return {
     level: 2,
-    name: "Crafted",
-    summary:
-      "Every measured rule and craft guideline passes. What's left is taste — and that's yours.",
+    name: "Token checks pass",
+    summary: `Every rule Focus can check on the chosen values passes.${renderNote} Taste is still yours.`,
     missing: [],
   };
 }

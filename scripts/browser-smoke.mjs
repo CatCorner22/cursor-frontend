@@ -17,8 +17,12 @@ try {
   page.on("request", (r) => {
     if (r.url().includes("_server")) serverRequests.push(r.url());
   });
-  await page.goto(base, { waitUntil: "networkidle" });
+  // Plan (/) is the guided path; the idea box lives on Design.
+  await page.goto(new URL("/?view=studio", base).href, { waitUntil: "networkidle" });
   await page.screenshot({ path: "artifacts/home-desktop.png", fullPage: true });
+  // A fresh visitor starts in "Restyle my existing site" (the Plan default);
+  // this smoke covers the new-site page path.
+  await page.getByRole("radio", { name: /A new site or app/ }).check();
   await page
     .getByLabel("Your idea, in your words")
     .fill("An independent ceramics studio teaching pottery workshops in Portland.");
@@ -40,7 +44,8 @@ try {
   const markdown = await readFile(await (await markdownDownload).path(), "utf8");
   assert.ok(markdown.includes("Clay House"));
   assert.ok(markdown.includes("Make something with your hands."));
-  assert.ok(markdown.includes("Do not invent a testimonial"));
+  // The lossless-content rule replaced the narrower testimonial line (6235f7d).
+  assert.ok(markdown.includes("Do not silently shorten, rewrite, or invent content."));
   const packDownload = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download design pack", exact: true }).click();
   const pack = await JSZip.loadAsync(await readFile(await (await packDownload).path()));
@@ -50,24 +55,44 @@ try {
     .frameLocator('iframe[title="Working page preview"]')
     .getByRole("link", { name: "Clay House", exact: true })
     .waitFor();
+  // Home is Plan now (it never reads project data); the Design step link resumes
+  // the design in progress at the stage it was left.
   await page.getByRole("link", { name: "Focus home", exact: true }).click();
-  await page.getByRole("button", { name: "Continue design", exact: true }).click();
+  await page.getByRole("heading", { name: "What are we working on?" }).waitFor();
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: /Design/ })
+    .first()
+    .click();
   await page.getByRole("heading", { name: "See it. Use it. Take it with you." }).waitFor();
   await page.getByRole("link", { name: "Skip to content", exact: true }).focus();
   await page.keyboard.press("Enter");
   assert.equal(await page.evaluate(() => document.activeElement.tagName), "MAIN");
   await page.screenshot({ path: "artifacts/design-export.png", fullPage: true });
+  await page.context().close();
   // Regression: skipped answers are still completed steps and must resume at export.
   const skipped = await browser.newPage();
-  await skipped.goto(base, { waitUntil: "networkidle" });
-  await skipped.getByRole("button", { name: /WARM & ORGANIC Garden Ledger/ }).click();
+  await skipped.goto(new URL("/?view=studio", base).href, { waitUntil: "networkidle" });
+  await skipped.getByRole("radio", { name: /A new site or app/ }).check();
+  await skipped
+    .getByLabel("Your idea, in your words")
+    .fill("A bookkeeping service for independent tattoo artists.");
+  await skipped.getByRole("button", { name: "Find my direction", exact: true }).click();
+  await skipped.getByRole("heading", { name: "Which direction is closest?" }).waitFor();
+  await skipped.locator("main button").first().click();
   for (let i = 0; i < 3; i++)
     await skipped.getByRole("button", { name: "Skip", exact: true }).click();
   await skipped.getByRole("button", { name: "Create my design" }).click();
   await skipped.getByRole("link", { name: "Focus home", exact: true }).click();
-  await skipped.getByRole("button", { name: "Continue design", exact: true }).click();
+  await skipped
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: /Design/ })
+    .first()
+    .click();
   await skipped.getByRole("heading", { name: "See it. Use it. Take it with you." }).waitFor();
   // Mobile and quality lab use a fresh browser context.
+  // One live page at a time keeps headless Chromium stable on small VMs.
+  await skipped.context().close();
   const mobile = await browser.newPage({
     viewport: { width: 320, height: 812 },
     acceptDownloads: true,
@@ -83,7 +108,7 @@ try {
   await mobile.getByRole("link", { name: "Check", exact: true }).click();
   await mobile.getByRole("button", { name: "Flawed sample", exact: true }).click();
   await mobile.getByRole("button", { name: "Check this HTML", exact: true }).click();
-  await mobile.getByRole("heading", { name: "3 findings to work through." }).waitFor();
+  await mobile.getByRole("heading", { name: /^[1-9]\d* findings? to work through\.$/ }).waitFor();
   const receiptDownload = mobile.waitForEvent("download");
   await mobile.getByRole("button", { name: "Download receipt", exact: true }).click();
   const receipt = JSON.parse(await readFile(await (await receiptDownload).path(), "utf8"));

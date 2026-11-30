@@ -99,7 +99,7 @@ async function check(name, run) {
     if (request.url().includes("_server")) serverRequests.push(request.url());
   });
   try {
-    await page.goto(base, { waitUntil: "networkidle" });
+    await page.goto(new URL("/?view=studio", base).href, { waitUntil: "networkidle" });
     const evidence = await run(page);
     assert.deepEqual(pageErrors, [], "The scenario must not produce uncaught browser errors.");
     assert.deepEqual(serverRequests, [], "Local recovery must not require server functions.");

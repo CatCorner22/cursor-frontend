@@ -1143,6 +1143,14 @@ function ChecksList({ t }: { t: Tokens }) {
           <li key={n.name} className="flex items-center justify-between gap-2">
             <span className="text-muted-foreground">
               {n.name} {CHECK_CARD[n.name] && <WhyPopover cardId={CHECK_CARD[n.name]!} />}
+              {n.basis === "estimate" && (
+                <span
+                  className="ml-1 rounded-sm border border-border px-1 font-sans text-[0.68rem] uppercase tracking-wide"
+                  title="Estimated from the design values. Check measures the real page."
+                >
+                  estimate
+                </span>
+              )}
             </span>
             <span className={n.ok ? "" : "text-destructive"}>
               {n.value} {n.ok ? "✓" : "✗"}

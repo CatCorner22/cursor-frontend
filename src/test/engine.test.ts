@@ -121,7 +121,28 @@ describe("quality scale", () => {
       ]).level,
     ).toBe(1);
   });
-  it("all passing is crafted", () => {
-    expect(qualityGrade([{ name: "a", ok: true, grade: "A" }]).level).toBe(2);
+  it("all passing is the top token level, never a claim of craft", () => {
+    const g = qualityGrade([{ name: "a", ok: true, grade: "A" }]);
+    expect(g.level).toBe(2);
+    expect(g.name).toBe("Token checks pass");
+    expect(g.name).not.toMatch(/craft/i);
+  });
+  it("says which passing checks are estimates and points to Check", () => {
+    const t = normalizeTokens({});
+    const checks = measuredChecks(t);
+    expect(
+      checks
+        .filter((c) => c.basis === "estimate")
+        .map((c) => c.name)
+        .sort(),
+    ).toEqual(["Line length", "Main button height"]);
+    expect(
+      checks.filter((c) => c.name.includes("contrast")).every((c) => c.basis === "token"),
+    ).toBe(true);
+    const g = qualityGrade(checks.map((c) => ({ ...c, ok: true })));
+    expect(g.summary).toMatch(/estimates; open Check to measure the real page/);
+    expect(qualityGrade([{ name: "a", ok: true, grade: "A", basis: "token" }]).summary).not.toMatch(
+      /estimate/,
+    );
   });
 });

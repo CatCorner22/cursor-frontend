@@ -77,11 +77,11 @@ try {
   };
   const output = [];
   const requests = [];
-  const { resolveChromiumExecutable } = await import("./browser-engine.mjs");
+  const { CHROMIUM_ARGS, resolveChromiumExecutable } = await import("./browser-engine.mjs");
   browser = await chromium.launch({
     executablePath: resolveChromiumExecutable(),
     headless: true,
-    args: ["--no-sandbox"],
+    args: CHROMIUM_ARGS,
   });
   const page = await browser.newPage();
   page.on("request", (request) => requests.push(request.url()));

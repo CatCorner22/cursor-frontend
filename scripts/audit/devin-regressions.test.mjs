@@ -5,7 +5,7 @@ import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadChecks, runAudit } from "../north-star-audit.mjs";
-import { resolveChromiumExecutable } from "../browser-engine.mjs";
+import { CHROMIUM_ARGS, resolveChromiumExecutable } from "../browser-engine.mjs";
 import { parseArgs } from "./options.mjs";
 import { createAuditRealm } from "./isolated-realm.mjs";
 
@@ -14,7 +14,7 @@ test.before(async () => {
   browser = await chromium.launch({
     executablePath: resolveChromiumExecutable(),
     headless: true,
-    args: ["--no-sandbox"],
+    args: CHROMIUM_ARGS,
   });
   checks = await loadChecks();
 });

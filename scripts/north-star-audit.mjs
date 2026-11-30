@@ -6,7 +6,7 @@ import { readFile, writeFile, mkdir, stat, realpath } from "node:fs/promises";
 import { dirname, resolve, relative, extname, basename, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs, usage, urlAllowed } from "./audit/options.mjs";
-import { resolveChromiumExecutable } from "./browser-engine.mjs";
+import { CHROMIUM_ARGS, resolveChromiumExecutable } from "./browser-engine.mjs";
 import { validateActions, runActions } from "./audit/actions.mjs";
 import { createAuditRealm } from "./audit/isolated-realm.mjs";
 import { safeReportText, sanitizeFindings } from "./audit/report-values.mjs";
@@ -437,7 +437,7 @@ export async function runAudit(config) {
     browser = await chromium.launch({
       executablePath: resolveChromiumExecutable(config.executable),
       headless: true,
-      args: ["--no-sandbox"],
+      args: CHROMIUM_ARGS,
     });
     const scenarios = [];
     for (const scenario of SCENARIOS) {

@@ -1,13 +1,14 @@
 import { chromium } from "playwright-core";
+import { CHROMIUM_ARGS, resolveChromiumExecutable } from "./browser-engine.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import JSZip from "jszip";
 
 const url = process.env.FOCUS_TEST_URL || "http://localhost:3000";
 const browser = await chromium.launch({
-  executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
+  executablePath: resolveChromiumExecutable(),
   headless: true,
-  args: ["--no-sandbox"],
+  args: CHROMIUM_ARGS,
 });
 try {
   const page = await browser.newPage({

@@ -19,7 +19,7 @@ try {
   page.on("request", (r) => {
     if (r.url().includes("_server")) requests.push(r.url());
   });
-  await page.goto(base, { waitUntil: "networkidle" });
+  await page.goto(new URL("/?view=studio", base).href, { waitUntil: "networkidle" });
   await page.getByRole("radio", { name: /Restyle my existing/ }).check();
   await page.getByRole("button", { name: "App", exact: true }).click();
   await page.getByLabel("Your idea, in your words").fill(brief);

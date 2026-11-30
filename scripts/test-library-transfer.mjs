@@ -23,7 +23,7 @@ const source = await browser.newPage({
 activePage = source;
 source.on("pageerror", (e) => errors.push(e.message));
 try {
-  await source.goto(new URL("/", url).href, { waitUntil: "networkidle" });
+  await source.goto(new URL("/?view=studio", url).href, { waitUntil: "networkidle" });
   await source
     .getByLabel("Your idea, in your words")
     .fill("A local ceramics studio teaching pottery and making tableware.");

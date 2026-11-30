@@ -6,7 +6,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import { loadChecks, runAudit } from "../north-star-audit.mjs";
-import { resolveChromiumExecutable } from "../browser-engine.mjs";
+import { CHROMIUM_ARGS, resolveChromiumExecutable } from "../browser-engine.mjs";
 import { parseArgs } from "./options.mjs";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -19,7 +19,7 @@ test(
     const browser = await chromium.launch({
       executablePath: resolveChromiumExecutable(),
       headless: true,
-      args: ["--no-sandbox"],
+      args: CHROMIUM_ARGS,
     });
     try {
       const page = await browser.newPage();
