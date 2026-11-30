@@ -38,4 +38,5 @@ dist-ssr
 .agent/
 .sites-runtime/
 outputs/
+benchmark/m1-pilot/out/
 artifacts/

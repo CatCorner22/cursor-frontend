@@ -1,0 +1,137 @@
+{
+  "note": "Held-out facts for the M1 pilot. Both makers receive this file. Do not add a price, a service, a testimonial, or a result that is not written here.",
+  "tasks": [
+    {
+      "taskId": "service-booking",
+      "primaryComposition": "product",
+      "probeComposition": "editorial",
+      "primaryId": "k3f1",
+      "probeId": "m8q4",
+      "actionUrl": "mailto:desk@harborlatch.example",
+      "content": {
+        "brand": "Harbor Latch",
+        "headline": "Standard repair is $86",
+        "sub": "The next opening is Thursday at 10:30. The visit covers a latch that will not catch. It does not cover a broken frame.",
+        "cta": "Ask for Thursday at 10:30",
+        "quote": "",
+        "features": [
+          {
+            "title": "What the visit includes",
+            "body": "The technician checks the latch, adjusts the strike, and replaces the spring if it is worn. The price for that standard repair is $86."
+          },
+          {
+            "title": "What the visit does not include",
+            "body": "A cracked frame or a missing door is a separate visit. That price is not $86."
+          }
+        ],
+        "metrics": [
+          { "value": "$86", "label": "Standard repair" },
+          { "value": "Thu 10:30", "label": "Next opening" }
+        ]
+      }
+    },
+    {
+      "taskId": "editorial-reading",
+      "primaryComposition": "editorial",
+      "probeComposition": "product",
+      "primaryId": "k3f2",
+      "probeId": "m8q5",
+      "actionUrl": "https://example.com/county-notice-610",
+      "content": {
+        "brand": "Low Country Record",
+        "headline": "The ferry kept the 6:10 departure",
+        "sub": "The central claim is that the county did not cut the 6:10 ferry. The supporting source is the county notice.",
+        "cta": "Read the county notice",
+        "quote": "",
+        "features": [
+          {
+            "title": "The claim",
+            "body": "The central claim is that the county kept the 6:10 departure. Later boats changed. The 6:10 did not."
+          },
+          {
+            "title": "The source",
+            "body": "The supporting source is the county notice dated March 3. The button on this page opens that notice."
+          }
+        ]
+      }
+    },
+    {
+      "taskId": "product-comparison",
+      "primaryComposition": "product",
+      "probeComposition": "editorial",
+      "primaryId": "k3f3",
+      "probeId": "m8q6",
+      "actionUrl": "",
+      "content": {
+        "brand": "Field Tin",
+        "headline": "Two tins, one limit",
+        "sub": "You need a tin under 2 pounds that costs at most $40.",
+        "cta": "The Scout tin meets both limits",
+        "quote": "",
+        "features": [],
+        "plans": [
+          {
+            "name": "Scout tin",
+            "price": "$28",
+            "detail": "Weighs 1.4 pounds. It is under 2 pounds and costs at most $40."
+          },
+          {
+            "name": "Camp tin",
+            "price": "$36",
+            "detail": "Weighs 2.6 pounds. It costs $36, and it is over the weight limit."
+          }
+        ]
+      }
+    },
+    {
+      "taskId": "workspace-action",
+      "primaryComposition": "product",
+      "probeComposition": "editorial",
+      "primaryId": "k3f4",
+      "probeId": "m8q7",
+      "actionUrl": "",
+      "content": {
+        "brand": "North Desk",
+        "headline": "Your overdue task",
+        "sub": "One task is overdue and assigned to you. This page lists it. It cannot change it.",
+        "cta": "",
+        "quote": "",
+        "features": [
+          {
+            "title": "Send the March invoices",
+            "body": "Assigned to you. Priority is normal. Status is overdue. The due date was March 12."
+          },
+          {
+            "title": "Order packing tape",
+            "body": "Assigned to Nia. Status is open. It is not overdue."
+          }
+        ]
+      }
+    },
+    {
+      "taskId": "form-recovery",
+      "primaryComposition": "product",
+      "probeComposition": "editorial",
+      "primaryId": "k3f5",
+      "probeId": "m8q8",
+      "actionUrl": "",
+      "content": {
+        "brand": "River Class",
+        "headline": "The application did not send",
+        "sub": "The phone field failed because it was blank. The name you entered is still Amira Cole.",
+        "cta": "",
+        "quote": "",
+        "features": [
+          {
+            "title": "What failed",
+            "body": "The phone field failed because it was left blank. The form did not send."
+          },
+          {
+            "title": "What is still visible",
+            "body": "The name still shown is Amira Cole. A phone number is still required. This page cannot submit the form."
+          }
+        ]
+      }
+    }
+  ]
+}
