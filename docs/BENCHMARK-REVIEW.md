@@ -1,5 +1,7 @@
 # Run a real blinded review
 
+The confirmatory procedure below is unchanged. The held-out pilot of the current downloaded page, including the five tasks, the static scoring limit, and the stop rules, is [North Star milestones, M1](NORTH-STAR-MILESTONES.md). That pilot stays a draft. It does not lower the counts or margins on this page, and it does not confirm the North Star.
+
 The review room at `/review-room` collects ratings for supplied samples. It does not contain pretend human references or pretend participant results. The organizer CLI prepares files and combines real downloaded answers after collection.
 
 Run commands from the application directory after `npm install`. The application requires Node 22.12 or later. The CLI uses the application's existing Rolldown installation to compile the trusted TypeScript helpers temporarily; it adds no dependency to the portable kit and does not execute imported JSON as code.
