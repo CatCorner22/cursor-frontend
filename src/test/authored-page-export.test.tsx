@@ -473,6 +473,7 @@ describe("Product descriptions in the editor and delivered source", () => {
     startZip();
     await waitFor(() => expect(calls.download).toHaveBeenCalledTimes(1));
     const expanded = new DOMParser().parseFromString(calls.files[0]!["index.html"]!, "text/html");
+    expanded.querySelector('a[href="./details.html"]')?.remove();
     expect(expanded.body.innerHTML).toBe(preview().body.innerHTML);
 
     fireEvent.change(screen.getByLabelText("Feature 1 description"), {
@@ -483,6 +484,7 @@ describe("Product descriptions in the editor and delivered source", () => {
     startZip();
     await waitFor(() => expect(calls.download).toHaveBeenCalledTimes(2));
     const staticRow = new DOMParser().parseFromString(calls.files[1]!["index.html"]!, "text/html");
+    staticRow.querySelector('a[href="./details.html"]')?.remove();
     expect(staticRow.body.innerHTML).toBe(preview().body.innerHTML);
     expect(screen.getByTitle("Working page preview").getAttribute("srcdoc")).toContain(
       `<style>${calls.files[1]!["styles.css"]}</style>`,

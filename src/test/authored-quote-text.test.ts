@@ -31,7 +31,12 @@ describe("authored quotation text", () => {
       expect(built.html).toContain(inlineCss);
       expect(built.files["styles.css"]).toBe(built.css);
       expect(built.files["index.html"]).toBe(
-        built.html.replace(inlineCss, '<link rel="stylesheet" href="./styles.css">'),
+        built.html
+          .replace(inlineCss, '<link rel="stylesheet" href="./styles.css">')
+          .replace(
+            '<a class="footer-link" href="#top">Back to top ↑</a>',
+            '<a class="footer-link" href="#top">Back to top ↑</a><a class="footer-link" href="./details.html">Next page</a>',
+          ),
       );
       for (const html of [built.html, built.files["index.html"]!]) {
         const page = parse(html);

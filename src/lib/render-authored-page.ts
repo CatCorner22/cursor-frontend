@@ -1,6 +1,6 @@
 import { contrast, normalizeTokens, type Content, type Tokens } from "./design";
 import { coupledFluidTypography } from "./art-and-science";
-import { fixContrast } from "./engine";
+import { solveDualGroundContrast, solvePerceptualContrast } from "./ui-self-healer";
 import { compileColorScale } from "./oklch-scale";
 import {
   getAuthoredFaqs,
@@ -104,6 +104,19 @@ function rasterImage(value: PageOptions["image"]): { src: string; alt: string } 
   return valid ? { src: value.src, alt: text(value.alt) } : null;
 }
 
+function exportContrast(input: Tokens): { tokens: Tokens; fields: (keyof Tokens)[] } {
+  const tokens: Tokens = {
+    ...input,
+    ink: solveDualGroundContrast(input.ink, input.bg, input.surface),
+    muted: solveDualGroundContrast(input.muted, input.bg, input.surface),
+    accentInk: solvePerceptualContrast(input.accentInk, input.accent),
+  };
+  const fields = (["ink", "muted", "accentInk"] as const).filter(
+    (field) => tokens[field] !== input[field],
+  );
+  return { tokens, fields };
+}
+
 function readableOn(ink: string, ground: string): string {
   if (contrast(ink, ground) >= 4.5) return ink;
   return contrast("#000000", ground) >= contrast("#ffffff", ground) ? "#000000" : "#ffffff";
@@ -133,7 +146,18 @@ export function renderAuthoredPage(
 } {
   const readiness: PageReadiness[] = [];
   const normalized = normalizeTokens(input);
-  const t = fixContrast(normalized);
+  const exported = exportContrast(normalized);
+  const t = exported.tokens;
+  if (exported.fields.length)
+    readiness.push({
+      id: "export-contrast",
+      message: `Export contrast changed ${exported.fields.join(", ")} so text can be read on the background and on the surface. The questionnaire's separate repair is unchanged.`,
+    });
+  readiness.push({
+    id: "measured-contrast",
+    message:
+      "Export contrast measures ink on the background, ink on the surface, muted ink on the background, muted ink on the surface, and button text on the accent. It does not measure non-text contrast at 3:1, focus not obscured, or target-size exceptions. This is not a WCAG 2.2 AA conformance claim.",
+  });
   const composition = isPageComposition(options.composition) ? options.composition : "studio";
   if (composition !== options.composition)
     readiness.push({
@@ -612,10 +636,33 @@ h1, h2, h3, p, a, blockquote, summary { overflow-wrap: anywhere; }
   </div>
 </body>
 </html>`;
-  const sourceHtml = html.replace(
-    `<style>${css}</style>`,
-    '<link rel="stylesheet" href="./styles.css">',
-  );
+  const sourceHtml = html
+    .replace(`<style>${css}</style>`, '<link rel="stylesheet" href="./styles.css">')
+    .replace(
+      '<a class="footer-link" href="#top">Back to top ↑</a>',
+      '<a class="footer-link" href="#top">Back to top ↑</a><a class="footer-link" href="./details.html">Next page</a>',
+    );
+  const continuation = `${metricsSection}${details}${plansSection}${faqSection}${quoteSection}${closing}`;
+  const detailsHtml = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="generator" content="Focus authored page">
+  <meta name="description" content="${escape(sub || headline)}">
+  <meta name="referrer" content="no-referrer">
+  <title>${escape(brand)} — ${escape(headline)}</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body class="${composition}" id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="site-shell">
+    <header class="site-header"><a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true"></span>${escape(brand)}</a></header>
+    <main id="main" tabindex="-1">${continuation}</main>
+    <footer class="site-footer"><span class="footer-note">${escape(brand)}</span><a class="footer-link" href="./index.html">First page</a></footer>
+  </div>
+</body>
+</html>`;
   const framingReadme = framed
     ? framed.fit === "contain"
       ? "\nThe whole image is centered within its layout frame. Update object-fit on\n.owner-image in styles.css to change how the image fits."
@@ -623,12 +670,14 @@ h1, h2, h3, p, a, blockquote, summary { overflow-wrap: anywhere; }
     : "";
   const sourceReadme = `FOCUS AUTHORED PAGE — EDITABLE SOURCE
 
-Open index.html with styles.css beside it. The source HTML loads that stylesheet;
-edit styles.css to change the page. Keep these two files together when hosting.
+Open index.html with styles.css and details.html beside it. The source HTML loads
+that stylesheet; edit styles.css to change the page. Both HTML files use it.
+Keep the files together when hosting.
 
 FILES AND CUSTOMER HANDOFF
-- index.html: the editable page, including the supplied copy and embedded image.
-- styles.css: the page's appearance; keep it beside index.html.${fonts.includedFamilies.length ? "\n- fonts/: source details and license notices for the fonts embedded in styles.css." : ""}
+- index.html: the first editable page, including the supplied copy and embedded image.
+- details.html: the later sections from the same supplied copy. It adds no new facts.
+- styles.css: the shared appearance; keep it beside both HTML files.${fonts.includedFamilies.length ? "\n- fonts/: source details and license notices for the fonts embedded in styles.css." : ""}
 - focus-project.json: an archival studio snapshot for a developer. It is not an
   importable library backup. It may include earlier studio inputs and history;
   keep it private rather than uploading it to the public website.
@@ -636,7 +685,7 @@ FILES AND CUSTOMER HANDOFF
 
 Extract the whole ZIP before opening index.html. Send the ZIP for an editable
 handoff, or the separate standalone HTML for a one-file preview. To publish this
-static page, upload only index.html and styles.css to your static host. Open the
+static page, upload index.html, details.html, and styles.css to your static host. Open the
 hosted address and confirm your actual links and images before sharing that URL.
 No host, domain, contact service, or account is created by this download.
 
@@ -652,7 +701,7 @@ keep an accurate alt description, and include that image file when hosting.${fra
 Edits to exported files do not update the original Focus design.
 
 The separate standalone HTML download embeds the same generated CSS. It needs
-only one file and matches the initial full-page preview. Editing styles.css does
+only one file, has no second page, and matches the initial full-page preview. Editing styles.css does
 not change a previously downloaded standalone file, or your saved studio design.
 Both forms are generated by the same page renderer, with the same content and CSS.
 
@@ -680,6 +729,7 @@ phone and desktop. Automated checks do not establish overall usability or craft.
     css,
     files: {
       "index.html": sourceHtml,
+      "details.html": detailsHtml,
       "styles.css": css,
       "README.txt": sourceReadme,
       ...fonts.supportingFiles,

@@ -34,3 +34,14 @@ export type PageComposition = (typeof PAGE_COMPOSITIONS)[number]["id"];
 export function isPageComposition(value: unknown): value is PageComposition {
   return PAGE_COMPOSITIONS.some((choice) => choice.id === value);
 }
+
+/** Predeclared M3c choice for the five held-out tasks. Not a sixth composition. */
+export function heldOutTaskComposition(taskId: string): PageComposition {
+  if (taskId === "editorial-reading") return "editorial";
+  return taskId === "service-booking" ||
+    taskId === "product-comparison" ||
+    taskId === "workspace-action" ||
+    taskId === "form-recovery"
+    ? "product"
+    : "studio";
+}

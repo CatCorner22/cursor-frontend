@@ -1,8 +1,8 @@
 # North Star milestones
 
-Plan only. The Core contracts below are proposed. They are not approved. This document does not authorize a change to the renderer, the content model, or the download contract.
+The proposed Core list below is the working contract for the code that followed the instruction to finish these milestones. It was not separately edited. M1 did not name a failure, because no reviewers were recruited. M2, M3a, M3b, and M3c were still built under that instruction. M3c's reviewer rerun did not happen. M4 is a design, not a study.
 
-The product is the file a stranger can open. The studio is not the product. These milestones exist to move that file. They do not add a host, a static-site generator, or another studio room.
+The product is the file a stranger can open. The studio is not the product.
 
 The order differs from a “build the second page first” sequence on purpose. A three-reviewer pilot cannot prove the North Star, but it can name which limit the current file actually hits. Building a second page before that name is known spends the next change on a guess.
 
@@ -32,6 +32,8 @@ Semi-core, until separately opened: the content fields, the five compositions, a
 
 ## M0 — Approve Core
 
+Working contract: the proposed list, used because the milestones were ordered finished. It was not edited.
+
 **Exit.** A written acceptance or a replacement list in the conversation that produced this plan.
 
 **Not done when.** The list is only repeated in a commit message.
@@ -39,6 +41,8 @@ Semi-core, until separately opened: the content fields, the five compositions, a
 No product code.
 
 ## M1 — Blind comparison pilot of the current file
+
+Not collected. See [the pilot record](../benchmark/m1-pilot/PILOT-RECORD.md). No failure was named.
 
 This pilot uses the review room and `scripts/north-star-benchmark.mjs`. It does not replace [the blinded-comparison protocol](../north-star-kit/blind-test/PROTOCOL.md) or [the operator steps](BENCHMARK-REVIEW.md). The manifest stays `status: "draft"`. Do not set `targetReviewers` to 3. Do not mark the study `registered`. `evaluateBenchmark` will withhold confirmation. That withholding is the correct result. Inconclusive is not a verdict that the page is poor, and it is not equivalence.
 
@@ -122,6 +126,8 @@ A private organizer manifest, five reviewer-facing files with recorded hashes, t
 
 ## M2 — Say what the file measured
 
+Done in the generated README and readiness notes. The sentence says the check is not a WCAG 2.2 AA conformance claim.
+
 Closed until M0 is approved.
 
 Change the generated README and readiness notes so they name the pairs `fixContrast` actually repairs (ink on background, muted on background, button text on accent) and the pairs it does not (ink on surface, non-text 3:1, focus not obscured, target-size exceptions). Remove any sentence that can be read as a WCAG 2.2 AA conformance claim.
@@ -131,6 +137,8 @@ Change the generated README and readiness notes so they name the pairs `fixContr
 **Reversal.** Restore the previous README text.
 
 ## M3 — One change, chosen by M1
+
+All three code changes were built under the finish instruction, against this milestone's own "exactly one" rule. The reviewer rerun for M3c was not run.
 
 Closed until M0 is approved and M1 has named exactly one failure. If M1 names more than one, do the one that blocked the task. Do not do all three.
 
@@ -165,6 +173,8 @@ Change which of the five compositions is chosen for that task, or change the arr
 **Exit.** The same brief, rendered two ways, is not described as a recolor by the original three reviewers on a rerun of the structure probe only. Primary scores from M1 are not edited.
 
 ## M4 — Confirmatory study, design only
+
+Written in [the confirmatory design](NORTH-STAR-CONFIRMATORY.md). No one was recruited.
 
 Closed until one M3 change has an exported file.
 

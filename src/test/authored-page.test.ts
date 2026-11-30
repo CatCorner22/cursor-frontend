@@ -38,6 +38,7 @@ describe("authored page export", () => {
       });
       const preview = parse(result.html);
       const editable = parse(result.files["index.html"]!);
+      editable.querySelector('a[href="./details.html"]')?.remove();
       expect(result.html).toContain(`<style>${result.css}</style>`);
       expect(result.files["styles.css"]).toBe(result.css);
       expect(preview.querySelector("style")?.textContent).toBe(result.css.replaceAll("\r\n", "\n"));
@@ -110,6 +111,7 @@ describe("authored page export", () => {
       const result = buildAuthoredPage(portable, content, { ...options, composition });
       const page = parse(result.html);
       const sourcePage = parse(result.files["index.html"]!);
+      sourcePage.querySelector('a[href="./details.html"]')?.remove();
       expect(result.files["styles.css"]).toBe(result.css);
       expect(page.querySelector("style")?.textContent).toBe(result.css);
       expect(sourcePage.querySelector("style")).toBeNull();
@@ -391,7 +393,7 @@ describe("authored page export", () => {
     const result = buildAuthoredPage(unreadable, content, options);
     expect(unreadable).toEqual(before);
     expect(result.readiness.map((note) => note.id)).toEqual(
-      expect.arrayContaining(["token-adjustments", "surface-contrast"]),
+      expect.arrayContaining(["token-adjustments", "export-contrast", "measured-contrast"]),
     );
     expect(result.css).toContain("--surface-ink: #ffffff");
   });
