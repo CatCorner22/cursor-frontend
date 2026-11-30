@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Module Naming &amp; Free Stack Explorer</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-2.5">
+    <!-- Top View Switcher -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+      <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Explorer view">
+        <button id="tab-names" type="button" role="tab" aria-selected="true" class="px-2.5 py-1 rounded text-xs font-medium border border-[var(--primary)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer">
+          1. Module Naming Previewer (5 Families)
+        </button>
+        <button id="tab-stack" type="button" role="tab" aria-selected="false" class="px-2.5 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] cursor-pointer">
+          2. 100% Free Languages &amp; Plugins Catalog
+        </button>
+      </div>
+      <span class="text-xs font-mono text-[var(--muted-foreground)]">Reverie (she/her) preserved ✓</span>
+    </div>
+
+    <!-- PANEL 1: MODULE NAMING PREVIEWER -->
+    <div id="panel-names" class="space-y-2.5">
+      <div class="flex flex-wrap gap-1.5" id="scheme-buttons"></div>
+
+      <!-- Simulated Live App Header + Flow -->
+      <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+          <div class="flex items-center gap-2">
+            <span class="inline-block size-3 rounded-full bg-[var(--primary)]"></span>
+            <span id="nav-app" class="font-semibold text-sm"></span>
+          </div>
+          <nav id="nav-bar" aria-label="Preview navigation" class="flex flex-wrap items-center gap-1.5 text-xs"></nav>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-start">
+          <div class="md:col-span-5 rounded border border-[var(--card-border)] bg-[var(--secondary)] p-2.5 space-y-1">
+            <div class="text-xs font-semibold" id="scheme-title"></div>
+            <p id="scheme-why" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+            <p id="scheme-voice" class="text-xs italic pt-1 text-[var(--foreground)]"></p>
+          </div>
+          <div class="md:col-span-7">
+            <div class="grid grid-cols-2 gap-1.5 text-xs" id="mapping-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 2: FREE LANGUAGES & PLUGINS -->
+    <div id="panel-stack" class="hidden space-y-2.5">
+      <div class="flex flex-wrap gap-1.5" id="cat-buttons"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="tool-cards"></div>
+    </div>
+  </div>
+
+  <script>
+    const SCHEMES = [
+      {
+        id: "studio",
+        badge: "Option A · Studio Atelier (Recommended)",
+        app: "Focus (with Reverie)",
+        why: "Zero-help clarity across all ages: plain action nouns + warm studio warmth. Eliminates mixed space/optometry/archery metaphors.",
+        voice: "Reverie: “Welcome to the studio desk—let’s shape your page step by step.”",
+        nav: ["1. Guided Setup", "2. Design Studio", "3. Polish & Details", "4. Check & Repair", "5. Export & Handoff", "My Designs"],
+        map: [
+          ["Garden Path (/)", "Guided Setup"],
+          ["Vision (studio)", "Design Studio"],
+          ["Stratosphere", "Polish & Details"],
+          ["Quality + Critic + Telescope", "Check & Repair"],
+          ["Target (handoff)", "Export & Handoff"],
+          ["Horizon + Library", "My Designs & Checklist"]
+        ]
+      },
+      {
+        id: "daydream",
+        badge: "Option B · Daydream to Reality",
+        app: "Reverie Studio (or Focus)",
+        why: "Built directly from Reverie’s name meaning ('a pleasant daydream') and her existing easel, sketchbook, and ribbon-parcel illustrations.",
+        voice: "Reverie: “Every good page starts as a daydream—let’s bring yours to the canvas.”",
+        nav: ["1. Daydream", "2. Canvas", "3. Craft", "4. Loupe", "5. Parcel", "Sketchbook"],
+        map: [
+          ["Garden Path (/)", "Daydream (Guided Brief)"],
+          ["Vision (studio)", "Canvas (Live Page)"],
+          ["Stratosphere", "Craft (Fine-Tuning)"],
+          ["Quality + Critic + Telescope", "Loupe (Inspect & Heal)"],
+          ["Target (handoff)", "Parcel (Take It With You)"],
+          ["Library (/library)", "Sketchbook (Saved Work)"]
+        ]
+      },
+      {
+        id: "easel",
+        badge: "Option C · Artist’s Sketchbook",
+        app: "Focus Atelier",
+        why: "Pure tactile graphic-arts vocabulary matching Reverie’s round glasses, wooden easel, palette, and flower book.",
+        voice: "Reverie: “Pick up a sketch, test your palette on the easel, and print a clean proof.”",
+        nav: ["1. Sketch", "2. Easel", "3. Palette", "4. Proofing", "5. Press", "Portfolio"],
+        map: [
+          ["Garden Path (/)", "Sketch (Step-by-Step)"],
+          ["Vision (studio)", "Easel (Page Workspace)"],
+          ["Stratosphere", "Palette (Color, Type & Shape)"],
+          ["Quality + Critic + Telescope", "Proofing (Audit & Surgeon)"],
+          ["Target (handoff)", "Press (HTML, React & Pack)"],
+          ["Library (/library)", "Portfolio (Saved Designs)"]
+        ]
+      },
+      {
+        id: "river",
+        badge: "Option D · River & Lantern (Cat Samurai)",
+        app: "Focus",
+        why: "Extends the peaceful Cat Samurai river & stepping-stones world coherently across the whole app instead of switching to rockets and hoops.",
+        voice: "Reverie: “Follow the stepping stones at your own pace; the lantern catches anything hidden.”",
+        nav: ["1. Stepping Stones", "2. Workshop", "3. Brushwork", "4. Lantern", "5. Bridge", "Keep"],
+        map: [
+          ["Garden Path (/)", "Stepping Stones"],
+          ["Vision (studio)", "Workshop"],
+          ["Stratosphere", "Brushwork"],
+          ["Quality + Critic + Telescope", "Lantern (Check & Heal)"],
+          ["Target (handoff)", "Bridge (Project Handoff)"],
+          ["Library (/library)", "Keep (Saved Designs)"]
+        ]
+      },
+      {
+        id: "verbs",
+        badge: "Option E · Ultra-Plain Verbs",
+        app: "Focus",
+        why: "Maximum Nielsen/Krug self-evidence: zero metaphors in navigation labels while Reverie’s illustrations provide all the charm.",
+        voice: "Reverie: “Tell me what you’re making, choose a look, check it, and download.”",
+        nav: ["1. Plan", "2. Design", "3. Refine", "4. Check", "5. Download", "Saved"],
+        map: [
+          ["Garden Path (/)", "Plan"],
+          ["Vision (studio)", "Design"],
+          ["Stratosphere", "Refine"],
+          ["Quality + Critic + Telescope", "Check"],
+          ["Target (handoff)", "Download"],
+          ["Library (/library)", "Saved"]
+        ]
+      }
+    ];
+
+    const TOOLS = [
+      { cat: "WASM & AST", name: "LightningCSS (Rust → WASM)", lic: "MPL-2.0 · $0", gain: "100x faster W3C CSS AST parsing, oklch()/light-dark() validation & safe CSS rewriting in browser." },
+      { cat: "WASM & AST", name: "@babel/parser (Already Installed!)", lic: "MIT · $0", gain: "Already in package.json! Upgrades Vibe-Code Surgeon from regex to full JSX/TSX AST codemods." },
+      { cat: "Color & Type", name: "Culori + CVD Matrices", lic: "MIT · $0", gain: "Adds P3/sRGB gamut mapping + live Deuteranopia/Protanopia/Tritanopia color-blindness simulation." },
+      { cat: "Color & Type", name: "Capsize + FontTools (Python)", lic: "MIT · $0", gain: "Extracts exact WOFF2 OS/2 metrics & subsets the remaining 13 OFL fonts for 100% offline CLS=0." },
+      { cat: "Audit & Layout", name: "axe-core + @axe-core/playwright", lic: "MPL-2.0 · $0", gain: "Adds ~90 zero-false-positive WCAG 2.2 AA/AAA ARIA & landmark checks to north-star-audit.mjs." },
+      { cat: "Audit & Layout", name: "Kiwi.js (Cassowary Solver)", lic: "BSD-3 · $0", gain: "Apple Auto-Layout linear constraint solver (~12 KB) for mathematical multi-breakpoint spacing." },
+      { cat: "Local AI & MCP", name: "Transformers.js v3 (WebGPU)", lic: "Apache-2.0 · $0", gain: "100% client-side alt-text drafting & semantic brief matching in a Web Worker—$0 server cost." },
+      { cat: "Local AI & MCP", name: "Focus MCP Server + Astro Export", lic: "MIT · $0", gain: "Exposes OKLCH Healer & Vibe Surgeon directly inside Cursor/Claude Code + emits zero-JS Astro kits." }
+    ];
+
+    let activeScheme = "studio";
+    let activeCat = "All";
+
+    function renderSchemes() {
+      const wrap = document.getElementById("scheme-buttons");
+      wrap.innerHTML = SCHEMES.map((s) => `
+        <button type="button" data-id="${s.id}" class="px-2 py-1 rounded text-xs border cursor-pointer ${
+          s.id === activeScheme
+            ? "border-[var(--primary)] bg-[var(--secondary)] text-[var(--foreground)] font-medium"
+            : "border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]"
+        }">${s.badge}</button>
+      `).join("");
+      wrap.querySelectorAll("button").forEach((b) => {
+        b.addEventListener("click", () => { activeScheme = b.dataset.id; renderSchemes(); });
+      });
+
+      const cur = SCHEMES.find((s) => s.id === activeScheme);
+      document.getElementById("nav-app").textContent = cur.app;
+      document.getElementById("nav-bar").innerHTML = cur.nav.map((item, i) => `
+        <span class="px-2 py-0.5 rounded ${i === 1 ? "bg-[var(--primary)] text-[var(--primary-foreground)] font-medium" : "bg-[var(--secondary)] text-[var(--foreground)]"}">${item}</span>
+      `).join("");
+      document.getElementById("scheme-title").textContent = cur.badge;
+      document.getElementById("scheme-why").textContent = cur.why;
+      document.getElementById("scheme-voice").textContent = cur.voice;
+      document.getElementById("mapping-grid").innerHTML = cur.map.map(([oldName, newName]) => `
+        <div class="rounded border border-[var(--card-border)] px-2 py-1.5">
+          <div class="text-[11px] text-[var(--muted-foreground)] line-through">${oldName}</div>
+          <div class="font-medium text-[var(--foreground)]">→ ${newName}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderStack() {
+      const cats = ["All", "WASM & AST", "Color & Type", "Audit & Layout", "Local AI & MCP"];
+      const wrap = document.getElementById("cat-buttons");
+      wrap.innerHTML = cats.map((c) => `
+        <button type="button" data-cat="${c}" class="px-2 py-1 rounded text-xs border cursor-pointer ${
+          c === activeCat
+            ? "border-[var(--primary)] bg-[var(--secondary)] text-[var(--foreground)] font-medium"
+            : "border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]"
+        }">${c}</button>
+      `).join("");
+      wrap.querySelectorAll("button").forEach((b) => {
+        b.addEventListener("click", () => { activeCat = b.dataset.cat; renderStack(); });
+      });
+
+      const list = activeCat === "All" ? TOOLS : TOOLS.filter((t) => t.cat === activeCat);
+      document.getElementById("tool-cards").innerHTML = list.map((t) => `
+        <div class="rounded border border-[var(--card-border)] bg-[var(--card)] p-2.5 space-y-1 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-[var(--foreground)]">${t.name}</span>
+            <span class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">${t.lic}</span>
+          </div>
+          <p class="text-[var(--muted-foreground)] leading-snug">${t.gain}</p>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("tab-names").addEventListener("click", () => {
+      document.getElementById("panel-names").classList.remove("hidden");
+      document.getElementById("panel-stack").classList.add("hidden");
+      document.getElementById("tab-names").className = "px-2.5 py-1 rounded text-xs font-medium border border-[var(--primary)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer";
+      document.getElementById("tab-stack").className = "px-2.5 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] cursor-pointer";
+    });
+    document.getElementById("tab-stack").addEventListener("click", () => {
+      document.getElementById("panel-stack").classList.remove("hidden");
+      document.getElementById("panel-names").classList.add("hidden");
+      document.getElementById("tab-stack").className = "px-2.5 py-1 rounded text-xs font-medium border border-[var(--primary)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer";
+      document.getElementById("tab-names").className = "px-2.5 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] cursor-pointer";
+    });
+
+    renderSchemes();
+    renderStack();
+  </script>
+</body>
+</html>

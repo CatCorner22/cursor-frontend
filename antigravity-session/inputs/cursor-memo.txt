@@ -1,0 +1,317 @@
+# Focus: review and recommendations for reaching the North Star
+
+Repository: [CatCorner22/chatgpt_frontend](https://github.com/CatCorner22/chatgpt_frontend), commit `cdaf92a` on `main`
+Prepared: 25 November 2026
+North Star: a simple app whose frontend deliverables cannot be told apart from the work of the best human frontend developers.
+
+## 1. Summary
+
+Focus is a careful token picker and handoff system wrapped around a small, fixed page template. That template is the limit on output quality. No amount of additional checking, packaging or evidence tooling raises it.
+
+Five things stand between the current app and the North Star, in order of importance:
+
+1. **The page it produces has a low ceiling.** One static page, six content fields, five fixed layouts, one image, no script, no states.
+2. **Its quality measures cannot tell good from mediocre.** The "Crafted" grade is computed from constants, and the page checker reads source text without rendering it.
+3. **Nothing looks at the rendered result during the build.** There are no visual diffs, no automatic checks and no repair loop.
+4. **The export is advice, not code.** The design pack describes states and behavior in prose; no component implements them.
+5. **The app is not simple.** There are two entry points, 18 header destinations, and editing happens in a side form.
+
+The fastest route closer to the North Star is to make the measures honest, widen what the renderer can express, build expert craft rules into the renderer so they apply every time, and add a loop that measures the rendered page and repairs it.
+
+A reviewer shown blind samples is the only test that can establish the North Star. No such test has been run. Nothing in this document claims the output matches expert human work today, or that it will after these changes.
+
+## 2. How this review was done, and its limits
+
+- I read the source and the repository's own documentation, and compared the app against the Frontend Focus Equivalency Backlog and a memo from Perplexity.
+- I searched for current research, platform capabilities and competing tools.
+- I changed nothing in the repository.
+- I did not run the tests, the linter, the build or the app, and did not render any page. Dependencies were not installed in the review environment. Every finding below comes from reading code.
+- The backlog was written for two other repositories, `catcorner22/frontend` and `devin_frontend`. I did not inspect those. Its items are mapped to the nearest equivalent here.
+
+## 3. Findings
+
+### 3.1 What the generator produces
+
+| Finding | Where |
+|---|---|
+| The content model is brand, headline, subhead, one action, feature pairs (up to eight) and one quotation. | `src/lib/design.ts` |
+| Five fixed layouts. The chosen layout overrides the "top of the page" answer the owner gave earlier. | `src/lib/page-compositions.ts`, `src/lib/render-authored-page.ts` |
+| Every page carries the same fixed strings: "A closer look.", "01 / Introduction", "02 / Details", "Explore details", "Back to top". The page language is fixed to English. | `src/lib/render-authored-page.ts` |
+| Every page uses the same ring as its brand mark and one of three stock ornaments. | `src/lib/render-authored-page.ts` |
+| The second accent color, glass cards, glow and gloss buttons, and the glow and stars textures can be selected but are not rendered. This is disclosed only in a readiness note. | `src/lib/render-authored-page.ts` |
+| The page has hover and focus styles, one pressed style (a thicker underline), and no disabled, loading, empty, error or success state. It has no form, no motion and no dark mode. | `src/lib/render-authored-page.ts` |
+| With AI switched off, "generation" selects three looks from a gallery of 49 and offers three fixed alternatives per question. | `src/lib/local-design.ts` |
+| The draft headline is the first sentence of the brief and the subhead is the whole brief, so that sentence appears twice. | `contentFromBrief` in `src/lib/local-design.ts` |
+| The design pack and the page turn the same design values into different numbers (heading size and spacing multipliers differ). | `tokensCss` in `src/lib/design.ts` versus the page stylesheet |
+
+### 3.2 The page carries the marks reviewers now use to spot generated work
+
+Anthropic's published [frontend design guidance](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md) lists the traits generated pages cluster around. Focus's page matches several of them by construction:
+
+| Listed trait | In Focus |
+|---|---|
+| "a warm cream background (near #F4F1EA) with a high-contrast serif display and a terracotta or warm-clay accent" | The first local palette option is "Warm paper" at `#f5f1e8`, the second accent option is "Terracotta", and the first type option is a serif headline. |
+| Numbered markers (01 / 02 / 03) on content that is not a sequence | Every feature is numbered, and sections are labelled "01 / Introduction" and "02 / Details". |
+| A label above every heading | The brand is repeated as a label above the headline in three of five layouts. |
+| An arrow appended to link and button text | The action button always ends in an arrow, and the footer link ends in an up arrow. |
+
+The project's own rule is "No beige app surfaces or default beige aesthetic". The local generator's first palette offer is a warm cream.
+
+### 3.3 The quality measures
+
+- **The "Crafted" grade is close to automatic.** In `measuredChecks` (`src/lib/engine.ts`), line length is the constant `34 / 0.5`, which is always 68 characters and always passes. Button height depends only on whether the underline style was chosen. Text levels fail only below a scale of about 1.105. Contrast is repaired before it is checked. Almost any design earns "Crafted".
+- **The page checker does not render.** `analyzePage` (`src/lib/critic.ts`) runs text patterns over HTML and CSS source and reports a weighted pass rate of floor checks such as "has a viewport tag" and "one main heading". A mediocre page and an excellent one can both score near 100. The tool offered to outside coding agents (`check_page`) uses the same function.
+- **The Quality lab parses, it does not lay out.** `QualityWorkbench` runs the portable kit's checks on a parsed document that has no layout, so size, overflow and spacing cannot be measured there.
+- **The real-browser runner is good but manual.** `scripts/north-star-audit.mjs` renders in Chromium at 320, 768 and 1440 pixels, plus reduced motion, forced colors and text spacing. It is a command-line program, it does not record a hash of the page it tested, and nothing runs it automatically.
+- **Contrast repair is incomplete.** `fixContrast` repairs text against the background and the accent, not against the surface color. The renderer patches that separately.
+
+### 3.4 Benchmark against the Equivalency Backlog
+
+| Backlog item | Status here | Evidence |
+|---|---|---|
+| I.A and II.2: pixel-level optical measurement | Absent | Nothing measures baseline rhythm, alignment or whether one spacing value renders one distance. The action button has equal padding on both sides although it carries a trailing arrow, which is the standard optical-alignment case. |
+| I.B and II.3: looking during the build | Absent as a routine | No stored reference screenshots and no automatic checks. A pixel-comparison function exists in `north-star-kit/logic/fit.ts` and is used by one test script. |
+| I.C and II.4: interaction and state coverage | Partial | See 3.1. The Studio asks nothing about states or motion. |
+| I.D and II.4: awkward widths and awkward content | Partial, ahead of the backlog's starting point | 320, 768 and 1440 are covered; 700 and 1100 are not; zoom is reported as unmeasured. A long-text fixture exists for two of five layouts. There are no non-Latin, mixed-script or right-to-left fixtures, and embedded fonts cover Latin only. |
+| I.E and II.5: machine gates instead of review | Mostly absent | There is no continuous integration. The unused-variable lint rule is off. There is no dependency-audit gate, and one known advisory (picomatch) is open. The page stylesheet declares `--type-small` and never uses it. |
+| II.6: accessibility and performance every round | Absent | axe-core and Lighthouse are not dependencies. The documentation records one manual accessibility run on four pages. |
+| II.1: run the whole loop once for real | Not done | The roadmap records that outside tools could not be driven and that the five-person first-use test is waiting. |
+| II.7: one canonical repository | Worse | This is a third line of the same product with a third vocabulary. |
+| II.8: define equivalence in numbers | Partial | The checker keeps score history per site. There is no composite of accessibility, performance, visual difference, token use and state coverage. |
+
+Where this repository is ahead of the backlog: licensed fonts embedded in the page, forced-colors and text-spacing scenarios, a blind-review protocol, and evidence bound to a design fingerprint.
+
+### 3.5 Robustness: where work can be lost
+
+| Finding | Where |
+|---|---|
+| Saving to an account leaves uploaded images in the browser. A second device opens an incomplete design. The app says so in a message. | `hasBrowserOnlyImage` in `src/lib/ux.ts` |
+| Brand sync uploads the current state only. Saved versions and images are not included, and a newer remote copy can replace a local one that had versions. | `toRow` in `src/lib/brandSync.ts` |
+| Two open tabs can overwrite each other's Studio autosave. The Library page guards against this; Studio autosave does not. | `src/routes/index.tsx`, `writeLibrary` in `src/lib/library.ts` |
+| Opening an account project replaces the current draft without a warning. | `src/routes/_authenticated/projects.tsx` |
+| All browser storage is `localStorage`. Each image is about 1 MB once encoded, and undo history and recovery copies add to that. | `src/lib/page-settings.ts` |
+| There are three account paths (projects, brand sync, hosted library). Only the hosted library carries a complete backup. | `src/lib/projects.ts`, `src/lib/brandSync.ts`, `src/lib/hosted-client.ts` |
+| Only the root route catches errors. A failure in any tool sends the owner to the root error screen. | `src/routes/__root.tsx` |
+| There is no record of where owners stop in the journey. | No product telemetry in source |
+| There is no offline support and no translation layer. | `public/`, `vite.config.ts` |
+
+Already handled well, and not in need of change: recovery copies before unreadable data is discarded, bounded undo and version history, image validation, safe fetching of public pages, owner-only database rows, and conflict detection in the hosted library.
+
+### 3.6 Simplicity
+
+- The default landing is a nine-stop "Garden Path" with lessons open by default. The Studio is a separate view.
+- The header exposes 18 destinations, 12 of them under Tools.
+- A first-time owner makes roughly 8 to 12 choices before a page can be downloaded on the short path.
+- Editing is a side form. The owner cannot click text in the preview, reorder features, add or remove sections, compare two alternatives side by side, or see what changed between saved versions.
+- Three purpose questions (goal, device, amount of reading) exist in the rules engine but are never asked, so the rules that depend on them rarely apply.
+- Taste answers, the taste portrait and comparison results are stored but do not influence the local generator.
+- A one-minute matcher (`QuickStart`) is built and tested but is not shown anywhere.
+- App projects and existing-site projects get a specification pack and no working page.
+- A second person can view a shared design but cannot comment on it or approve it.
+- `src/routes/index.tsx` is 1,678 lines and is the riskiest file to change.
+
+### 3.7 The export
+
+- A new-build pack contains design values in several formats, a long `DESIGN.md`, prompts and rule files. It contains no component code.
+- The 43 knowledge cards state behavior precisely, for example "Pressed state scales to 0.98 within 120 ms; loading keeps its width." Nothing in the pack or the page implements it.
+- The app screens and the interaction lab are demonstrations inside the Studio. None of that code is exported.
+- Outside coding agents get two tools: fetch the design specification, and check a page.
+- All 38 original designs carry `touch` and `atmosphere` notes that no code reads. These are the per-design signatures the renderer is missing.
+- The portable kit holds a state checklist, craft rules and a list of generated-design tells that the product does not use.
+
+## 4. What to build
+
+Ordered so that each step makes the next one measurable.
+
+### Step 1. Make the measures honest
+
+- Stop counting constants as evidence. Keep the token-stage result as a labelled estimate and add a separate grade that comes from a rendered page.
+- Measure the rendered page in the owner's browser. The preview frame is sandboxed so the app cannot read its layout; use a second, hidden frame for measurement that allows reading and still blocks scripts. Measure real contrast per text element, characters per line, overflow, tap-target size, heading line breaks and layout shift.
+- Share one measurement module between that frame and the Chromium runner.
+- Record a hash of the exact page tested with every result, so a changed page cannot reuse an old result. An unrun check is recorded as unmeasured and never counts as a pass.
+- Add continuous integration: lint, type checking, unit tests, the page export tests, the Chromium runner on a fixed set of exports, an accessibility scan with zero violations, performance floors, a check for declared-but-unused style variables, and a blocking dependency audit.
+- Split the checker's score into "floor" and "craft", so a pass rate on basics never reads as quality.
+
+### Step 2. Remove the tells and render what was chosen
+
+- Remove the fixed section labels, the feature numbering on non-sequences, the repeated brand label and the automatic arrows. Make every visible string authored or derived from the owner's content.
+- Render every finish the owner can select, or remove the control.
+- Do not show the "top of the page" answer as chosen when the layout overrides it.
+- Replace the stock ornaments and ring mark with art generated from each design's `touch` and `atmosphere` notes, or omit the visual.
+- Reorder the local palette and type offers so the first option is not the documented generated look.
+- Fix the duplicated sentence in the draft headline and subhead.
+- Use one function to turn design values into styles for the preview, the pack and the page.
+
+### Step 3. Fix the places work can be lost
+
+- One complete project record: images, versions and settings together, in the account copy as well as the browser.
+- Guard Studio autosave against a second tab, and warn before an account project replaces a draft.
+- Move images and history out of `localStorage` and show the space remaining.
+- Add an error boundary to each tool.
+
+### Step 4. Give pages structure
+
+- Replace the six-field content model with an ordered list of typed sections, each with variants: opening, proof and logos, figures, steps, pricing, comparison, questions, gallery, team, long-form text, contact or booking form, footer. Keep the current fields so saved designs still open.
+- Add a deterministic composer that turns the brief and the purpose answers into a section order. Ask the three purpose questions that are currently hidden.
+- Keep the existing layouts as presets of the new model.
+- Allow several images with separate crops per screen size, and more than one page with shared navigation.
+
+### Step 5. Ship real components
+
+Turn the knowledge cards into tested components with every state: rest, hover, keyboard focus, pressed, disabled, loading, empty, error, success, selected. Use the same components in the page renderer, the app track and the export. This is the change that makes the specification true.
+
+### Step 6. Build expert craft into the renderer
+
+Section 5 lists the items. All are deterministic, so they can be applied every time instead of being requested from a model.
+
+### Step 7. Add the look-and-repair loop
+
+- Render, measure, repair one failed rule, and measure again, stopping after three rounds. The portable kit already stops at three. Run this with no paid AI first.
+- When AI is enabled, let it propose a section plan and design values only, never raw page code. Add a visual critique using screenshots at several widths. Generate more candidates than are shown and present the best three as full pages.
+- Research supports the loop and also shows its limit (section 7), so deterministic measurement stays the judge and the model stays an adviser.
+- Enabling paid AI is the owner's decision and needs a spending cap.
+
+### Step 8. Simplify the app
+
+- One entry point and one path: describe, choose among three rendered pages, refine on the page, download or publish.
+- Edit on the page: click to change text, drag to reorder, add and remove sections, compare two alternatives, and see what changed between versions.
+- Move Target, Telescope, source trial, badges, site monitor and the review room into one Advanced area.
+- Show the one-minute matcher on the main path, and feed taste answers into the local generator.
+- Add a review link where a second person can comment on a section and approve a version.
+- Split `src/routes/index.tsx` and consolidate about fifty release notes into one architecture guide and one change log.
+
+### Step 9. Deliver what an expert would hand over
+
+- Export a real project with a component per section, the design values as a theme, a typed content file, tests and reference screenshots.
+- Give outside coding agents tools that close the loop: submit a build and receive rendered measurements, screenshots and a ranked repair list; fetch components and the page plan.
+- Offer one-step publishing and rerun the rendered checks against the live address.
+
+### Step 10. Prove it
+
+- Run the full loop once on one real page with the owner's own content, as the backlog asks.
+- Write ten briefs that the system has not seen, obtain human-built references for the same content, and run the blind-review workflow already in the repository.
+- Record where Focus loses, by dimension, and let that decide the next renderer work.
+
+## 5. Advanced interface craft that generated pages usually lack
+
+| Area | What experts do | Platform support |
+|---|---|---|
+| Typography | Letter spacing tuned per typeface and size; spacing measured from the letters, not the line box; tabular or old-style figures by context; control of last lines and hyphenation | `text-box-trim` became available in all current browsers in August 2026 |
+| Font loading | Fallback fonts sized to match the real font, so text does not move when the font arrives | Fallback metric overrides, supported by tools such as [fontaine](https://github.com/unjs/fontaine) |
+| Alignment | Less padding on the icon side of a button; icons aligned by visible shape; outer corner radius equal to inner radius plus padding | Plain CSS |
+| Depth | Several shadow layers tinted with the palette; a faint outline on images | Plain CSS |
+| Motion | Transitions for interactions so they can be interrupted; keyframes only for one-time entrances; named properties only; exits quieter than entrances; small staggered groups | Plain CSS |
+| Scroll effects | Progress, reveal and parallax tied to scrolling without script, with a reduced-motion fallback | Scroll-driven animation became available in all current browsers in October 2026 |
+| Continuity | Animated change between states of the same page | Same-document view transitions are available in all current browsers; cross-page transitions are not in Firefox |
+| States | Every control and component designed in every state, with placeholders sized to real content | Step 5 |
+| Forms | Checking a field when the visitor leaves it; an error summary that takes focus; input kept after failure; correct keyboard and autofill hints; fields that grow with content | `field-sizing` became available in all current browsers in June 2026 |
+| Menus, dialogs, tooltips | Built on browser features with no script | Popover and invoker commands are available in all current browsers; customizable select and hover-triggered popovers are not |
+| Responsiveness | Sections that adapt to the space they are given, not only to the window | Container queries, subgrid |
+| Color | A tested dark version; tints derived from the palette; wider-gamut accents with a fallback; a forced-colors pass | `light-dark()`, relative color syntax, `contrast-color()` |
+| Speed | Images in modern formats at several sizes with real dimensions; priority for the lead image; no layout shift | Standard HTML |
+| Awkward content | Layouts that hold with long words, long names, empty optional fields, translations a third longer, mixed scripts and right-to-left text | Logical properties, fixtures |
+| Finish | Print styles, social preview image, icon set, structured data, a designed not-found page | Standard HTML |
+
+Features described as newly available work in the latest version of every major browser but not in older ones. Each needs a fallback.
+
+## 6. Code languages and formats to add
+
+| Addition | Purpose |
+|---|---|
+| **A typed page plan** (a small JSON schema naming sections, variants, content, states and motion) | The most valuable addition. The owner and the model edit the plan; a deterministic compiler writes the code, so every craft rule applies every time. |
+| **Layered modern CSS as the main output** | Cascade layers for reset, values, base, components and overrides; scoped sections; container queries; typed custom properties; logical properties; support guards for newer features. |
+| **Semantic HTML using built-in browser behavior** | Menus, dialogs and disclosures that work with no script. |
+| **TypeScript in strict mode** for behavior, as small standalone modules | A static export keeps working without a framework. |
+| **An Astro adapter** for multi-page content sites and a **React with TypeScript adapter** for the app track | Astro sends no script by default; React suits stateful applications. |
+| **Design Tokens format 2025.10** with OKLCH colors and its resolver for light, dark and high-contrast modes | The current token file is hex-only with no modes. A Tailwind theme stays as one generated adapter. |
+| **Google's `DESIGN.md` format** | An open draft format for giving a design system to coding agents, with fixed sections including motion and components. Focus already exports a file of this name in its own layout; following the format makes it readable by other tools. The format is at version alpha and may change. |
+| **A Lovable design-system package** | Lovable can connect a component package and then scans each generation for raw colors, one-off values and local copies of components, and retries. Exporting Focus's components in that form would give enforcement on the platform this app already uses. This needs checking against Lovable's current documentation before building. |
+| **Generated SVG** | Brand marks, ornaments and icons seeded by the design. |
+| **Playwright tests and a state list** shipped with the export | The recipient can rerun the same checks. |
+| **Structured data and social metadata** | Search and sharing previews. |
+
+## 7. What outside research adds
+
+- **A look-and-repair loop works.** A 2026 study found that having a vision model critique rendered pages and feeding that back improved results by up to 17.8 percent over three rounds ([arXiv 2604.05839](https://arxiv.org/html/2604.05839)).
+- **Models judge better than they diagnose.** AUV-Bench found moderate agreement with professional designers on overall scores, but models identified the exact fault correctly at most 24.7 percent of the time, and spotting a problem did not reliably lead to fixing it ([arXiv 2609.34854](https://arxiv.org/abs/2609.34854)).
+- **AI judges agree with people roughly 60 to 80 percent of the time** ([Design Arena](https://www.designarena.ai/blog/how-microsoft-research-asia-used-design-arena-to-validate-their-aesthetic-coding-benchmark)).
+- **Public human-preference data exists.** The [Vibe Landing Page Arena](https://huggingface.co/datasets/datapointai/vibe-landing-page-arena) set holds 36,000 paired human judgments on appearance, typography, layout and completeness, and could calibrate Focus's scoring before its own reviews accumulate.
+- **A published definition of top work exists.** [Awwwards](https://www.awwwards.com/about-evaluation/) scores design at 40 percent, usability at 30, creativity at 20 and content at 10, with a separate developer award for code quality, performance, responsiveness, semantics, animation and accessibility. These weights are a reasonable frame for Focus's blind-review scoring.
+- **Competing builders now offer on-page editing and design-system enforcement.** v0 lets a user select an element in the live preview and change its type, spacing and color. Lovable scans generations against a connected design system. Focus has neither. Its advantages are the guided decisions, the contrast guarantees and the handoff safeguards.
+- **A server-side browser is available if needed.** Cloudflare's browser service can render supplied HTML and return a screenshot or accessibility tree from a Worker, at $0.09 per browser hour beyond ten included hours on the paid plan. Whether Lovable's hosting allows this was not verified.
+
+## 8. Assessment of the Perplexity memo
+
+The memo's diagnosis is accurate and four of its five findings match this review. Its fifth, that contrast repair ignores text on the surface color, is new and confirmed.
+
+**Adopted as written:** constants stop counting as evidence; an unrun check never becomes a pass; every selectable finish is rendered or removed; typed sections are added while current fields are kept; a model proposes values and section order but never raw page code; repair fixes one rule at a time and stops after three rounds; no new named tool; the spending switch stays the owner's decision.
+
+**Changed:**
+
+| Memo | Change | Reason |
+|---|---|---|
+| Drive acceptance from the Chromium audit script | Measure in the owner's browser; keep the script for developers and automatic checks | The script is a command-line program. An owner cannot run it and the app's hosting cannot either. |
+| Write a hash-bound receipt | Build the hashing first | The script does not hash what it tests, and the repository has no `artifacts/` folder. |
+| Render at 320, 768 and 1280 | Use 320, 700, 1100, 1440 and one zoomed pass | The script uses 1440, and the backlog asks for the awkward widths. |
+| Treat sample copy, missing image description and invalid action as hard blocks | Classify readiness entries first and keep a labelled draft download | The list mixes defects with routine notices, and the sample-copy pattern matches "your business", which would block legitimate copy. |
+| One grade tied to the receipt | Two grades: a labelled estimate before a page exists, and a rendered grade after | The grade is shown before any page is built. |
+| Replace the ornament with an image slot or omit it | Omit as the floor; generate art from each design's notes as the target | The designs already carry notes for this. |
+
+**Rejected:**
+
+- The acceptance test "a page with contrast below 4.5:1 cannot download as ready" is close to empty today, because contrast is repaired before output and the page has no text over images. It only means something once rendered text is measured in every state.
+- The memo does not resolve its own first finding. With AI off, adding section types still leaves selection. A deterministic composer is needed.
+- The memo is too narrow for the North Star. It keeps the output as a static page with no script and does not address states, motion, typographic craft, on-page editing, shipped components, data safety or a real code deliverable.
+
+## 9. A numeric definition of "close to equivalent"
+
+The backlog asks for one. This is a proposal, not an established standard.
+
+| Measure | Proposed threshold |
+|---|---|
+| Accessibility scan | Zero violations |
+| Loading, responsiveness and stability in a lab run | Largest paint within 2.5 seconds, interaction response within 200 milliseconds, layout shift at zero for a static page |
+| Horizontal overflow and clipped text | None at 320, 700, 1100 and 1440 pixels and at 150 percent zoom |
+| Tap targets | At least 24 by 24 pixels everywhere (the current accessibility standard), 44 on phones |
+| State coverage | Every state named in the specification is rendered and checked |
+| Declared-but-unused style values | None |
+| Vertical rhythm, alignment and spacing consistency | Within a tolerance set per design |
+| Visual difference from stored reference screenshots | Below a set percentage at all five widths |
+| Blind review against human-built references | Not worse than the references by a margin fixed in advance, scored on design, usability, creativity and content |
+
+The first eight can be automated and printed as one score each round. Only the last addresses the North Star itself.
+
+## 10. Decisions needed from the owner
+
+1. Which of the three repositories is canonical.
+2. Whether to enable paid AI, and the spending cap.
+3. Whether the deliverable may include script. Without it, forms, states and motion remain limited.
+4. Whether to merge the Garden Path and the Studio into one entry point.
+5. Whether to commission human-built reference pages for the blind review.
+
+## 11. What I would not do
+
+- Add more named tools, evidence formats or release documents before the page improves.
+- Run further review campaigns before the loop has been run once on a real page.
+- Let a model write page code directly into the export.
+- Present a pass rate on basic checks as a quality score.
+- Claim equivalence with expert human work from automated checks.
+
+## 12. Sources
+
+- Repository files cited inline, at commit `cdaf92a`.
+- Frontend Focus Equivalency Backlog (supplied).
+- Perplexity memo (supplied).
+- [Vision-Guided Iterative Refinement for Frontend Code Generation](https://arxiv.org/html/2604.05839)
+- [AUV-Bench](https://arxiv.org/abs/2609.34854)
+- [Design Arena on judge and human agreement](https://www.designarena.ai/blog/how-microsoft-research-asia-used-design-arena-to-validate-their-aesthetic-coding-benchmark)
+- [Vibe Landing Page Arena dataset](https://huggingface.co/datasets/datapointai/vibe-landing-page-arena)
+- [Anthropic frontend design guidance](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md)
+- [Details that make interfaces feel better](https://interfaces.dev/magazine/issues/details-that-make-interfaces-feel-better) and [Vercel Web Interface Guidelines](https://vercel.com/design/guidelines)
+- [Baseline 2026](https://web.dev/baseline/2026) and the [CSS Baseline tracker](https://modern-css.com/whats-new/baseline/)
+- [Design Tokens Resolver Module 2025.10](https://www.designtokens.org/tr/2025.10/resolver/)
+- [Google DESIGN.md format](https://github.com/google-labs-code/design.md)
+- [AI app builders and design systems](https://www.designme.agency/insights/which-ai-app-builders-use-your-design-system)
+- [Awwwards evaluation system](https://www.awwwards.com/about-evaluation/)
+- [Core Web Vitals thresholds](https://web.dev/articles/defining-core-web-vitals-thresholds) and [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+- [Cloudflare Browser Run pricing](https://developers.cloudflare.com/browser-run/pricing/)

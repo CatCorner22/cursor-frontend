@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Focus vs. Vibe-Coding Benchmark Arena</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .tactile-btn {
+      transition: transform 110ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease-out;
+    }
+    .tactile-btn:active {
+      transform: scale(0.98);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tactile-btn { transition: none; }
+      .tactile-btn:active { transform: none; }
+    }
+  </style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-2.5">
+    <!-- Top Mode Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="px-2 py-0.5 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+          Interactive UX Benchmark
+        </span>
+        <button id="btn-raw" type="button" class="px-2.5 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] cursor-pointer">
+          1. Typical AI Vibe-Code
+        </button>
+        <button id="btn-healed" type="button" class="px-2.5 py-1 rounded text-xs font-medium border border-[var(--primary)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer">
+          2. Focus Deterministic Heal (&lt;2 ms)
+        </button>
+      </div>
+      <button id="btn-twin" type="button" class="px-2.5 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">
+        Polarity: Light OKLCH ☀
+      </button>
+    </div>
+
+    <!-- Telemetry Strip -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs">
+      <div class="rounded border border-[var(--card-border)] bg-[var(--card)] px-2.5 py-1.5">
+        <div class="text-[var(--muted-foreground)]">Measured UI Score</div>
+        <div id="stat-score" class="font-mono font-semibold tabular-nums text-[var(--primary)]">96 / 100</div>
+      </div>
+      <div class="rounded border border-[var(--card-border)] bg-[var(--card)] px-2.5 py-1.5">
+        <div class="text-[var(--muted-foreground)]">Muted Contrast</div>
+        <div id="stat-contrast" class="font-mono font-semibold tabular-nums">7.4:1 · 69 Lc</div>
+      </div>
+      <div class="rounded border border-[var(--card-border)] bg-[var(--card)] px-2.5 py-1.5">
+        <div class="text-[var(--muted-foreground)]">Tap Target &amp; Focus</div>
+        <div id="stat-target" class="font-mono font-semibold tabular-nums">48px · 3px ring</div>
+      </div>
+      <div class="rounded border border-[var(--card-border)] bg-[var(--card)] px-2.5 py-1.5">
+        <div class="text-[var(--muted-foreground)]">Repair Cost</div>
+        <div id="stat-cost" class="font-mono font-semibold tabular-nums">0 tokens · 1.2 ms</div>
+      </div>
+    </div>
+
+    <!-- Live Specimen + Repair Ledger -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
+      <!-- Live Specimen -->
+      <div id="specimen-outer" class="md:col-span-7 transition-all duration-200"></div>
+
+      <!-- Ledger -->
+      <div class="md:col-span-5 rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-3 space-y-1.5">
+        <div id="ledger-title" class="text-xs font-semibold"></div>
+        <ul id="ledger-list" class="space-y-1.5 text-xs text-[var(--muted-foreground)] leading-snug"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let mode = "healed";
+    let darkTwin = false;
+
+    const TWINS = {
+      light: {
+        bg: "#f6faf9",
+        surface: "#ffffff",
+        ink: "#14211e",
+        muted: "#475854",
+        accent: "#326449",
+        onAccent: "#ffffff",
+        border: "#bcd4cd",
+        contrastLabel: "7.4:1 · +69 Lc"
+      },
+      dark: {
+        bg: "#17231f",
+        surface: "#1f2e29",
+        ink: "#ecf3f0",
+        muted: "#a9bcb6",
+        accent: "#4a9c72",
+        onAccent: "#0d1813",
+        border: "#384f47",
+        contrastLabel: "6.8:1 · -66 Lc"
+      }
+    };
+
+    function render() {
+      const btnRaw = document.getElementById("btn-raw");
+      const btnHealed = document.getElementById("btn-healed");
+      const btnTwin = document.getElementById("btn-twin");
+
+      const activeCls = "px-2.5 py-1 rounded text-xs font-medium border border-[var(--primary)] bg-[var(--secondary)] text-[var(--foreground)] cursor-pointer";
+      const idleCls = "px-2.5 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] cursor-pointer";
+      btnRaw.className = mode === "raw" ? activeCls : idleCls;
+      btnHealed.className = mode === "healed" ? activeCls : idleCls;
+      btnTwin.textContent = darkTwin ? "Polarity: Dark Twin ☾" : "Polarity: Light OKLCH ☀";
+      btnTwin.disabled = mode === "raw";
+      btnTwin.style.opacity = mode === "raw" ? "0.5" : "1";
+
+      const outer = document.getElementById("specimen-outer");
+      const ledgerTitle = document.getElementById("ledger-title");
+      const ledgerList = document.getElementById("ledger-list");
+
+      if (mode === "raw") {
+        document.getElementById("stat-score").textContent = "18 / 100 (9 defects)";
+        document.getElementById("stat-contrast").textContent = "3.1:1 · -38 Lc (FAIL)";
+        document.getElementById("stat-target").textContent = "28px · outline-none";
+        document.getElementById("stat-cost").textContent = "Unverified LLM CSS";
+
+        outer.innerHTML = `
+          <div style="border-radius:24px;padding:14px;background:linear-gradient(135deg,#4f46e5,#9333ea,#ec4899);">
+            <div style="border-radius:24px;padding:14px;background:#0f172a;border:1px solid #64748b;color:#ffffff;">
+              <span style="display:inline-block;font-size:11px;color:#34d399;background:rgba(245,158,11,0.14);padding:2px 8px;border-radius:999px;">
+                ✨ Next-Generation Workflow
+              </span>
+              <h3 style="margin:8px 0 0;font-size:18px;font-weight:700;">🚀 Supercharge your seamless paradigm</h3>
+              <p style="margin:8px 0 0;text-align:center;color:#64748b;font-size:12px;line-height:1.45;">
+                Unlock cutting-edge synergy across every team workflow with a revolutionary platform designed to elevate productivity everywhere.
+              </p>
+              <div style="margin-top:12px;display:flex;align-items:center;gap:10px;">
+                <button type="button" style="height:28px;padding:0 10px;font-size:11px;background:#6366f1;color:#fff;border-radius:8px;outline:none;border:none;cursor:pointer;">
+                  🔥 Get Started
+                </button>
+                <span style="font-size:11px;color:#22d3ee;cursor:pointer;">Learn more (&lt;div onClick&gt;)</span>
+              </div>
+            </div>
+          </div>
+        `;
+
+        ledgerTitle.textContent = "Defects Missed by Open-Loop Vibe-Coding Tools:";
+        ledgerList.innerHTML = [
+          "• <strong>Art:</strong> Unprompted indigo-purple-pink gradient + 4 competing hues.",
+          "• <strong>Art:</strong> Outer 24px + inner 24px radius pinch; decorative emojis in UI.",
+          "• <strong>Science:</strong> Muted slate text at 3.1:1 fails WCAG 4.5:1 &amp; APCA 60 Lc.",
+          "• <strong>Science:</strong> 28px button height + stripped keyboard focus ring + &lt;div onClick&gt;.",
+          "• <strong>Science:</strong> Centered multi-line prose breaks eye-tracking left return sweep."
+        ].map((line) => `<li>${line}</li>`).join("");
+      } else {
+        const pal = darkTwin ? TWINS.dark : TWINS.light;
+        document.getElementById("stat-score").textContent = "96 / 100 (Verified)";
+        document.getElementById("stat-contrast").textContent = pal.contrastLabel;
+        document.getElementById("stat-target").textContent = "48px · :focus-visible";
+        document.getElementById("stat-cost").textContent = "0 tokens · 1.2 ms";
+
+        outer.innerHTML = `
+          <div style="border-radius:16px;padding:14px;background:${pal.bg};border:1px solid ${pal.border};">
+            <div style="border-radius:10px;padding:16px;background:${pal.surface};border:1px solid ${pal.border};color:${pal.ink};">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:${pal.muted};">
+                <span>Alder Clay Studio · Fremont</span>
+                <span style="font-variant-numeric:tabular-nums;">8 wheels · $240</span>
+              </div>
+              <h3 style="margin:6px 0 0;font-size:19px;font-weight:600;letter-spacing:-0.02em;">
+                Throw stoneware bowls in quiet Tuesday classes.
+              </h3>
+              <p style="margin:6px 0 0;text-align:left;max-width:60ch;color:${pal.muted};font-size:12px;line-height:1.55;">
+                Six evening sessions with 25 lbs of clay, food-safe glazes, and cone-6 kiln firing included.
+              </p>
+              <div style="margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+                <button type="button" class="tactile-btn" style="min-height:44px;padding:8px 16px;font-size:12px;font-weight:600;background:${pal.accent};color:${pal.onAccent};border-radius:10px;border:none;cursor:pointer;">
+                  Reserve a wheel seat →
+                </button>
+                <span style="font-size:11px;font-family:monospace;color:${pal.muted};">
+                  Concentric 16px → 10px · CLS = 0
+                </span>
+              </div>
+            </div>
+          </div>
+        `;
+
+        ledgerTitle.textContent = "Focus Closed-Loop Repairs & Starter Guarantees:";
+        ledgerList.innerHTML = [
+          "• <strong>R1 OKLCH Solver:</strong> 7/7 background, card &amp; CTA pairs solved &ge; 4.5:1 &amp; 66+ Lc.",
+          "• <strong>Polarity Twin:</strong> Toggle Light/Dark above—Hunt-damped chroma prevents halation.",
+          "• <strong>R2 Ergonomics:</strong> 44–48px target floor, 0.98x press physics, :focus-visible ring.",
+          "• <strong>Concentric Craft:</strong> 16px outer frame → 10px inner card + Step-6 hairline border.",
+          "• <strong>Anti-Drift Kit:</strong> Exports React 19 + Tailwind v4 + CLAUDE.md / .cursor lockfiles."
+        ].map((line) => `<li>${line}</li>`).join("");
+      }
+    }
+
+    document.getElementById("btn-raw").addEventListener("click", () => { mode = "raw"; render(); });
+    document.getElementById("btn-healed").addEventListener("click", () => { mode = "healed"; render(); });
+    document.getElementById("btn-twin").addEventListener("click", () => { darkTwin = !darkTwin; render(); });
+    render();
+  </script>
+</body>
+</html>

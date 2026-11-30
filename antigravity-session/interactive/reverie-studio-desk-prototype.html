@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-2.5 select-none">
+    <!-- Studio Desk Top Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded-full font-semibold bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)]">
+          🐾 Reverie’s Studio Desk
+        </span>
+        <span id="reverieLine" class="text-[var(--muted-foreground)]">
+          “Click any highlighted block below to edit in place—zero menus needed!”
+        </span>
+      </div>
+      <div class="flex items-center gap-1.5 font-mono text-xs">
+        <span id="btBadge" class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--success)]">HF Arena: 91st pct</span>
+      </div>
+    </div>
+
+    <!-- Controls: GRIDS Item Count + Outfit Swatch -->
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-1.5">
+        <span class="text-[var(--muted-foreground)]">Services (`GRIDS` solver):</span>
+        <button type="button" data-n="3" class="n-btn px-2 py-0.5 rounded border border-[var(--primary)] bg-[var(--secondary)] font-medium">3 items</button>
+        <button type="button" data-n="4" class="n-btn px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]">4 items</button>
+        <button type="button" data-n="5" class="n-btn px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]">5 items (No orphan!)</button>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="text-[var(--muted-foreground)]">Signature (`touch` note):</span>
+        <button type="button" data-v="crisp" class="v-btn px-2 py-0.5 rounded border border-[var(--primary)] bg-[var(--secondary)] font-medium">Cool Mist Studio</button>
+        <button type="button" data-v="editorial" class="v-btn px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]">Double-Rule Journal</button>
+      </div>
+    </div>
+
+    <!-- Live Click-to-Locate Studio Desk Canvas -->
+    <div id="deskCanvas" class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-3.5 space-y-2.5 transition-all">
+      <!-- Editable Hero -->
+      <div id="heroBlock" class="group rounded-md border border-dashed border-[var(--border)] hover:border-[var(--primary)] p-2.5 cursor-pointer transition-colors flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="heroTitle" class="text-sm font-semibold text-[var(--foreground)]">Cedar &amp; Cloud Family Dental</span>
+            <span class="text-xs px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]">✎ Click to cycle headline</span>
+          </div>
+          <p id="heroSub" class="text-xs text-[var(--muted-foreground)]">Gentle checkups with transparent upfront pricing—book online in 30 seconds.</p>
+        </div>
+        <span id="ctaBtn" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+          Book Visit ($0 today)
+        </span>
+      </div>
+
+      <!-- GRIDS Zero-Orphan Dynamic Packing -->
+      <div id="gridsBox" class="grid gap-2 text-xs"></div>
+
+      <!-- Bottom Automated Verification Strip (WebGrader + Red Access + Anti-Dark-Pattern) -->
+      <div class="pt-2 border-t border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+        <div class="flex flex-wrap gap-2 font-mono">
+          <span class="text-[var(--success)]">✓ Flow Contract (3/3 states)</span>
+          <span class="text-[var(--success)]">✓ Zero Orphans (MILP)</span>
+          <span class="text-[var(--success)]">✓ No Secrets / Dark Patterns</span>
+        </div>
+        <span class="font-medium text-[var(--foreground)]">1-Click Live Link · React/MCP</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const HEADLINES = [
+      { t: 'Cedar & Cloud Family Dental', s: 'Gentle checkups with transparent upfront pricing—book online in 30 seconds.', b: 'Book Visit ($0 today)' },
+      { t: 'Northside Bicycle Repair Co.', s: 'Same-day tune-ups & flat fixes—drop in or reserve a morning bench slot.', b: 'Reserve Tune-Up ($45)' },
+      { t: 'Quiet Harbor Tutoring Studio', s: '1-on-1 reading & math support tailored for dyslexic and ADHD learners.', b: 'Schedule Free Intro' }
+    ];
+
+    const SERVICES = [
+      { name: 'Routine Exam & Cleaning', meta: '45 min · $110 upfront' },
+      { name: 'Same-Day Toothache Care', meta: '30 min · Reserved daily slots' },
+      { name: 'Kids’ First Gentle Visit', meta: '30 min · Calm sensory room' },
+      { name: 'Clear Aligner Consult', meta: '25 min · Written cost breakdown' },
+      { name: 'Evening & Saturday Hours', meta: 'Open Thu til 7p · Sat 9a–2p' }
+    ];
+
+    const state = { hIdx: 0, count: 3, style: 'crisp' };
+
+    function render() {
+      const h = HEADLINES[state.hIdx];
+      document.getElementById('heroTitle').textContent = h.t;
+      document.getElementById('heroSub').textContent = h.s;
+      document.getElementById('ctaBtn').textContent = h.b;
+
+      const canvas = document.getElementById('deskCanvas');
+      canvas.style.borderStyle = state.style === 'editorial' ? 'double' : 'solid';
+      canvas.style.borderWidth = state.style === 'editorial' ? '3px' : '1px';
+
+      const items = SERVICES.slice(0, state.count);
+      const grids = document.getElementById('gridsBox');
+
+      // Oulasvirta GRIDS zero-orphan rectangular packing:
+      // 3 items -> 3 equal cols; 4 items -> 2x2 balanced; 5 items -> 2 featured top (col-span-3 of 6) + 3 bottom (col-span-2 of 6)!
+      if (state.count === 3) {
+        grids.className = 'grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs';
+        grids.innerHTML = items.map(it => cardHtml(it, '')).join('');
+      } else if (state.count === 4) {
+        grids.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs';
+        grids.innerHTML = items.map(it => cardHtml(it, '')).join('');
+      } else {
+        grids.className = 'grid grid-cols-1 sm:grid-cols-6 gap-2 text-xs';
+        grids.innerHTML = items.map((it, idx) =>
+          cardHtml(it, idx < 2 ? 'sm:col-span-3' : 'sm:col-span-2')
+        ).join('');
+      }
+
+      document.getElementById('reverieLine').textContent = state.count === 5
+        ? '“5 items would leave a lonely orphan card in 3 columns—so GRIDS packed 2 wide + 3 neat!”'
+        : '“Click the dashed headline box to test <16ms Click-to-Locate editing!”';
+
+      document.querySelectorAll('.n-btn').forEach(b => {
+        b.className = Number(b.dataset.n) === state.count
+          ? 'n-btn px-2 py-0.5 rounded border border-[var(--primary)] bg-[var(--secondary)] font-medium'
+          : 'n-btn px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]';
+      });
+      document.querySelectorAll('.v-btn').forEach(b => {
+        b.className = b.dataset.v === state.style
+          ? 'v-btn px-2 py-0.5 rounded border border-[var(--primary)] bg-[var(--secondary)] font-medium'
+          : 'v-btn px-2 py-0.5 rounded border border-[var(--border)] text-[var(--muted-foreground)]';
+      });
+    }
+
+    function cardHtml(it, span) {
+      return `
+        <div class="${span} rounded border border-[var(--card-border)] bg-[var(--background)] p-2 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-medium text-[var(--foreground)] truncate">${it.name}</div>
+            <div class="text-[var(--muted-foreground)] font-mono tabular-nums">${it.meta}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    document.getElementById('heroBlock').addEventListener('click', () => {
+      state.hIdx = (state.hIdx + 1) % HEADLINES.length;
+      render();
+    });
+    document.querySelectorAll('.n-btn').forEach(b => b.addEventListener('click', () => { state.count = Number(b.dataset.n); render(); }));
+    document.querySelectorAll('.v-btn').forEach(b => b.addEventListener('click', () => { state.style = b.dataset.v; render(); }));
+    window.addEventListener('themechange', render);
+    render();
+  </script>
+</body>
+</html>

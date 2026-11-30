@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+      <div class="flex items-center gap-1.5" role="tablist" aria-label="Explorer views">
+        <button id="tab-craft" type="button" role="tab" aria-selected="true" class="px-2.5 py-1 rounded text-xs font-medium border border-[var(--primary)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">
+          1. Live Craft Diff (AI vs. Human Engineer)
+        </button>
+        <button id="tab-assets" type="button" role="tab" aria-selected="false" class="px-2.5 py-1 rounded text-xs font-medium border border-[var(--card-border)] bg-transparent text-[var(--muted-foreground)] hover:bg-[var(--card)] cursor-pointer">
+          2. Rare Asset Vault (8 Packs)
+        </button>
+      </div>
+      <span id="craft-badge" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">5 / 5 human micro-details active</span>
+    </div>
+
+    <div id="view-craft" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+      <div class="md:col-span-5 space-y-1.5">
+        <div class="flex items-center justify-between gap-2 pb-1">
+          <span class="text-xs font-semibold text-[var(--foreground)]">Toggle micro-craft compilers:</span>
+          <div class="flex gap-1">
+            <button id="preset-ai" type="button" class="px-2 py-0.5 rounded text-xs border border-[var(--card-border)] hover:bg-[var(--card)] text-[var(--muted-foreground)] cursor-pointer">AI Slop</button>
+            <button id="preset-human" type="button" class="px-2 py-0.5 rounded text-xs border border-[var(--primary)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer">Human Pro</button>
+          </div>
+        </div>
+        <div id="toggles" class="space-y-1"></div>
+      </div>
+
+      <div class="md:col-span-7 space-y-2">
+        <div id="specimen-stage" class="p-4 rounded-xl border border-[var(--card-border)] bg-[var(--card)] transition-all duration-200"></div>
+        <div id="specimen-why" class="text-xs text-[var(--muted-foreground)] leading-relaxed px-1"></div>
+      </div>
+    </div>
+
+    <div id="view-assets" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+  </div>
+
+  <script>
+    const TOGGLES = [
+      {
+        id: "concentric",
+        label: "Concentric corner geometry",
+        formula: "r_inner = max(0, r_outer - pad)",
+        why: "AI applies identical border-radius (16px inside 16px), swelling corner gaps. Human engineers share a curvature center (20px outer - 8px pad = 12px inner)."
+      },
+      {
+        id: "lighting",
+        label: "1px alpha ring + dual-layer shadow",
+        formula: "ring(8%) + contact + ambient",
+        why: "AI uses muddy 1px solid grey borders and single foggy shadows. Top engineers use a 1px translucent hairline ring + crisp contact shadow + soft overhead ambient shadow."
+      },
+      {
+        id: "type",
+        label: "Optical ladder + tabular-nums + glyphs",
+        formula: "tnum + curly quotes + nbsp",
+        why: "AI mixes 6 font sizes, jittering proportional digits, and straight ASCII ('10 MB', 'Rename...'). Humans rank by weight/color, pin digits with tabular-nums, and use true glyphs."
+      },
+      {
+        id: "states",
+        label: "Flicker-free & undoable state UX",
+        formula: "180ms delay · optimistic + Undo",
+        why: "AI flashes 60ms spinners, shifts button width, or pops 'Are you sure?' modals. Humans lock control geometry, update optimistically, and offer calm inline Undo."
+      },
+      {
+        id: "optical",
+        label: "Optical icon padding & image outline",
+        formula: "pad 14px/10px + 1px -1px outline",
+        why: "AI centers icons geometrically (looking lopsided) and lets pale images bleed into cards. Humans trim 4px on the icon side and draw a 10%-alpha inset image edge."
+      }
+    ];
+
+    const ASSETS = [
+      { title: "1. 16 Masterwork Exemplars", tag: "Owned AST Corpus", desc: "Complete <180-LOC/file Staff-Architect reference apps (Linear workspace, Stripe calculator, Explorable Explanation, COGA portal)." },
+      { title: "2. Boutique OFL Variable Fonts", tag: "SIL OFL + Capsize", desc: "Full wght/opsz/italic WOFF2s (Collletttivo, Geist, Inter v4 Display, Atkinson Hyperlegible, Fraunces) + zero-CLS fallback metrics." },
+      { title: "3. 12-Step OKLCH + APCA Engine", tag: "culori + apca-w3", desc: "30 dual-mode (Light + Designed-Dark) perceptual scales, APCA Lc contrast gates, and color-blindness simulation matrices." },
+      { title: "4. Tactile Surface & Noise Kit", tag: "CC0 / MIT (~60 KB)", desc: "Zero-repaint 64x64 anti-banding grain tiles, currentColor adaptive SVG spot diagrams, and stroke-matched Phosphor/Lucide subsets." },
+      { title: "5. FSM Headless UI Blueprints", tag: "Zag.js / Radix / XState", desc: "Finite-state-machine primitives for Command Palette, Data Table, Combobox, Roving Tabs, and Validated Multi-Step Forms." },
+      { title: "6. Perceptual Image Pipeline", tag: "thumbhash + smartcrop", desc: "Instant aspect-preserving blur-up placeholders, automatic subject-aware mobile crops, and luminance-safe text placement." },
+      { title: "7. 250-Rule Anti-Slop Lexicon", tag: "Microcopy + Orthography", desc: "Bans 250 LLM clichés & fake proof; supplies GOV.UK/Stripe recovery microcopy + automatic curly-quote/en-dash/nbsp formatting." },
+      { title: "8. Bradley-Terry Parity Bench", tag: "15-25 Reviewer Power", desc: "Replaces the 5,118-reviewer Hoeffding bottleneck with clustered Bradley-Terry scoring + 12 matched human reference builds." }
+    ];
+
+    let state = { concentric: true, lighting: true, type: true, states: true, optical: true };
+    let focusedToggle = "concentric";
+    let payoutApproved = false;
+    let liveAmount = 2480.00;
+    let tickTimer = null;
+
+    function startTicker() {
+      if (tickTimer) clearInterval(tickTimer);
+      const seq = [2480.00, 2481.11, 2484.88, 2489.11, 2480.00];
+      let idx = 0;
+      tickTimer = setInterval(() => {
+        idx = (idx + 1) % seq.length;
+        liveAmount = seq[idx];
+        const amtEl = document.getElementById("live-amt");
+        if (amtEl) amtEl.textContent = formatAmount(liveAmount);
+      }, 900);
+    }
+
+    function formatAmount(val) {
+      return "$" + val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function renderToggles() {
+      const container = document.getElementById("toggles");
+      const activeCount = Object.values(state).filter(Boolean).length;
+      document.getElementById("craft-badge").textContent = `${activeCount} / 5 human micro-details active`;
+
+      container.innerHTML = TOGGLES.map((t) => {
+        const on = state[t.id];
+        return `
+          <button
+            type="button"
+            data-toggle="${t.id}"
+            class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded border text-left transition-colors cursor-pointer ${
+              on ? "border-[var(--primary)] bg-[var(--card)]" : "border-[var(--card-border)] bg-transparent opacity-75"
+            }"
+          >
+            <div class="min-w-0">
+              <div class="text-xs font-medium text-[var(--foreground)] truncate">${t.label}</div>
+              <div class="text-xs font-mono text-[var(--muted-foreground)] truncate">${t.formula}</div>
+            </div>
+            <span class="text-xs font-mono px-1.5 py-0.5 rounded shrink-0" style="background:${on ? "var(--success)" : "var(--border)"}; color:${on ? "#fff" : "var(--muted-foreground)"}">${on ? "ON" : "OFF"}</span>
+          </button>
+        `;
+      }).join("");
+
+      container.querySelectorAll("button[data-toggle]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-toggle");
+          state[id] = !state[id];
+          focusedToggle = id;
+          renderToggles();
+          renderSpecimen();
+        });
+      });
+    }
+
+    function renderSpecimen() {
+      const stage = document.getElementById("specimen-stage");
+      const whyEl = document.getElementById("specimen-why");
+      const info = TOGGLES.find((t) => t.id === focusedToggle) || TOGGLES[0];
+      whyEl.innerHTML = `<strong class="text-[var(--foreground)]">${info.label}:</strong> ${info.why}`;
+
+      const outerRadius = "20px";
+      const pad = "10px";
+      const innerRadius = state.concentric ? "10px" : "20px";
+      const cardShadow = state.lighting
+        ? "0 0 0 1px rgba(120,130,145,0.22), 0 1px 2px rgba(0,0,0,0.08), 0 10px 24px -6px rgba(0,0,0,0.16)"
+        : "none";
+      const cardBorder = state.lighting ? "none" : "2px solid var(--border)";
+      const numClass = state.type ? "tabular-nums tracking-tight font-semibold" : "font-bold tracking-wide";
+      const quoteText = state.type
+        ? "“Instant settlement — 2\u00A0min\u00A0ago · 12\u00A0KB\u00A0receipt”"
+        : '"Instant settlement - 2 min ago - 12 KB receipt"';
+      const btnLabel = payoutApproved
+        ? (state.states ? "Undo approval (8s)" : "Approved!")
+        : (state.type ? "Approve transfer…" : "Submit...");
+      const btnPad = state.optical ? "padding: 7px 11px 7px 14px;" : "padding: 7px 14px;";
+      const imgOutline = state.optical ? "outline: 1px solid rgba(128,128,128,0.28); outline-offset: -1px;" : "";
+
+      stage.innerHTML = `
+        <div style="border-radius:${outerRadius}; padding:${pad}; box-shadow:${cardShadow}; border:${cardBorder}; background:var(--background);" class="space-y-2.5 transition-all">
+          <div style="border-radius:${innerRadius}; padding:12px; ${imgOutline}" class="bg-[var(--card)] flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div style="border-radius:${state.concentric ? "8px" : "999px"}; ${imgOutline}" class="w-9 h-9 shrink-0 flex items-center justify-center text-xs font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+                AK
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-medium text-[var(--foreground)] truncate" style="${state.type ? "letter-spacing:-0.015em;" : "font-size:15px; font-weight:800;"}">Studio Arkade · Contractor Batch</div>
+                <div class="text-xs text-[var(--muted-foreground)] truncate">${quoteText}</div>
+              </div>
+            </div>
+            <div id="live-amt" class="text-sm text-[var(--foreground)] shrink-0 ${numClass}">${formatAmount(liveAmount)}</div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 px-1 pt-0.5">
+            <span class="text-xs text-[var(--muted-foreground)]">
+              ${payoutApproved
+                ? (state.states ? "Queued optimistically · reversible" : "Modal confirmed")
+                : (state.concentric ? "Outer 20px = Inner 10px + 10px pad" : "Mismatched 20px inside 20px corners")}
+            </span>
+            <button
+              id="demo-action"
+              type="button"
+              style="border-radius:${state.concentric ? "8px" : "20px"}; ${btnPad} min-width: 152px;"
+              class="inline-flex items-center justify-center gap-1.5 text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] active:scale-[0.97] transition-transform cursor-pointer"
+            >
+              <span>${btnLabel}</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("demo-action").addEventListener("click", () => {
+        if (!state.states && !payoutApproved) {
+          payoutApproved = true;
+        } else {
+          payoutApproved = !payoutApproved;
+        }
+        renderSpecimen();
+      });
+    }
+
+    function renderAssets() {
+      const el = document.getElementById("view-assets");
+      el.innerHTML = ASSETS.map((a) => `
+        <div class="p-2.5 rounded-lg bg-[var(--card)] border border-[var(--card-border)] space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-[var(--foreground)]">${a.title}</span>
+            <span class="text-xs font-mono px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--card-border)] text-[var(--muted-foreground)] shrink-0">${a.tag}</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-snug">${a.desc}</p>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("preset-ai").addEventListener("click", () => {
+      state = { concentric: false, lighting: false, type: false, states: false, optical: false };
+      renderToggles();
+      renderSpecimen();
+    });
+    document.getElementById("preset-human").addEventListener("click", () => {
+      state = { concentric: true, lighting: true, type: true, states: true, optical: true };
+      renderToggles();
+      renderSpecimen();
+    });
+
+    document.getElementById("tab-craft").addEventListener("click", () => {
+      document.getElementById("view-craft").classList.remove("hidden");
+      document.getElementById("view-assets").classList.add("hidden");
+      document.getElementById("tab-craft").setAttribute("aria-selected", "true");
+      document.getElementById("tab-assets").setAttribute("aria-selected", "false");
+      document.getElementById("tab-craft").className = "px-2.5 py-1 rounded text-xs font-medium border border-[var(--primary)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer";
+      document.getElementById("tab-assets").className = "px-2.5 py-1 rounded text-xs font-medium border border-[var(--card-border)] bg-transparent text-[var(--muted-foreground)] hover:bg-[var(--card)] cursor-pointer";
+    });
+    document.getElementById("tab-assets").addEventListener("click", () => {
+      document.getElementById("view-assets").classList.remove("hidden");
+      document.getElementById("view-craft").classList.add("hidden");
+      document.getElementById("tab-assets").setAttribute("aria-selected", "true");
+      document.getElementById("tab-craft").setAttribute("aria-selected", "false");
+      document.getElementById("tab-assets").className = "px-2.5 py-1 rounded text-xs font-medium border border-[var(--primary)] bg-[var(--card)] text-[var(--foreground)] cursor-pointer";
+      document.getElementById("tab-craft").className = "px-2.5 py-1 rounded text-xs font-medium border border-[var(--card-border)] bg-transparent text-[var(--muted-foreground)] hover:bg-[var(--card)] cursor-pointer";
+    });
+
+    renderToggles();
+    renderSpecimen();
+    renderAssets();
+    startTicker();
+  </script>
+</body>
+</html>

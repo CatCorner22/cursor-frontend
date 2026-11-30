@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Art &amp; Science Live Engine</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .press-physics {
+      transition: transform 110ms cubic-bezier(0.16, 1, 0.3, 1), opacity 150ms ease-out;
+    }
+    .press-physics:active {
+      transform: scale(0.98);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .press-physics { transition: none; }
+      .press-physics:active { transform: none; }
+    }
+  </style>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-2.5">
+    <!-- Top Controls -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="px-2 py-0.5 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+          Interactive UX Research Demo
+        </span>
+        <select id="sel-palette" aria-label="Choose OKLCH palette" class="px-2 py-1 rounded text-xs border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
+          <option value="mist">Crisp Mist (Cat Samurai)</option>
+          <option value="daylight">Clean Daylight (Cobalt)</option>
+          <option value="evening">After Hours (Dark Forest)</option>
+        </select>
+        <select id="sel-scale" aria-label="Choose fluid type ratio" class="px-2 py-1 rounded text-xs border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)]">
+          <option value="1.2">Quiet (1.20)</option>
+          <option value="1.333" selected>Clear (1.333)</option>
+          <option value="1.414">Expressive (1.414)</option>
+        </select>
+      </div>
+      <button id="btn-voice" type="button" class="px-2.5 py-1 rounded text-xs border border-[var(--primary)] bg-[var(--secondary)] text-[var(--foreground)] font-medium cursor-pointer">
+        Copy: Specific Human Voice ✓
+      </button>
+    </div>
+
+    <!-- 12-Step OKLCH Scale Strip -->
+    <div class="space-y-1 pb-2 border-b border-[var(--card-border)]">
+      <div class="flex items-center justify-between text-xs">
+        <span class="font-medium">Compiled 12-Step Perceptual <code class="text-[var(--code-foreground)]">OKLCH</code> Neutral &amp; Accent Roles</span>
+        <span id="apca-readout" class="font-mono tabular-nums text-[var(--muted-foreground)]"></span>
+      </div>
+      <div id="swatch-row" class="grid grid-cols-12 gap-1"></div>
+      <div class="flex justify-between text-xs text-[var(--muted-foreground)] font-mono">
+        <span>1–2 Ground</span>
+        <span>3–5 Surface/Hover</span>
+        <span>6–8 Hairline/Ring</span>
+        <span>9–10 Solid CTA</span>
+        <span>11–12 Ink</span>
+      </div>
+    </div>
+
+    <!-- Dual Pillar Gauges + Live Specimen -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+      <!-- Left: Science vs Art Scores -->
+      <div class="md:col-span-5 space-y-2">
+        <div class="rounded-md border border-[var(--card-border)] bg-[var(--card)] p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-medium">Science Pillar (Perceptual &amp; Task)</span>
+            <span id="sci-score" class="font-mono tabular-nums font-semibold text-[var(--primary)]">98/100</span>
+          </div>
+          <div class="h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+            <div id="sci-bar" class="h-full rounded-full bg-[var(--primary)] transition-all duration-200" style="width: 98%"></div>
+          </div>
+          <p id="sci-note" class="text-xs text-[var(--muted-foreground)]"></p>
+        </div>
+
+        <div class="rounded-md border border-[var(--card-border)] bg-[var(--card)] p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-medium">Art Pillar (Tonal &amp; Editorial Craft)</span>
+            <span id="art-score" class="font-mono tabular-nums font-semibold text-[var(--primary)]">99/100</span>
+          </div>
+          <div class="h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+            <div id="art-bar" class="h-full rounded-full bg-[var(--primary)] transition-all duration-200" style="width: 99%"></div>
+          </div>
+          <p id="art-note" class="text-xs text-[var(--muted-foreground)]"></p>
+        </div>
+      </div>
+
+      <!-- Right: Live Rendered Preview Using Exact Compiled Steps -->
+      <div id="preview-box" class="md:col-span-7 rounded-lg p-3 space-y-2 transition-colors">
+        <div id="prev-top" class="flex items-center justify-between pb-1.5 text-xs">
+          <span class="font-semibold">Alder Pottery Studio</span>
+          <span id="prev-meta" class="font-mono tabular-nums"></span>
+        </div>
+        <h3 id="prev-h1" class="font-semibold"></h3>
+        <p id="prev-sub" class="text-xs leading-relaxed"></p>
+        <div id="prev-foot" class="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <button id="prev-cta" type="button" class="press-physics px-3 py-1.5 rounded text-xs font-semibold cursor-pointer"></button>
+          <span id="prev-coach" class="text-xs font-mono tabular-nums"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PALETTES = {
+      mist: {
+        polarity: "Light",
+        lc: "+93.4 Lc",
+        wcag: "15.2:1",
+        steps: ["#f6faf9", "#eef5f3", "#e4eeeb", "#d9e7e3", "#cce0da", "#bcd4cd", "#a4c2b9", "#7fa69b", "#326449", "#28533c", "#475854", "#14211e"],
+        accentInk: "#ffffff"
+      },
+      daylight: {
+        polarity: "Light",
+        lc: "+91.8 Lc",
+        wcag: "14.6:1",
+        steps: ["#f3f5f7", "#ebeef2", "#e1e6ec", "#d5dce5", "#c7d1dd", "#b5c2d1", "#9aaac0", "#768ba8", "#2955bf", "#20449d", "#4a5662", "#17212b"],
+        accentInk: "#ffffff"
+      },
+      evening: {
+        polarity: "Dark",
+        lc: "-90.6 Lc",
+        wcag: "13.4:1",
+        steps: ["#17231f", "#1d2b26", "#23342e", "#2a3e37", "#324941", "#3c574e", "#4b6b60", "#62897c", "#489e72", "#59b083", "#bac5b9", "#f3f5ec"],
+        accentInk: "#0c1914"
+      }
+    };
+
+    let cleanVoice = true;
+
+    function render() {
+      const palKey = document.getElementById("sel-palette").value;
+      const ratio = parseFloat(document.getElementById("sel-scale").value);
+      const pal = PALETTES[palKey];
+
+      document.getElementById("apca-readout").textContent =
+        `${pal.polarity} · Body ${pal.lc} (${pal.wcag}) · 14/14 checks`;
+
+      const swatchRow = document.getElementById("swatch-row");
+      swatchRow.innerHTML = pal.steps
+        .map(
+          (hex, idx) =>
+            `<div title="Step ${idx + 1}: ${hex}" class="h-5 rounded border border-[var(--card-border)]" style="background:${hex}"></div>`
+        )
+        .join("");
+
+      const h1Rem = Math.pow(ratio, 3.1);
+      const sciScore = cleanVoice ? 98 : 84;
+      const artScore = cleanVoice ? 99 : 71;
+
+      document.getElementById("sci-score").textContent = `${sciScore}/100`;
+      document.getElementById("sci-bar").style.width = `${sciScore}%`;
+      document.getElementById("sci-note").textContent = cleanVoice
+        ? `Coupled clamp() (${h1Rem.toFixed(2)}rem desktop) + 48px target + specific verb-object CTA.`
+        : "Generic 'Learn more' CTA lowers information scent (-14 pts).";
+
+      document.getElementById("art-score").textContent = `${artScore}/100`;
+      document.getElementById("art-bar").style.width = `${artScore}%`;
+      document.getElementById("art-note").textContent = cleanVoice
+        ? "Step-6 hairline border, undertoned OKLCH ground, 0 cliché tells."
+        : "Detected stock AI words ('elevate', 'seamless', 'realm') + repeated lead (-28 pts).";
+
+      const box = document.getElementById("preview-box");
+      const top = document.getElementById("prev-top");
+      const foot = document.getElementById("prev-foot");
+      const h1 = document.getElementById("prev-h1");
+      const sub = document.getElementById("prev-sub");
+      const cta = document.getElementById("prev-cta");
+      const meta = document.getElementById("prev-meta");
+      const coach = document.getElementById("prev-coach");
+
+      box.style.backgroundColor = pal.steps[0];
+      box.style.color = pal.steps[11];
+      box.style.border = `1px solid ${pal.steps[5]}`;
+      top.style.borderBottom = `1px solid ${pal.steps[5]}`;
+      foot.style.borderTop = `1px solid ${pal.steps[5]}`;
+      meta.style.color = pal.steps[10];
+      sub.style.color = pal.steps[10];
+      coach.style.color = pal.steps[10];
+
+      h1.style.fontSize = ratio > 1.38 ? "1.125rem" : ratio > 1.28 ? "1.02rem" : "0.94rem";
+      h1.style.letterSpacing = "-0.025em";
+      h1.style.lineHeight = "1.16";
+
+      if (cleanVoice) {
+        meta.textContent = "Tue & Thu · Max 8 seats";
+        h1.textContent = "Make your first stoneware bowl, one quiet evening at a time.";
+        sub.textContent = "Beginner 6-week wheel classes in Fremont—clay, glazes, and kiln firing included for $240.";
+        cta.textContent = "Reserve a wheel seat — $240";
+        coach.textContent = "0 copy issues";
+      } else {
+        meta.textContent = "01 / Introduction";
+        h1.textContent = "Elevating seamless ceramic experiences in a creative realm.";
+        sub.textContent = "Elevating seamless ceramic experiences in a creative realm. Not just pottery — it's a lifestyle.";
+        cta.textContent = "Learn more";
+        coach.textContent = "4 copy issues flagged";
+      }
+
+      cta.style.backgroundColor = pal.steps[8];
+      cta.style.color = pal.accentInk;
+    }
+
+    document.getElementById("sel-palette").addEventListener("change", render);
+    document.getElementById("sel-scale").addEventListener("change", render);
+    document.getElementById("btn-voice").addEventListener("click", (e) => {
+      cleanVoice = !cleanVoice;
+      e.currentTarget.textContent = cleanVoice
+        ? "Copy: Specific Human Voice ✓"
+        : "Copy: AI Cliché Draft (4 flags)";
+      render();
+    });
+    document.getElementById("prev-cta").addEventListener("click", (e) => {
+      const prev = e.currentTarget.textContent;
+      e.currentTarget.textContent = "Seat held ✓";
+      setTimeout(() => {
+        e.currentTarget.textContent = prev;
+      }, 650);
+    });
+
+    render();
+  </script>
+</body>
+</html>

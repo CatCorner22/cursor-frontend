@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-[var(--card-border)]">
+      <div>
+        <div class="text-xs font-medium uppercase tracking-wider text-[var(--muted-foreground)]">AG-FrontEnd · Baseline Audit Scorecard</div>
+        <div class="text-sm font-semibold text-[var(--foreground)]">Select any goal dimension to inspect current strengths, ceiling, and unlock</div>
+      </div>
+      <div class="flex items-center gap-3 text-xs font-mono tabular-nums">
+        <span class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)]">1,564 tests passing</span>
+        <span class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--card-border)]">0 TS / lint errors</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+      <div id="dim-list" class="md:col-span-5 space-y-1.5" role="tablist" aria-label="Goal dimensions"></div>
+
+      <div id="detail-pane" class="md:col-span-7 rounded-lg bg-[var(--card)] border border-[var(--card-border)] p-3.5 space-y-2.5" role="tabpanel"></div>
+    </div>
+  </div>
+
+  <script>
+    const DIMENSIONS = [
+      {
+        id: "stability",
+        label: "Stability & Reliability",
+        score: 8.6,
+        tier: "Strongest Pillar",
+        color: "var(--success)",
+        excels: "1,502 app tests + 62 kit tests pass; strict TypeScript (exactOptionalPropertyTypes, noUncheckedIndexedAccess); SSRF/DNS-over-HTTPS guards; lossless Unicode copy encoding; SHA-256 export receipts.",
+        ceiling: "vite.config.ts hardcodes VITE_FOCUS_HOSTED='true' (locks out standalone prod builds outside OpenAI Sites); 1,679-line index.tsx god-route; P2 library backup omits local image bytes.",
+        unlock: "Parameterize deployment mode (local vs Supabase vs Sites), split Studio state into modular stores, and bundle image bytes in library backups."
+      },
+      {
+        id: "educational",
+        label: "Educational Value",
+        score: 8.4,
+        tier: "Best-in-Class Foundation",
+        color: "var(--success)",
+        excels: "43 evidence-graded (A/B/C) knowledge cards citing WCAG 2.2, COGA, Fitts & Hick-Hyman; Reverie's Field Guide practice trail; Stratosphere live causal decision graph.",
+        ceiling: "Teaching happens mostly inside Focus, not inside deliverables; 27 of 35 element cards in knowledge.ts are omitted from exported DESIGN.md (PAGE_ELEMENTS only lists 8).",
+        unlock: "Emit interactive 'Why this works' architecture & UX annotations with every deliverable and export all relevant app/element cards dynamically."
+      },
+      {
+        id: "intuitive",
+        label: "Intuitive Deliverables (UI/UX)",
+        score: 6.4,
+        tier: "Solid Static Floor · App Gap",
+        color: "var(--warning)",
+        excels: "Authored HTML pages enforce 44-48px tap targets, skip links, 4.5:1 surface-aware contrast, prefers-reduced-motion, forced-colors, and native <details> disclosures.",
+        ceiling: "Zero stateful app generation: when 'app' mode is chosen, working-page export is disabled and output drops to 9 prose bullets. Single CTA URL and 0 real forms/workflows.",
+        unlock: "Build a real multi-screen Component & Flow Compiler (React + accessible Radix/Tailwind primitives) with live forms, tables, empty/loading/error states."
+      },
+      {
+        id: "understandable",
+        label: "Easy-to-Understand Deliverables",
+        score: 6.2,
+        tier: "Clean CSS · Template Limits",
+        color: "var(--warning)",
+        excels: "Zero-JS semantic HTML5 landmarks, logical CSS properties, readable variable names, and clear START-HERE / UNDO / PRESERVE handoff guides.",
+        ceiling: "6-field Content model (1 image, 1 CTA, unattributed quote) forces every business into the same 5 brochure skeletons; 60% of exported styles.css is dead rules for the other 4 layouts.",
+        unlock: "Replace fixed 6-field brochure schema with a typed Section & Task Graph (navigation, pricing, forms, attributed proof, data views) and tree-shake unused CSS."
+      },
+      {
+        id: "vibe",
+        label: "Easy to Use (Vibe Coding)",
+        score: 5.5,
+        tier: "Calm Tone · Fragmented UX",
+        color: "var(--warning)",
+        excels: "Calm 'Cat Samurai' visual language, Reverie guide, plain-English Lens questions, 49 curated Directions, and 12 OKLCH hue-preserving Skins.",
+        ceiling: "AI is hard-paused (AI_SPENDING_ENABLED = false); 20+ routes & 6 astronomical metaphors (Vision, Target, Horizon, Telescope, Stratosphere, Watchtower) create cognitive overload.",
+        unlock: "Unify into ONE conversational + visual canvas: natural-language vibe prompt -> live multi-page React/HTML preview -> direct manipulation -> 1-click ship."
+      },
+      {
+        id: "architect",
+        label: "Human Engineer / Architect Parity",
+        score: 4.2,
+        tier: "Core Gap to North Star",
+        color: "var(--error)",
+        excels: "North Star Kit's 47 rules & blind-review statistical scorer are extraordinarily honest about what static checks can and cannot prove.",
+        ceiling: "3 divergent styling engines (inline-style preview vs tokens.css vs render-authored-page.ts); base64 font/image bloat; preview glass/glow/stars dropped on export; toy 2-file source trial.",
+        unlock: "Pair deterministic token/a11y/layout guardrails WITH an agentic code-synthesis + headless-Playwright render/critic/repair loop emitting idiomatic React/TS."
+      }
+    ];
+
+    let activeId = DIMENSIONS[0].id;
+
+    function render() {
+      const listEl = document.getElementById("dim-list");
+      const detailEl = document.getElementById("detail-pane");
+      const active = DIMENSIONS.find((d) => d.id === activeId) || DIMENSIONS[0];
+
+      listEl.innerHTML = DIMENSIONS.map((d) => {
+        const selected = d.id === active.id;
+        const pct = Math.round(d.score * 10);
+        return `
+          <button
+            type="button"
+            role="tab"
+            aria-selected="${selected}"
+            data-id="${d.id}"
+            class="w-full text-left px-3 py-2 rounded-md border transition-colors cursor-pointer ${
+              selected
+                ? "bg-[var(--card)] border-[var(--primary)]"
+                : "bg-transparent border-[var(--card-border)] hover:bg-[var(--card)]"
+            }"
+          >
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-medium text-[var(--foreground)] truncate">${d.label}</span>
+              <span class="font-mono tabular-nums font-semibold" style="color:${d.color}">${d.score.toFixed(1)}/10</span>
+            </div>
+            <div class="mt-1.5 h-1.5 w-full rounded-full bg-[var(--border)] overflow-hidden">
+              <div class="h-full rounded-full" style="width:${pct}%; background:${d.color}"></div>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      detailEl.innerHTML = `
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+          <div>
+            <div class="text-sm font-semibold text-[var(--foreground)]">${active.label}</div>
+            <div class="text-xs text-[var(--muted-foreground)]">${active.tier}</div>
+          </div>
+          <div class="text-lg font-mono font-bold tabular-nums" style="color:${active.color}">${active.score.toFixed(1)}<span class="text-xs text-[var(--muted-foreground)] font-normal"> / 10</span></div>
+        </div>
+        <div class="space-y-2 text-xs leading-relaxed">
+          <div>
+            <span class="font-semibold text-[var(--foreground)]">What already excels: </span>
+            <span class="text-[var(--muted-foreground)]">${active.excels}</span>
+          </div>
+          <div>
+            <span class="font-semibold text-[var(--foreground)]">Current ceiling in repo: </span>
+            <span class="text-[var(--muted-foreground)]">${active.ceiling}</span>
+          </div>
+          <div class="pt-1 border-t border-[var(--card-border)]">
+            <span class="font-semibold" style="color:var(--primary)">AG-FrontEnd unlock: </span>
+            <span class="text-[var(--foreground)]">${active.unlock}</span>
+          </div>
+        </div>
+      `;
+
+      listEl.querySelectorAll("button[data-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeId = btn.getAttribute("data-id");
+          render();
+        });
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>

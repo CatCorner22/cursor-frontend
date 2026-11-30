@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-2.5 select-none">
+    <!-- Filter Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Review comparison filter">
+        <button type="button" data-f="all" class="f-btn px-2.5 py-1 rounded-md font-medium border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]">
+          All Key Calls (8)
+        </button>
+        <button type="button" data-f="cursor" class="f-btn px-2.5 py-1 rounded-md font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]">
+          Where Cursor Beats Perplexity
+        </button>
+        <button type="button" data-f="blindspots" class="f-btn px-2.5 py-1 rounded-md font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]">
+          What Both Missed (Crucial!)
+        </button>
+      </div>
+      <span class="font-mono text-xs text-[var(--muted-foreground)]">Checked @ cdaf92a</span>
+    </div>
+
+    <!-- Compact Comparison Table -->
+    <div class="rounded-lg border border-[var(--card-border)] bg-[var(--card)] overflow-hidden">
+      <div class="grid grid-cols-12 gap-2 px-3 py-2 border-b border-[var(--card-border)] bg-[var(--secondary)] text-xs font-semibold text-[var(--foreground)]">
+        <div class="col-span-3">Dimension</div>
+        <div class="col-span-3">Perplexity Memo</div>
+        <div class="col-span-3">Cursor Review</div>
+        <div class="col-span-3">Master Verdict</div>
+      </div>
+      <div id="rows" class="divide-y divide-[var(--card-border)] text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    const ITEMS = [
+      {
+        cat: 'cursor',
+        dim: 'Where Checks Run',
+        perp: 'CLI Playwright script gates downloads (breaks in browser!)',
+        cur: 'Hidden script-blocked browser <iframe> + shared CI runner',
+        win: 'Adopt Cursor + Perplexity SHA-256 hash receipt',
+        tone: 'text-[var(--success)]'
+      },
+      {
+        cat: 'cursor',
+        dim: 'Deliverable Format',
+        perp: 'Contradicts: says shadcn app, then patches static HTML',
+        cur: 'Typed Page Plan JSON → real 10-state components',
+        win: 'Dual Door: Clean HTML/Link (laypeople) + React/MCP (devs)',
+        tone: 'text-[var(--success)]'
+      },
+      {
+        cat: 'cursor',
+        dim: 'AI-Slop Tells',
+        perp: 'Drops ornament(); misses palette/string tells',
+        cur: 'Catches #f5f1e8 cream #1 offer, "01/02", duplicate sentence',
+        win: 'Adopt Cursor: purge all hardcoded strings & cream default',
+        tone: 'text-[var(--success)]'
+      },
+      {
+        cat: 'all',
+        dim: 'Contrast Gate',
+        perp: 'Hard-block Ready status if rendered < 4.5:1',
+        cur: 'Rejects as "empty" (assumes pre-repair catches all)',
+        win: 'Adopt Perplexity: surface, glass & scrims need DOM check',
+        tone: 'text-[var(--link)]'
+      },
+      {
+        cat: 'blindspots',
+        dim: 'Reverie & Metaphor',
+        perp: '0 mentions of Reverie (clinical form)',
+        cur: '0 mentions of Reverie (clinical form)',
+        win: 'Keep Reverie 100%! Switch Garden Path → Studio Desk',
+        tone: 'text-[var(--warning)]'
+      },
+      {
+        cat: 'blindspots',
+        dim: 'Zero-Help Lay UX',
+        perp: 'Assumes user runs npm / shadcn repo',
+        cur: 'Good inline edit, but dev-heavy Astro/React framing',
+        win: 'Click-on-page editing + Outfit cards + 1-click live URL',
+        tone: 'text-[var(--warning)]'
+      },
+      {
+        cat: 'blindspots',
+        dim: 'Human Perception & IA',
+        perp: 'Only basic WCAG contrast & widths',
+        cur: 'Strong CSS 2026 polish; zero neuro/gaze/OOUX math',
+        win: 'Add 50ms labels, dyscalculia/AASPIRE, FC clutter & OOUX',
+        tone: 'text-[var(--warning)]'
+      },
+      {
+        cat: 'blindspots',
+        dim: '$29 License Margin',
+        perp: 'Suggests server vision AI + Lovable/Sites',
+        cur: 'Notes AUV-Bench (24.7% VLM accuracy) + $0.09/hr browser',
+        win: '$0 local 3-round repair loop + BYOK/MCP (94% margin)',
+        tone: 'text-[var(--warning)]'
+      }
+    ];
+
+    let filter = 'all';
+
+    function render() {
+      const list = filter === 'all' ? ITEMS : ITEMS.filter(i => i.cat === filter);
+      document.getElementById('rows').innerHTML = list.map(i => `
+        <div class="grid grid-cols-12 gap-2 px-3 py-2 items-start">
+          <div class="col-span-3 font-semibold text-[var(--foreground)]">${i.dim}</div>
+          <div class="col-span-3 text-[var(--muted-foreground)] leading-snug">${i.perp}</div>
+          <div class="col-span-3 text-[var(--muted-foreground)] leading-snug">${i.cur}</div>
+          <div class="col-span-3 font-medium leading-snug ${i.tone}">${i.win}</div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.f-btn').forEach(b => {
+        const on = b.dataset.f === filter;
+        b.className = on
+          ? 'f-btn px-2.5 py-1 rounded-md font-medium border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]'
+          : 'f-btn px-2.5 py-1 rounded-md font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)]';
+      });
+    }
+
+    document.querySelectorAll('.f-btn').forEach(b => {
+      b.addEventListener('click', () => { filter = b.dataset.f; render(); });
+    });
+    window.addEventListener('themechange', render);
+    render();
+  </script>
+</body>
+</html>

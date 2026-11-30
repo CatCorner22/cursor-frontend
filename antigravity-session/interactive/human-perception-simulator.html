@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-2.5 select-none">
+    <!-- Header & Controls -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+      <div class="flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+          Interactive UX Research Demo
+        </span>
+        <span class="text-xs text-[var(--muted-foreground)]">Sample Clinic Booking Form</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="modeTypical" type="button" class="px-2.5 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] transition-colors">
+          Typical AI UI
+        </button>
+        <button id="modeHuman" type="button" class="px-2.5 py-1 rounded text-xs font-medium border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors">
+          North-Star Human UI
+        </button>
+      </div>
+    </div>
+
+    <!-- Research Lens Selector -->
+    <div class="flex flex-wrap items-center gap-1.5 text-xs" role="tablist" aria-label="Research lens">
+      <button type="button" data-lens="gaze" class="lens-btn px-2.5 py-1 rounded-md font-medium border border-[var(--primary)] bg-[var(--secondary)] text-[var(--foreground)]">
+        1. Eye-Tracking &amp; Signifiers
+      </button>
+      <button type="button" data-lens="dyslexia-autism" class="lens-btn px-2.5 py-1 rounded-md font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)]">
+        2. Dyslexia &amp; Autism (AASPIRE)
+      </button>
+      <button type="button" data-lens="adhd-dyscalculia" class="lens-btn px-2.5 py-1 rounded-md font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)]">
+        3. ADHD &amp; Dyscalculia
+      </button>
+      <button type="button" data-lens="generational" class="lens-btn px-2.5 py-1 rounded-md font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)]">
+        4. Cross-Generational (12–85+)
+      </button>
+    </div>
+
+    <!-- Two-Column Specimen + Empirical Readout -->
+    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-0.5">
+      <!-- Left: Live Form Specimen -->
+      <div id="specimenCard" class="sm:col-span-7 relative rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-3.5 transition-all overflow-hidden">
+        <!-- SVG Gaze Scanpath Overlay (visible in Lens 1) -->
+        <svg id="gazeOverlay" class="pointer-events-none absolute inset-0 w-full h-full z-10" viewBox="0 0 400 250" preserveAspectRatio="none"></svg>
+
+        <div id="specimenInner" class="space-y-2.5 relative z-0"></div>
+      </div>
+
+      <!-- Right: Empirical Telemetry & Compiler Rule -->
+      <div class="sm:col-span-5 flex flex-col justify-between rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-3 space-y-2.5">
+        <div class="space-y-2">
+          <div class="text-xs font-semibold text-[var(--foreground)] flex items-center justify-between">
+            <span id="lensTitle">Eye-Tracking Saccade Physics</span>
+            <span id="statusBadge" class="px-1.5 py-0.5 rounded text-xs font-mono tabular-nums bg-[var(--secondary)] text-[var(--success)]">PASS</span>
+          </div>
+          <div id="metricsGrid" class="grid grid-cols-2 gap-1.5"></div>
+          <p id="findingText" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+        </div>
+
+        <div class="pt-2 border-t border-[var(--card-border)]">
+          <div class="text-xs font-mono text-[var(--code-foreground)] leading-snug" id="compilerRule"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = { human: true, lens: 'gaze' };
+
+    const DATA = {
+      gaze: {
+        title: 'Eye-Tracking & Signifier Physics',
+        humanMetrics: [
+          { k: 'Label Saccade', v: '50 ms', sub: '1 foveal fixation (Penzo)' },
+          { k: 'CTA Gaze Capture', v: '86%', sub: 'Strong signifier (NN/g)' }
+        ],
+        aiMetrics: [
+          { k: 'Label Saccade', v: '500 ms', sub: '10× slower left column' },
+          { k: 'CTA Gaze Capture', v: '50%', sub: '+25% wasted fixations' }
+        ],
+        humanNote: 'Top-aligned medium-weight labels (5px gap) let the eye read label + input in one fixation. Solid CTA fill guides Fixation #1 → #2 → #3 cleanly.',
+        aiNote: 'Left-aligned labels force horizontal eye jumps (500ms), while ghost/flat text actions lose 36% of heading-to-button gaze transitions (NN/g).',
+        rule: 'checkSaccadeGeometry() + checkFeatureCongestion(FC <= 5.2)'
+      },
+      'dyslexia-autism': {
+        title: 'Dyslexia (PNAS) + Autism (AASPIRE)',
+        humanMetrics: [
+          { k: 'Word Crowding', v: '+0.04em', sub: '2× accuracy (Zorzi)' },
+          { k: 'AASPIRE Clarity', v: '97%', sub: 'Literal + escape choice' }
+        ],
+        aiMetrics: [
+          { k: 'Body Italics', v: 'Present', sub: 'Worst fixation regressions' },
+          { k: 'Ambiguity', v: 'High', sub: 'Idioms + forced binary' }
+        ],
+        humanNote: 'Zero body italics, anti-crowding spacing, explicit pragmatic reason ("Why we ask"), visible radio options, and a "Not sure yet" escape hatch.',
+        aiNote: 'Italicized instructions slow dyslexic fixations (Rello 2013); idioms ("Kick things off!") and hidden dropdowns without "Not sure" trap literal thinkers.',
+        rule: 'banBodyItalics() + pragmaticReasonHint() + visibleChoices(<=5)'
+      },
+      'adhd-dyscalculia': {
+        title: 'ADHD (COGA) + Dyscalculia (GOV.UK)',
+        humanMetrics: [
+          { k: 'Memory Load', v: '2 chunks', sub: 'Within 4±1 limit (Cowan)' },
+          { k: 'Number Input', v: 'Chunked', sub: 'text + inputmode=numeric' }
+        ],
+        aiMetrics: [
+          { k: 'Interruptions', v: 'Active', sub: 'Exogenous gaze hijack' },
+          { k: 'Number Input', v: 'type=number', sub: 'Scroll bug + rejects spaces' }
+        ],
+        humanNote: 'Spaces allowed in member ID ("482 910"), dates & copay math pre-computed ("Thu, Nov 26 — in 3 days · $35"), draft auto-saved, zero mid-task popups.',
+        aiNote: '<input type="number"> corrupts IDs on mouse-wheel scroll and rejects space grouping; raw "11/26/26" and mental math trigger numeracy errors.',
+        rule: 'enforceNumericIdentifierInput() + precomputeRelativeDates()'
+      },
+      generational: {
+        title: 'Dual-Channel Cross-Generational UX',
+        humanMetrics: [
+          { k: '65+ Target & Ink', v: '44px / Lc 82', sub: 'Beats 33% retinal light' },
+          { k: 'Gen-Z Speed', v: '⌘Enter', sub: '<80ms instant shortcut' }
+        ],
+        aiMetrics: [
+          { k: '65+ Friction', v: '+43% time', sub: 'Pale borders + tiny icons' },
+          { k: 'Gen-Z Friction', v: 'Slow', sub: 'No keyboard / paste flow' }
+        ],
+        humanNote: 'Serves a 16-year-old and a 78-year-old on the same screen: unmistakable bordered 44px button + reassurance copy AND instant ⌘Enter accelerator.',
+        aiNote: 'Mystery-meat icon buttons and low-contrast borders punish older eyes & motor tremor, while multi-click mouse-only flows frustrate younger power users.',
+        rule: 'enforceDualChannel(minTarget=44, explicitBorder=true, kbdShortcut=true)'
+      }
+    };
+
+    function renderSpecimen() {
+      const h = state.human;
+      const lens = state.lens;
+      const inner = document.getElementById('specimenInner');
+      const gaze = document.getElementById('gazeOverlay');
+
+      const spacingStyle = (h && lens === 'dyslexia-autism')
+        ? 'letter-spacing:0.035em; word-spacing:0.08em; line-height:1.6;'
+        : '';
+
+      if (h) {
+        inner.innerHTML = `
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+            <span class="font-medium text-[var(--foreground)]">Step 1 of 2 · Confirm visit time</span>
+            <span class="font-mono text-xs text-[var(--success)]">✓ Draft saved</span>
+          </div>
+          <div style="${spacingStyle}" class="space-y-2">
+            <div>
+              <div class="text-sm font-semibold text-[var(--foreground)]">Book Annual Eye Checkup</div>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                Thu, Nov 26, 2026 (in 3 days) · <span class="font-mono tabular-nums">$35</span> copay ($0 due today)
+              </p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-[var(--foreground)] mb-1">
+                6-digit member code <span class="font-normal text-[var(--muted-foreground)]">— used only to verify coverage</span>
+              </label>
+              <input type="text" inputmode="numeric" value="482 910" readonly
+                class="w-full px-2.5 py-1.5 rounded-md text-xs font-mono tabular-nums bg-[var(--background)] text-[var(--foreground)] border border-[var(--border)]" />
+            </div>
+
+            <div>
+              <span class="block text-xs font-medium text-[var(--foreground)] mb-1">Visit type</span>
+              <div class="grid grid-cols-3 gap-1.5 text-xs">
+                <div class="px-2 py-1.5 rounded border border-[var(--primary)] bg-[var(--secondary)] text-[var(--foreground)] font-medium text-center">Routine</div>
+                <div class="px-2 py-1.5 rounded border border-[var(--border)] text-[var(--muted-foreground)] text-center">New glasses</div>
+                <div class="px-2 py-1.5 rounded border border-[var(--border)] text-[var(--muted-foreground)] text-center">Not sure yet</div>
+              </div>
+            </div>
+
+            <div class="pt-1 flex items-center justify-between gap-2">
+              <button type="button" class="min-h-[40px] px-3.5 py-2 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] border border-[var(--primary)] flex items-center gap-2">
+                <span>Review booking</span>
+                <kbd class="px-1.5 py-0.5 text-xs rounded bg-[var(--background)] text-[var(--foreground)] font-mono">⌘↵</kbd>
+              </button>
+              <span class="text-xs text-[var(--muted-foreground)]">Free to reschedule anytime</span>
+            </div>
+          </div>
+        `;
+      } else {
+        inner.innerHTML = `
+          <div class="flex items-center justify-between text-xs text-[var(--warning)]">
+            <span>⚡ Hurry! 2 slots left — chat with our bot!</span>
+            <span>?</span>
+          </div>
+          <div class="space-y-2">
+            <div>
+              <div class="text-sm font-semibold text-[var(--foreground)]">Let's kick things off!</div>
+              <p class="text-xs italic text-[var(--muted-foreground)]">
+                Appt: 11/26/26 ($145 fee minus $110 plan credit). Please enter details below to proceed immediately.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-12 items-center gap-2">
+              <label class="col-span-5 text-xs font-bold text-[var(--muted-foreground)]">Member #</label>
+              <input type="number" value="482910" readonly
+                class="col-span-7 px-2 py-1 text-xs bg-transparent border-b border-[var(--card-border)] text-[var(--foreground)]" />
+            </div>
+
+            <div class="grid grid-cols-12 items-center gap-2">
+              <label class="col-span-5 text-xs font-bold text-[var(--muted-foreground)]">Category</label>
+              <div class="col-span-7 px-2 py-1 rounded border border-[var(--border)] text-xs text-[var(--muted-foreground)] flex justify-between">
+                <span>Select option...</span><span>▾</span>
+              </div>
+            </div>
+
+            <div class="pt-1 flex items-center justify-end gap-3">
+              <span class="text-xs text-[var(--muted-foreground)] cursor-pointer">Continue →</span>
+            </div>
+          </div>
+        `;
+      }
+
+      if (lens === 'gaze') {
+        gaze.style.display = 'block';
+        if (h) {
+          gaze.innerHTML = `
+            <path d="M 75 44 L 82 108 L 92 222" fill="none" stroke="var(--success)" stroke-width="2" stroke-dasharray="4 3" />
+            <circle cx="75" cy="44" r="10" fill="var(--success)" opacity="0.9"/><text x="75" y="48" text-anchor="middle" font-size="11" fill="var(--background)" font-weight="bold">1</text>
+            <circle cx="82" cy="108" r="10" fill="var(--success)" opacity="0.9"/><text x="82" y="112" text-anchor="middle" font-size="11" fill="var(--background)" font-weight="bold">2</text>
+            <circle cx="92" cy="222" r="10" fill="var(--success)" opacity="0.9"/><text x="92" y="226" text-anchor="middle" font-size="11" fill="var(--background)" font-weight="bold">3</text>
+          `;
+        } else {
+          gaze.innerHTML = `
+            <path d="M 95 16 L 65 112 L 265 112 L 58 158 L 285 158 L 190 70" fill="none" stroke="var(--warning)" stroke-width="1.8" stroke-dasharray="3 3" />
+            <circle cx="95" cy="16" r="9" fill="var(--warning)"/><text x="95" y="20" text-anchor="middle" font-size="10" fill="var(--background)" font-weight="bold">1</text>
+            <circle cx="65" cy="112" r="9" fill="var(--warning)"/><text x="65" y="116" text-anchor="middle" font-size="10" fill="var(--background)" font-weight="bold">2</text>
+            <circle cx="265" cy="112" r="9" fill="var(--warning)"/><text x="265" y="116" text-anchor="middle" font-size="10" fill="var(--background)" font-weight="bold">3</text>
+            <circle cx="285" cy="158" r="9" fill="var(--warning)"/><text x="285" y="162" text-anchor="middle" font-size="10" fill="var(--background)" font-weight="bold">4</text>
+          `;
+        }
+      } else {
+        gaze.style.display = 'none';
+      }
+
+      const d = DATA[lens];
+      document.getElementById('lensTitle').textContent = d.title;
+      const badge = document.getElementById('statusBadge');
+      badge.textContent = h ? 'NORTH STAR' : 'AI TELL';
+      badge.className = 'px-1.5 py-0.5 rounded text-xs font-mono tabular-nums bg-[var(--secondary)] ' + (h ? 'text-[var(--success)]' : 'text-[var(--warning)]');
+
+      const metrics = h ? d.humanMetrics : d.aiMetrics;
+      document.getElementById('metricsGrid').innerHTML = metrics.map(m => `
+        <div class="rounded border border-[var(--card-border)] bg-[var(--background)] p-2">
+          <div class="text-xs text-[var(--muted-foreground)]">${m.k}</div>
+          <div class="text-sm font-semibold font-mono tabular-nums text-[var(--foreground)]">${m.v}</div>
+          <div class="text-xs text-[var(--muted-foreground)]">${m.sub}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('findingText').textContent = h ? d.humanNote : d.aiNote;
+      document.getElementById('compilerRule').textContent = 'Gate: ' + d.rule;
+
+      const btnH = document.getElementById('modeHuman');
+      const btnA = document.getElementById('modeTypical');
+      btnH.className = h
+        ? 'px-2.5 py-1 rounded text-xs font-medium border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors'
+        : 'px-2.5 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] transition-colors';
+      btnA.className = !h
+        ? 'px-2.5 py-1 rounded text-xs font-medium border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors'
+        : 'px-2.5 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] transition-colors';
+
+      document.querySelectorAll('.lens-btn').forEach(btn => {
+        const active = btn.dataset.lens === lens;
+        btn.className = active
+          ? 'lens-btn px-2.5 py-1 rounded-md font-medium border border-[var(--primary)] bg-[var(--secondary)] text-[var(--foreground)]'
+          : 'lens-btn px-2.5 py-1 rounded-md font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)]';
+      });
+    }
+
+    document.getElementById('modeHuman').addEventListener('click', () => { state.human = true; renderSpecimen(); });
+    document.getElementById('modeTypical').addEventListener('click', () => { state.human = false; renderSpecimen(); });
+    document.querySelectorAll('.lens-btn').forEach(btn => {
+      btn.addEventListener('click', () => { state.lens = btn.dataset.lens; renderSpecimen(); });
+    });
+    window.addEventListener('themechange', renderSpecimen);
+    renderSpecimen();
+  </script>
+</body>
+</html>

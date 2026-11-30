@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
+  <div class="py-2 space-y-2.5 select-none">
+    <!-- Top Header: Reverie Garden Whisper + Mode Switch -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--foreground)] border border-[var(--border)]">
+          🐾 Reverie’s Garden Lab
+        </span>
+        <span class="text-xs text-[var(--muted-foreground)] truncate">Sample Pottery Studio Schedule</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="btnAi" type="button" class="px-2.5 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] transition-colors">
+          Unorganized AI UI
+        </button>
+        <button id="btnNorth" type="button" class="px-2.5 py-1 rounded text-xs font-medium border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors">
+          Info-Science North Star
+        </button>
+      </div>
+    </div>
+
+    <!-- 4 Information Science & Creative Research Lenses -->
+    <div class="flex flex-wrap items-center gap-1.5 text-xs" role="tablist" aria-label="Information science lens">
+      <button type="button" data-tab="ooux" class="tab-btn px-2.5 py-1 rounded-md font-medium border border-[var(--primary)] bg-[var(--secondary)] text-[var(--foreground)]">
+        1. OOUX + LATCH + Berrypicking
+      </button>
+      <button type="button" data-tab="entropy" class="tab-btn px-2.5 py-1 rounded-md font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)]">
+        2. Shannon Entropy &amp; Dark Cockpit
+      </button>
+      <button type="button" data-tab="cartography" class="tab-btn px-2.5 py-1 rounded-md font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)]">
+        3. Cartographic Semantic Zoom
+      </button>
+      <button type="button" data-tab="kishotenketsu" class="tab-btn px-2.5 py-1 rounded-md font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)]">
+        4. Kishōtenketsu Self-Teaching
+      </button>
+    </div>
+
+    <!-- Main 2-Column Interactive Specimen -->
+    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-0.5">
+      <!-- Left: Deliverable Specimen -->
+      <div class="sm:col-span-7 rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-3 space-y-2">
+        <div id="specimen" class="space-y-2"></div>
+      </div>
+
+      <!-- Right: Reverie's Calm Whisper + Underlying Math -->
+      <div class="sm:col-span-5 flex flex-col justify-between rounded-lg border border-[var(--card-border)] bg-[var(--card)] p-3 space-y-2">
+        <div class="space-y-2">
+          <div class="rounded-md border border-[var(--border)] bg-[var(--secondary)] p-2.5 space-y-1">
+            <div class="text-xs font-semibold text-[var(--foreground)] flex items-center justify-between">
+              <span>🐾 Reverie on Stone 3 (Arrange)</span>
+              <span id="statePill" class="font-mono text-xs text-[var(--success)]">CALM</span>
+            </div>
+            <p id="reverieQuote" class="text-xs text-[var(--foreground)] leading-relaxed"></p>
+          </div>
+
+          <div id="statsRow" class="grid grid-cols-2 gap-1.5"></div>
+          <p id="scienceNote" class="text-xs text-[var(--muted-foreground)] leading-relaxed"></p>
+        </div>
+
+        <div class="pt-1.5 border-t border-[var(--card-border)] text-xs font-mono text-[var(--code-foreground)]" id="engineTag"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = { north: true, tab: 'ooux', clayWeight: 2 };
+
+    const META = {
+      ooux: {
+        whisperNorth: '“Visitors shop by day and skill level, so I sorted soonest-first with live counts and kept every Class card in the exact same order.”',
+        whisperAi: '“Hmm—sorting classes A-to-Z hides Saturday openings, and each card puts price and teacher in a different spot!”',
+        statsNorth: [
+          { k: 'LATCH Axis', v: 'Time + Level', s: 'Zero 0-hit dead ends' },
+          { k: 'Object DNA', v: '100% Match', s: 'Title → Time → Price' }
+        ],
+        statsAi: [
+          { k: 'Sort Order', v: 'A–Z Random', s: 'Low information scent' },
+          { k: 'Object DNA', v: 'Shifted', s: '3 inconsistent schemas' }
+        ],
+        noteNorth: 'Sophia Prater OOUX keeps Object attributes identical everywhere; Bates/Hearst facets let visitors berrypick with live counts.',
+        noteAi: 'Verb/screen-first AI generation mutates attributes per card and uses vague nav labels ("Solutions", "Resources").',
+        tag: 'oouxLatchCompiler() + checkSmithLostness(L < 0.15)'
+      },
+      entropy: {
+        whisperNorth: '“Everything rests on 3 clean alignment lines, and color stays quiet unless only 1 wheel is left!”',
+        whisperAi: '“Eight bright badges and staggered buttons make everything shout at once, so nothing stands out.”',
+        statsNorth: [
+          { k: 'Grid Entropy H', v: '1.85 bits', s: 'Optimal Tullis band' },
+          { k: 'Chroma Alerts', v: '1 Anomaly', s: 'Airbus Dark Cockpit' }
+        ],
+        statsAi: [
+          { k: 'Grid Entropy H', v: '4.40 bits', s: '9 unaligned edges' },
+          { k: 'Chroma Alerts', v: '6 Rainbow', s: '0-bit "Learn More" ×3' }
+        ],
+        noteNorth: 'Bonsiepe–Tullis low alignment entropy + stripping 0-bit repeated "Learn More" buttons + monochrome nominal states.',
+        noteAi: 'High spatial entropy + rainbow badges on normal statuses ("Active", "Open", "Verified") destroy pre-attentive pop-out.',
+        tag: 'checkBonsiepeEntropy() + enforceDarkCockpitPalette()'
+      },
+      cartography: {
+        whisperNorth: '“On a phone, I folded extra details into a neat two-line summary row so all classes fit on one screen.”',
+        whisperAi: '“Stacking wide desktop cards turns a short schedule into a long, tiring phone scroll.”',
+        statsNorth: [
+          { k: 'Phone Scroll', v: '1.1 screens', s: 'Semantic generalization' },
+          { k: 'Eye-Trace ΔX', v: '24 px', s: 'Murch focal continuity' }
+        ],
+        statsAi: [
+          { k: 'Phone Scroll', v: '4.8 screens', s: 'Naive 1-col card stack' },
+          { k: 'Eye-Trace ΔX', v: '290 px', s: 'Jarring focus jump' }
+        ],
+        noteNorth: 'Swiss cartographic generalization (Selection + Symbol Change) compresses mobile density while keeping 1-tap full detail.',
+        noteAi: 'Simply switching grid-cols-3 to grid-cols-1 buries choices below the fold and breaks comparison scanning.',
+        tag: 'applySemanticZoom(viewport=390) + preserveEyeTrace()'
+      },
+      kishotenketsu: {
+        whisperNorth: '“Try sliding the clay pounds on the left—the firing fee updates right away, so visitors learn by touching!”',
+        whisperAi: '“A 5-step popup tutorial blocks the page before the visitor even gets to look around.”',
+        statsNorth: [
+          { k: 'Onboarding', v: '0 Popups', s: 'Ki → Shō live sandbox' },
+          { k: 'Copy Length', v: '22 words', s: 'Under 50w museum cap' }
+        ],
+        statsAi: [
+          { k: 'Onboarding', v: 'Step 1 of 5', s: '>80% user skip rate' },
+          { k: 'Copy Length', v: '94 words', s: 'Museum fatigue wall' }
+        ],
+        noteNorth: 'Nintendo Kishōtenketsu teaches rules through a safe, instant micro-sandbox right beside the price (Mayer Contiguity).',
+        noteAi: 'Coach-mark modals interrupt autonomy and force users to memorize rules before seeing the interface.',
+        tag: 'compileKishotenketsuSandbox() + checkSerrellWordCap(50)'
+      }
+    };
+
+    function render() {
+      const n = state.north;
+      const t = state.tab;
+      const box = document.getElementById('specimen');
+
+      if (t === 'ooux') {
+        box.innerHTML = n ? `
+          <div class="flex flex-wrap items-center justify-between gap-1.5 pb-1.5 border-b border-[var(--card-border)] text-xs">
+            <div class="flex items-center gap-1">
+              <span class="px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">All (5)</span>
+              <span class="px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--foreground)]">Beginner (3)</span>
+              <span class="px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--foreground)]">Weekend (2)</span>
+              <span class="px-2 py-0.5 rounded-full border border-[var(--card-border)] text-[var(--muted-foreground)] opacity-50"> glaze-only (0)</span>
+            </div>
+            <span class="text-xs font-mono text-[var(--muted-foreground)]">Saved (1)</span>
+          </div>
+          <div class="space-y-1.5 text-xs">
+            <div class="p-2 rounded border border-[var(--border)] bg-[var(--background)] flex items-center justify-between">
+              <div>
+                <div class="font-semibold text-[var(--foreground)]">Wheel Throwing Basics</div>
+                <div class="text-[var(--muted-foreground)]">Sat 10:00 AM · <span class="underline">Maya Lin</span> · Beginner</div>
+              </div>
+              <div class="text-right font-mono tabular-nums font-semibold text-[var(--foreground)]">$65</div>
+            </div>
+            <div class="p-2 rounded border border-[var(--border)] bg-[var(--background)] flex items-center justify-between">
+              <div>
+                <div class="font-semibold text-[var(--foreground)]">Handbuilt Mug Workshop</div>
+                <div class="text-[var(--muted-foreground)]">Sun 2:00 PM · <span class="underline">Kenji Sato</span> · Beginner</div>
+              </div>
+              <div class="text-right font-mono tabular-nums font-semibold text-[var(--foreground)]">$55</div>
+            </div>
+          </div>
+        ` : `
+          <div class="flex items-center justify-between pb-1.5 border-b border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">
+            <span>Nav: Solutions ▾ · Resources ▾ · Ecosystem ▾</span>
+            <span>Sort: A–Z</span>
+          </div>
+          <div class="space-y-1.5 text-xs">
+            <div class="p-2 rounded border border-[var(--card-border)] bg-[var(--background)]">
+              <div class="font-semibold">Advanced Kiln Theory ($120)</div>
+              <div class="text-[var(--muted-foreground)]">Instructor: Kenji</div>
+            </div>
+            <div class="p-2 rounded border border-[var(--card-border)] bg-[var(--background)]">
+              <div class="text-[var(--muted-foreground)]">Next month · Beginner</div>
+              <div class="font-semibold"> Ceramic Glazing — Click for pricing</div>
+            </div>
+          </div>
+        `;
+      } else if (t === 'entropy') {
+        box.innerHTML = n ? `
+          <div class="flex items-center justify-between text-xs pb-1 border-b border-[var(--card-border)] text-[var(--muted-foreground)]">
+            <span class="font-medium text-[var(--foreground)]">Upcoming Classes</span>
+            <span class="font-mono">Fee (USD)</span>
+          </div>
+          <div class="divide-y divide-[var(--card-border)] text-xs">
+            <div class="py-2 grid grid-cols-12 items-center">
+              <span class="col-span-6 font-medium text-[var(--foreground)]">Wheel Throwing</span>
+              <span class="col-span-3 text-[var(--muted-foreground)]">6 open</span>
+              <span class="col-span-3 text-right font-mono tabular-nums">$65</span>
+            </div>
+            <div class="py-2 grid grid-cols-12 items-center">
+              <span class="col-span-6 font-medium text-[var(--foreground)]">Handbuilt Mugs</span>
+              <span class="col-span-3"><span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--warning)] font-medium">1 wheel left</span></span>
+              <span class="col-span-3 text-right font-mono tabular-nums">$55</span>
+            </div>
+            <div class="py-2 grid grid-cols-12 items-center">
+              <span class="col-span-6 font-medium text-[var(--foreground)]">Porcelain Bowls</span>
+              <span class="col-span-3 text-[var(--muted-foreground)]">4 open</span>
+              <span class="col-span-3 text-right font-mono tabular-nums">$75</span>
+            </div>
+          </div>
+        ` : `
+          <div class="space-y-2 text-xs">
+            <div class="p-2 rounded border border-[var(--border)] flex items-center justify-between ml-2">
+              <div><span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--success)]">ACTIVE</span> <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--link)]">VERIFIED</span> Wheel Throwing — $65 USD</div>
+              <button class="px-2 py-0.5 border border-[var(--border)] rounded">Learn More</button>
+            </div>
+            <div class="p-1.5 rounded border border-[var(--border)] flex items-center justify-between mr-4">
+              <div><span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--warning)]">POPULAR</span> Handbuilt Mugs — $55 USD</div>
+              <button class="px-2 py-0.5 border border-[var(--border)] rounded">Learn More</button>
+            </div>
+            <div class="p-2.5 rounded border border-[var(--border)] flex items-center justify-between ml-5">
+              <div><span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--accent)]">NEW</span> Porcelain — $75 USD</div>
+              <button class="px-2 py-0.5 border border-[var(--border)] rounded">Learn More</button>
+            </div>
+          </div>
+        `;
+      } else if (t === 'cartography') {
+        box.innerHTML = n ? `
+          <div class="mx-auto max-w-[270px] rounded-lg border border-[var(--border)] bg-[var(--background)] p-2.5 space-y-1.5 text-xs">
+            <div class="flex items-center justify-between text-[var(--muted-foreground)] pb-1 border-b border-[var(--card-border)]">
+              <span class="font-semibold text-[var(--foreground)]">📱 390px Semantic Zoom</span>
+              <span>Filter (2) ▾</span>
+            </div>
+            <details open class="rounded border border-[var(--card-border)] p-2">
+              <summary class="flex items-center justify-between font-medium cursor-pointer list-none">
+                <span>Wheel Basics · Sat 10a</span>
+                <span class="font-mono tabular-nums">$65 ▾</span>
+              </summary>
+              <div class="pt-1.5 mt-1.5 border-t border-[var(--card-border)] flex items-center justify-between text-[var(--muted-foreground)]">
+                <span>Clay + glaze included</span>
+                <span class="px-2 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium">Book</span>
+              </div>
+            </details>
+            <div class="rounded border border-[var(--card-border)] p-2 flex items-center justify-between font-medium">
+              <span>Handbuilt Mugs · Sun 2p</span>
+              <span class="font-mono tabular-nums">$55 ▸</span>
+            </div>
+          </div>
+        ` : `
+          <div class="mx-auto max-w-[270px] rounded-lg border border-[var(--border)] bg-[var(--background)] p-2.5 space-y-2 text-xs">
+            <div class="text-[var(--muted-foreground)]">📱 390px Tall Card Stack (1 of 6)</div>
+            <div class="rounded border border-[var(--card-border)] p-2.5 space-y-1.5">
+              <div class="h-12 rounded bg-[var(--secondary)] flex items-center justify-center text-[var(--muted-foreground)]">[Decorative Banner Photo]</div>
+              <div class="font-semibold">Wheel Throwing Basics</div>
+              <p class="text-[var(--muted-foreground)]">Join our studio for an exciting journey into ceramic arts...</p>
+              <div class="text-[var(--muted-foreground)]">Scroll 4 more screens to compare ↓</div>
+            </div>
+          </div>
+        `;
+      } else {
+        const fee = state.clayWeight * 6;
+        box.innerHTML = n ? `
+          <div class="space-y-2.5 text-xs p-1">
+            <div>
+              <div class="text-sm font-semibold text-[var(--foreground)]">Open Studio Firing Calculator</div>
+              <p class="text-[var(--muted-foreground)]">Pay only for what you fire—slide to test your piece’s weight.</p>
+            </div>
+            <div class="p-2.5 rounded-md border border-[var(--border)] bg-[var(--background)] space-y-2">
+              <label class="flex items-center justify-between font-medium">
+                <span>Clay weight: <strong id="clayLabel" class="font-mono tabular-nums">${state.clayWeight} lbs</strong> (${state.clayWeight <= 2 ? '1–2 mugs' : 'large bowl'})</span>
+                <span class="font-mono tabular-nums text-sm font-semibold text-[var(--foreground)]">$${fee} total</span>
+              </label>
+              <input id="claySlider" type="range" min="1" max="8" value="${state.clayWeight}" class="w-full accent-[var(--primary)]" />
+              <div class="text-[var(--muted-foreground)] flex justify-between">
+                <span>Bisque + glaze firing included</span>
+                <span class="text-[var(--success)] font-medium">${state.clayWeight >= 5 ? '★ Studio shelf pass saves $12' : 'Ready in 5 days'}</span>
+              </div>
+            </div>
+          </div>
+        ` : `
+          <div class="relative rounded-md border border-[var(--warning)] bg-[var(--background)] p-3 space-y-2 text-xs">
+            <div class="flex items-center justify-between font-semibold text-[var(--warning)]">
+              <span>💬 Onboarding Tour (Step 1 of 5)</span>
+              <span>✕</span>
+            </div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">
+              Welcome to the Firing Portal! First, read our 4-tier kiln volume pricing formula, then navigate to Settings to configure clay body shrinkage before estimating costs...
+            </p>
+            <div class="flex justify-end gap-2">
+              <span class="px-2 py-1 rounded border border-[var(--border)] text-[var(--muted-foreground)]">Skip tour</span>
+              <span class="px-2 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">Next tip →</span>
+            </div>
+          </div>
+        `;
+        const slider = document.getElementById('claySlider');
+        if (slider) {
+          slider.addEventListener('input', (e) => {
+            state.clayWeight = Number(e.target.value);
+            render();
+          });
+        }
+      }
+
+      const m = META[t];
+      document.getElementById('reverieQuote').textContent = n ? m.whisperNorth : m.whisperAi;
+      const pill = document.getElementById('statePill');
+      pill.textContent = n ? 'NORTH STAR' : 'CLUTTERED';
+      pill.className = 'font-mono text-xs ' + (n ? 'text-[var(--success)]' : 'text-[var(--warning)]');
+
+      const stats = n ? m.statsNorth : m.statsAi;
+      document.getElementById('statsRow').innerHTML = stats.map(s => `
+        <div class="rounded border border-[var(--card-border)] bg-[var(--background)] p-2">
+          <div class="text-xs text-[var(--muted-foreground)]">${s.k}</div>
+          <div class="text-sm font-semibold font-mono tabular-nums text-[var(--foreground)]">${s.v}</div>
+          <div class="text-xs text-[var(--muted-foreground)]">${s.s}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('scienceNote').textContent = n ? m.noteNorth : m.noteAi;
+      document.getElementById('engineTag').textContent = 'Engine: ' + m.tag;
+
+      document.getElementById('btnNorth').className = n
+        ? 'px-2.5 py-1 rounded text-xs font-medium border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors'
+        : 'px-2.5 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] transition-colors';
+      document.getElementById('btnAi').className = !n
+        ? 'px-2.5 py-1 rounded text-xs font-medium border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors'
+        : 'px-2.5 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] transition-colors';
+
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const active = b.dataset.tab === t;
+        b.className = active
+          ? 'tab-btn px-2.5 py-1 rounded-md font-medium border border-[var(--primary)] bg-[var(--secondary)] text-[var(--foreground)]'
+          : 'tab-btn px-2.5 py-1 rounded-md font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)]';
+      });
+    }
+
+    document.getElementById('btnNorth').addEventListener('click', () => { state.north = true; render(); });
+    document.getElementById('btnAi').addEventListener('click', () => { state.north = false; render(); });
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.addEventListener('click', () => { state.tab = b.dataset.tab; render(); });
+    });
+    window.addEventListener('themechange', render);
+    render();
+  </script>
+</body>
+</html>
