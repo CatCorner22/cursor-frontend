@@ -83,6 +83,8 @@ export type Content = {
   cta: string;
   features: { title: string; body: string }[];
   quote: string;
+  /** The owner's task sentence, when they wrote one. Never invented. */
+  task?: string;
   metrics?: ContentMetric[];
   plans?: ContentPlan[];
   faqs?: ContentFaq[];

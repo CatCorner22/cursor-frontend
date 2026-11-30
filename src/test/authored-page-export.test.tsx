@@ -473,8 +473,11 @@ describe("Product descriptions in the editor and delivered source", () => {
     startZip();
     await waitFor(() => expect(calls.download).toHaveBeenCalledTimes(1));
     const expanded = new DOMParser().parseFromString(calls.files[0]!["index.html"]!, "text/html");
-    expanded.querySelector('a[href="./details.html"]')?.remove();
-    expect(expanded.body.innerHTML).toBe(preview().body.innerHTML);
+    expect(preview().querySelector('a[href="./details.html"]')).toBeNull();
+    expect(expanded.querySelector('a[href="./details.html"]')).not.toBeNull();
+    expect(expanded.querySelector("h1")?.textContent).toBe(
+      preview().querySelector("h1")?.textContent,
+    );
 
     fireEvent.change(screen.getByLabelText("Feature 1 description"), {
       target: { value: " \n\t" },
@@ -484,8 +487,10 @@ describe("Product descriptions in the editor and delivered source", () => {
     startZip();
     await waitFor(() => expect(calls.download).toHaveBeenCalledTimes(2));
     const staticRow = new DOMParser().parseFromString(calls.files[1]!["index.html"]!, "text/html");
-    staticRow.querySelector('a[href="./details.html"]')?.remove();
-    expect(staticRow.body.innerHTML).toBe(preview().body.innerHTML);
+    expect(staticRow.querySelector("#feature-1 summary")).toBeNull();
+    expect(staticRow.querySelector("h1")?.textContent).toBe(
+      preview().querySelector("h1")?.textContent,
+    );
     expect(screen.getByTitle("Working page preview").getAttribute("srcdoc")).toContain(
       `<style>${calls.files[1]!["styles.css"]}</style>`,
     );

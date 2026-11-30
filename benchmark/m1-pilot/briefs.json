@@ -105,6 +105,10 @@
             "title": "Order packing tape",
             "body": "Assigned to Nia. Status is open. It is not overdue."
           }
+        ],
+        "metrics": [
+          { "value": "Send the March invoices", "label": "Assigned to you, overdue" },
+          { "value": "Order packing tape", "label": "Assigned to Nia, not overdue" }
         ]
       }
     },

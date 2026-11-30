@@ -182,13 +182,16 @@ export function renderAuthoredPage(
       id: "token-adjustments",
       message: `The page normalized or corrected these design values: ${changed.join(", ")}. Review the exported CSS before publishing.`,
     });
-  const surfaceInk = readableOn(t.ink, t.surface);
-  const surfaceMuted = readableOn(t.muted, t.surface);
-  if (surfaceInk !== t.ink || surfaceMuted !== t.muted)
+  const surfaceInk = t.ink;
+  const surfaceMuted = t.muted;
+  const failedSurfacePairs = [
+    contrast(t.ink, t.surface) < 4.5 ? "ink on the surface" : "",
+    contrast(t.muted, t.surface) < 4.5 ? "muted ink on the surface" : "",
+  ].filter(Boolean);
+  if (failedSurfacePairs.length)
     readiness.push({
       id: "surface-contrast",
-      message:
-        "Text on the surface color uses a separate readable color. The original background and surface colors are preserved.",
+      message: `These pairs do not reach 4.5:1: ${failedSurfacePairs.join(", ")}. The page does not substitute a different color.`,
     });
   const action = actionDestination(options.actionUrl);
   const image = rasterImage(options.image);
@@ -249,6 +252,7 @@ export function renderAuthoredPage(
     brand,
     headline,
     sub,
+    text(content.task ?? ""),
     quote,
     ...features.flatMap((feature) => [feature.title, feature.body]),
     ...metrics.flatMap((metric) => [metric.value, metric.label]),
@@ -367,6 +371,11 @@ p { max-inline-size: 65ch; }
 .hero { padding-block: calc(4rem * var(--space)) calc(4.5rem * var(--space)); }
 .hero-copy { min-inline-size: 0; }
 .hero-sub { margin-block-start: 1.75rem; color: var(--muted); font-size: ${fluid.leadCss}; }
+.task { margin: 0 0 .75rem; color: var(--ink); font-size: 1rem; }
+.answers { list-style: none; margin: 0 0 1.25rem; padding: 0; display: grid; gap: .85rem; }
+.answer { margin: 0; color: var(--ink); }
+.answer-value { font-family: var(--heading); font-size: clamp(1.75rem, 5vw, 2.75rem); line-height: 1.05; }
+.answer-label, .answer-detail { display: block; margin-block-start: .2rem; font-size: 1rem; line-height: 1.45; color: var(--muted); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-block-start: 2.25rem; }
 .action { display: inline-flex; justify-content: center; align-items: center; gap: 1.25rem; min-block-size: 48px; min-inline-size: 44px; max-inline-size: 100%; padding: .8rem 1.4rem; border: 2px solid ${t.buttonStyle === "outline" || t.buttonStyle === "underline" ? "var(--link)" : "var(--accent)"}; border-radius: ${t.buttonStyle === "pill" ? "999px" : "var(--radius)"}; background: ${filledAction ? "var(--accent)" : "var(--bg)"}; color: ${filledAction ? "var(--on-accent)" : "var(--link)"}; text-decoration: none; line-height: 1.5; font-weight: 600; transition: transform 110ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease-out, box-shadow 160ms ease-out; }
 ${buttonFinishCss ? `.action {\n${buttonFinishCss}}\n` : ""}.action:active { transform: scale(0.98); }
@@ -524,7 +533,7 @@ h1, h2, h3, p, a, blockquote, summary { overflow-wrap: anywhere; }
 @media (prefers-contrast: more) {
   .site-header, .metrics-section, .details-section, .plans-section, .plan-card, .faq-section, .faq-item, .feature-row, .feature-disclosure, .closing, .site-footer, .quote-section, .visual { border-color: var(--ink); background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
   .quote-section, .visual, .plan-card { background: var(--surface); }
-  .hero-sub, .metric-label, .plan-detail, .faq-answer, .feature-body, .section-number, .feature-number, .detail-prose, .eyebrow, .footer-note { color: var(--ink); }
+  .hero-sub, .metric-label, .plan-detail, .faq-answer, .feature-body, .section-number, .feature-number, .detail-prose, .eyebrow, .footer-note, .answer-label, .answer-detail { color: var(--ink); }
 }
 @media (forced-colors: active) {
   .action, .visual, .quote-section, .plan-card, .mobile-nav summary, .mobile-nav-panel { border: 1px solid CanvasText; backdrop-filter: none; -webkit-backdrop-filter: none; }
@@ -544,21 +553,38 @@ h1, h2, h3, p, a, blockquote, summary { overflow-wrap: anywhere; }
             ? `<img class="owner-image" src="${escape(image.src)}" alt="${escape(image.alt)}" width="1200" height="900" decoding="async">`
             : ornament(composition)
         }</figure>`;
-  const intro = `<div class="hero-copy">${composition !== "editorial" && composition !== "journal" ? `<p class="eyebrow">${escape(brand)}</p>` : ""}<h1>${escape(headline)}</h1>${sub ? `<p class="hero-sub">${escape(sub)}</p>` : ""}${hasHeroAction ? `<div class="hero-actions">${actionLink()}</div>` : ""}</div>`;
+  const taskText = text(content.task ?? "");
+  const metricFacts = metrics
+    .map((metric) => ({ value: text(metric.value), label: text(metric.label), detail: "" }))
+    .filter((fact) => fact.value && fact.value !== headline);
+  const planFacts = plans
+    .map((plan) => ({ value: text(plan.name), label: text(plan.price), detail: text(plan.detail) }))
+    .filter((fact) => fact.value && fact.value !== headline);
+  const answerFacts = metricFacts.length ? metricFacts : planFacts;
+  const answerMarkup = answerFacts.length
+    ? `<ul class="answers">${answerFacts
+        .map(
+          (fact) =>
+            `<li class="answer"><span class="answer-value">${escape(fact.value)}</span>${fact.label ? `<span class="answer-label">${escape(fact.label)}</span>` : ""}${fact.detail ? `<span class="answer-detail">${escape(fact.detail)}</span>` : ""}</li>`,
+        )
+        .join("")}</ul>`
+    : "";
+  const intro = `<div class="hero-copy">${composition !== "editorial" && composition !== "journal" ? `<p class="eyebrow">${escape(brand)}</p>` : ""}${taskText ? `<p class="task">${escape(taskText)}</p>` : ""}<h1>${escape(headline)}</h1>${sub ? `<p class="hero-sub">${escape(sub)}</p>` : ""}${answerMarkup}${hasHeroAction ? `<div class="hero-actions">${actionLink()}</div>` : ""}</div>`;
   const featureLinks = features
     .map(
       (feature, index) =>
         `<a href="#feature-${index + 1}"><span class="feature-number" aria-hidden="true">${String(index + 1).padStart(2, "0")}</span><span>${escape(text(feature.title) || `Detail ${index + 1}`)}</span></a>`,
     )
     .join("\n");
-  const hero =
+  const buildHero = (includeFeatureNav: boolean) =>
     composition === "editorial"
       ? `<section class="hero" aria-label="Introduction"><p class="eyebrow">01 / Introduction</p>${intro}${visual}</section>`
       : composition === "showcase"
-        ? `<section class="hero" aria-label="Introduction">${visual}${intro}</section>${features.length ? `<nav class="feature-index" aria-label="Explore this page">${featureLinks}</nav>` : ""}`
+        ? `<section class="hero" aria-label="Introduction">${visual}${intro}</section>${includeFeatureNav && features.length ? `<nav class="feature-index" aria-label="Explore this page">${featureLinks}</nav>` : ""}`
         : composition === "journal"
-          ? `<section class="hero" aria-label="Introduction"><div class="journal-grid${features.length ? "" : " journal-grid--solo"}"><div class="journal-lead">${visual}${intro}</div>${features.length ? `<aside class="journal-index" aria-labelledby="page-index-title"><h2 id="page-index-title">On this page</h2><nav aria-labelledby="page-index-title">${featureLinks}</nav></aside>` : ""}</div></section>`
+          ? `<section class="hero" aria-label="Introduction"><div class="journal-grid${includeFeatureNav && features.length ? "" : " journal-grid--solo"}"><div class="journal-lead">${visual}${intro}</div>${includeFeatureNav && features.length ? `<aside class="journal-index" aria-labelledby="page-index-title"><h2 id="page-index-title">On this page</h2><nav aria-labelledby="page-index-title">${featureLinks}</nav></aside>` : ""}</div></section>`
           : `<section class="hero" aria-label="Introduction">${intro}${visual}</section>`;
+  const hero = buildHero(true);
   const metricsSection = metrics.length
     ? `<section id="metrics" class="metrics-section" aria-label="Key facts">${metrics
         .map(
@@ -616,34 +642,14 @@ h1, h2, h3, p, a, blockquote, summary { overflow-wrap: anywhere; }
       ? `<nav class="site-nav site-nav--collapsible" aria-label="Main">${navLinks}</nav><details class="mobile-nav surface"><summary>Sections</summary><nav class="mobile-nav-panel" aria-label="Mobile sections">${navLinks}</nav></details>`
       : `<nav class="site-nav" aria-label="Main">${hasDetails ? `<a href="#details">Explore details</a>` : sectionAnchors[0] ? `<a href="${sectionAnchors[0].href}">${escape(sectionAnchors[0].label)}</a>` : ""}${action ? `<a href="${escape(action)}">${escape(actionLabel)}</a>` : ""}</nav>`
     : "";
-  const html = `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="generator" content="Focus authored page">
-  <meta name="description" content="${escape(sub || headline)}">
-  <meta name="referrer" content="no-referrer">
-  <title>${escape(brand)} — ${escape(headline)}</title>
-  <style>${css}</style>
-</head>
-<body class="${composition}" id="top">
-  <a class="skip" href="#main">Skip to content</a>
-  <div class="site-shell">
-    <header class="site-header"><a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>${escape(brand)}</a>${navigation}</header>
-    <main id="main" tabindex="-1">${hero}${metricsSection}${details}${plansSection}${faqSection}${quoteSection}${closing}</main>
-    <footer class="site-footer"><span class="footer-note">${escape(brand)}</span><a class="footer-link" href="#top">Back to top ↑</a></footer>
-  </div>
-</body>
-</html>`;
-  const sourceHtml = html
-    .replace(`<style>${css}</style>`, '<link rel="stylesheet" href="./styles.css">')
-    .replace(
-      '<a class="footer-link" href="#top">Back to top ↑</a>',
-      '<a class="footer-link" href="#top">Back to top ↑</a><a class="footer-link" href="./details.html">Next page</a>',
-    );
   const continuation = `${metricsSection}${details}${plansSection}${faqSection}${quoteSection}${closing}`;
-  const detailsHtml = `<!doctype html>
+  const pageDocument = (
+    main: string,
+    headAssets: string,
+    brandHref: string,
+    headerNav: string,
+    footerLinks: string,
+  ) => `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -652,17 +658,45 @@ h1, h2, h3, p, a, blockquote, summary { overflow-wrap: anywhere; }
   <meta name="description" content="${escape(sub || headline)}">
   <meta name="referrer" content="no-referrer">
   <title>${escape(brand)} — ${escape(headline)}</title>
-  <link rel="stylesheet" href="./styles.css">
+  ${headAssets}
 </head>
 <body class="${composition}" id="top">
   <a class="skip" href="#main">Skip to content</a>
   <div class="site-shell">
-    <header class="site-header"><a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true"></span>${escape(brand)}</a></header>
-    <main id="main" tabindex="-1">${continuation}</main>
-    <footer class="site-footer"><span class="footer-note">${escape(brand)}</span><a class="footer-link" href="./index.html">First page</a></footer>
+    <header class="site-header"><a class="brand" href="${brandHref}"><span class="brand-mark" aria-hidden="true"></span>${escape(brand)}</a>${headerNav}</header>
+    <main id="main" tabindex="-1">${main}</main>
+    <footer class="site-footer"><span class="footer-note">${escape(brand)}</span>${footerLinks}</footer>
   </div>
 </body>
 </html>`;
+  const html = pageDocument(
+    `${hero}${continuation}`,
+    `<style>${css}</style>`,
+    "#top",
+    navigation,
+    '<a class="footer-link" href="#top">Back to top ↑</a>',
+  );
+  const answerNavigation = action
+    ? `<nav class="site-nav" aria-label="Main"><a href="${escape(action)}">${escape(actionLabel)}</a></nav>`
+    : "";
+  const sourceHtml = continuation
+    ? pageDocument(
+        buildHero(false),
+        '<link rel="stylesheet" href="./styles.css">',
+        "#top",
+        answerNavigation,
+        '<a class="footer-link" href="#top">Back to top ↑</a><a class="footer-link" href="./details.html">Next page</a>',
+      )
+    : html.replace(`<style>${css}</style>`, '<link rel="stylesheet" href="./styles.css">');
+  const detailsHtml = continuation
+    ? pageDocument(
+        continuation,
+        '<link rel="stylesheet" href="./styles.css">',
+        "./index.html",
+        "",
+        '<a class="footer-link" href="./index.html">First page</a>',
+      )
+    : "";
   const framingReadme = framed
     ? framed.fit === "contain"
       ? "\nThe whole image is centered within its layout frame. Update object-fit on\n.owner-image in styles.css to change how the image fits."
@@ -670,14 +704,13 @@ h1, h2, h3, p, a, blockquote, summary { overflow-wrap: anywhere; }
     : "";
   const sourceReadme = `FOCUS AUTHORED PAGE — EDITABLE SOURCE
 
-Open index.html with styles.css and details.html beside it. The source HTML loads
-that stylesheet; edit styles.css to change the page. Both HTML files use it.
+Open ${detailsHtml ? "index.html with styles.css and details.html" : "index.html with styles.css"} beside it. The source HTML loads
+that stylesheet; edit styles.css to change the page.${detailsHtml ? " Both HTML files use it." : ""}
 Keep the files together when hosting.
 
 FILES AND CUSTOMER HANDOFF
-- index.html: the first editable page, including the supplied copy and embedded image.
-- details.html: the later sections from the same supplied copy. It adds no new facts.
-- styles.css: the shared appearance; keep it beside both HTML files.${fonts.includedFamilies.length ? "\n- fonts/: source details and license notices for the fonts embedded in styles.css." : ""}
+- index.html: the first page. It carries the task and the fact that answers it, when those were supplied.
+${detailsHtml ? "- details.html: the later sections from the same supplied copy. It adds no new facts.\n" : ""}- styles.css: the shared appearance; keep it beside the HTML.${fonts.includedFamilies.length ? "\n- fonts/: source details and license notices for the fonts embedded in styles.css." : ""}
 - focus-project.json: an archival studio snapshot for a developer. It is not an
   importable library backup. It may include earlier studio inputs and history;
   keep it private rather than uploading it to the public website.
@@ -685,7 +718,7 @@ FILES AND CUSTOMER HANDOFF
 
 Extract the whole ZIP before opening index.html. Send the ZIP for an editable
 handoff, or the separate standalone HTML for a one-file preview. To publish this
-static page, upload index.html, details.html, and styles.css to your static host. Open the
+static page, upload index.html${detailsHtml ? ", details.html," : ""} and styles.css to your static host. Open the
 hosted address and confirm your actual links and images before sharing that URL.
 No host, domain, contact service, or account is created by this download.
 
@@ -729,7 +762,7 @@ phone and desktop. Automated checks do not establish overall usability or craft.
     css,
     files: {
       "index.html": sourceHtml,
-      "details.html": detailsHtml,
+      ...(detailsHtml ? { "details.html": detailsHtml } : {}),
       "styles.css": css,
       "README.txt": sourceReadme,
       ...fonts.supportingFiles,

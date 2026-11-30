@@ -23,12 +23,17 @@ export function contentFromBrief(
   brand?: string,
 ): Content {
   const description = brief.trim();
-  const firstSentence = description.match(/^.+?(?:[.!?](?:\s|$)|$)/s)?.[0]?.trim() ?? description;
-  const rest = description.slice(firstSentence.length).trim();
+  const taskMatch = description.match(/(?:^|\n)\s*Task:\s*(.+)\s*$/im);
+  const task = taskMatch?.[1]?.trim() ?? "";
+  const withoutTask = taskMatch
+    ? `${description.slice(0, taskMatch.index)}${description.slice(taskMatch.index! + taskMatch[0].length)}`.trim()
+    : description;
+  const firstSentence = withoutTask.match(/^.+?(?:[.!?](?:\s|$)|$)/s)?.[0]?.trim() ?? withoutTask;
+  const rest = withoutTask.slice(firstSentence.length).trim();
   return {
     brand: brand?.trim() || "Untitled project",
     headline: firstSentence || "Untitled project",
-    sub: rest || (firstSentence ? description : ""),
+    sub: rest || (firstSentence ? withoutTask : ""),
     cta:
       purpose.goal === "get in touch"
         ? "Get in touch"
@@ -39,6 +44,7 @@ export function contentFromBrief(
             : "Find out more",
     features: [],
     quote: "",
+    ...(task ? { task } : {}),
   };
 }
 

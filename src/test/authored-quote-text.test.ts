@@ -30,27 +30,24 @@ describe("authored quotation text", () => {
       const inlineCss = `<style>${built.css}</style>`;
       expect(built.html).toContain(inlineCss);
       expect(built.files["styles.css"]).toBe(built.css);
-      expect(built.files["index.html"]).toBe(
-        built.html
-          .replace(inlineCss, '<link rel="stylesheet" href="./styles.css">')
-          .replace(
-            '<a class="footer-link" href="#top">Back to top ↑</a>',
-            '<a class="footer-link" href="#top">Back to top ↑</a><a class="footer-link" href="./details.html">Next page</a>',
-          ),
-      );
-      for (const html of [built.html, built.files["index.html"]!]) {
+      expect(built.html).not.toContain("./details.html");
+      expect(built.files["index.html"]).toContain('href="./details.html"');
+      expect(built.files["details.html"]).toContain('href="./index.html"');
+      for (const html of [built.html, built.files["details.html"]!]) {
         const page = parse(html);
         const blockquote = page.querySelector("blockquote")!;
         expect(page.querySelectorAll("blockquote")).toHaveLength(1);
         expect(blockquote.textContent).toBe(quote.trim());
         expect(page.querySelector("script, img, [onerror]")).toBeNull();
-        expect(page.querySelector(".hero .action")?.getAttribute("href")).toBe(destination);
         const closing = page.querySelector(".closing")!;
         expect(closing.querySelector("a")?.getAttribute("href")).toBe(destination);
         expect(
           blockquote.compareDocumentPosition(closing) & Node.DOCUMENT_POSITION_FOLLOWING,
         ).toBeTruthy();
       }
+      expect(parse(built.html).querySelector(".hero .action")?.getAttribute("href")).toBe(
+        destination,
+      );
       expect(built.readiness.some((note) => note.id === "quote")).toBe(true);
       expect(built.readiness.some((note) => note.id === "action")).toBe(false);
     },

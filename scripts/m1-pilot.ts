@@ -10,11 +10,11 @@ import { benchmarkManifestSchema } from "../north-star-kit/blind-test/benchmark"
 import { normalizeTokens, type Content } from "../src/lib/design";
 import { families } from "../src/lib/authored-families";
 import { renderAuthoredPage } from "../src/lib/render-authored-page";
-import type { PageComposition } from "../src/lib/page-compositions";
+import { heldOutTaskComposition } from "../src/lib/page-compositions";
 
 type Brief = {
   taskId: string;
-  primaryComposition: PageComposition;
+  primaryComposition: "product" | "editorial";
   probeComposition: PageComposition;
   primaryId: string;
   probeId: string;
@@ -58,19 +58,31 @@ const lines = [
 for (const brief of briefs.tasks) {
   for (const role of ["primary", "probe"] as const) {
     const id = role === "primary" ? brief.primaryId : brief.probeId;
-    const composition = role === "primary" ? brief.primaryComposition : brief.probeComposition;
+    const composition =
+      role === "primary" ? heldOutTaskComposition(brief.taskId) : brief.probeComposition;
     if (sourceCue.test(id)) throw new Error(`Sample id reveals a source group: ${id}`);
     const built = renderAuthoredPage(
       tokens,
-      brief.content,
+      {
+        ...brief.content,
+        task:
+          brief.taskId === "service-booking"
+            ? "Find the price for the standard repair and the next opening."
+            : brief.taskId === "editorial-reading"
+              ? "Find the central claim and open the county notice."
+              : brief.taskId === "product-comparison"
+                ? "Name the tin that meets both limits."
+                : brief.taskId === "workspace-action"
+                  ? "Find the overdue task assigned to you."
+                  : "Say which field failed and which name is still visible.",
+      },
       { composition, actionUrl: brief.actionUrl },
       families,
     );
     const reviewer = mask(built.html);
     if (reviewer.includes("<script") || /javascript:/i.test(reviewer))
       throw new Error(`${id} contains a script`);
-    if (reviewer.includes("Focus"))
-      throw new Error(`${id} still names Focus after masking`);
+    if (reviewer.includes("Focus")) throw new Error(`${id} still names Focus after masking`);
     if (reviewer.includes(brief.content.quote) && brief.content.quote)
       throw new Error(`${id} contains a quotation`);
     const file = `${id}.html`;

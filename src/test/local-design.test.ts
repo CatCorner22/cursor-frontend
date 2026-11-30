@@ -39,6 +39,19 @@ describe("local design creation", () => {
     },
   );
 
+  it("keeps a task sentence the owner wrote and does not invent one", () => {
+    expect(
+      contentFromBrief("Standard repair is $86.\nTask: Find the price and the next opening."),
+    ).toMatchObject({
+      headline: "Standard repair is $86.",
+      sub: "Standard repair is $86.",
+      task: "Find the price and the next opening.",
+      features: [],
+      quote: "",
+    });
+    expect(contentFromBrief("A ceramics studio in Portland.")).not.toHaveProperty("task");
+  });
+
   it("handles blank content as an unfinished draft", () => {
     expect(contentFromBrief(" ")).toMatchObject({
       brand: "Untitled project",

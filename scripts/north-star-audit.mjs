@@ -17,6 +17,7 @@ import {
   applyTextSpacingOverride,
   findingsFromObservation,
 } from "./audit/observations.mjs";
+import { frozenFileFindings } from "./audit/frozen-file.mjs";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const SCENARIOS = [
@@ -462,6 +463,18 @@ export async function runAudit(config) {
       target: server ? pathToFileURL(server.file).href : targetUrl,
       startedAt,
       finishedAt: new Date().toISOString(),
+      frozenFile: config.file
+        ? frozenFileFindings(
+            await readFile(config.file, "utf8"),
+            await readFile(resolve(dirname(config.file), "README.txt"), "utf8").catch(() => null),
+          )
+        : [
+            {
+              id: "task-fact",
+              status: "could-not-measure",
+              measured: "No local file was supplied.",
+            },
+          ],
       browser: { name: "Chromium", version: browser.version() },
       settings: {
         settleMs: config.settleMs,

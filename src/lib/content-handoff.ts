@@ -11,6 +11,7 @@ export function contentHandoffJson(content: Content): string {
       cta: content.cta,
       features: content.features.map(({ title, body }) => ({ title, body })),
       quote: content.quote,
+      ...(content.task !== undefined ? { task: content.task } : {}),
       ...(content.metrics !== undefined
         ? { metrics: content.metrics.map(({ value, label }) => ({ value, label })) }
         : {}),

@@ -38,11 +38,11 @@ describe("authored page export", () => {
       });
       const preview = parse(result.html);
       const editable = parse(result.files["index.html"]!);
-      editable.querySelector('a[href="./details.html"]')?.remove();
+      expect(result.html).not.toContain("./details.html");
+      expect(editable.querySelector('a[href="./details.html"]')).not.toBeNull();
       expect(result.html).toContain(`<style>${result.css}</style>`);
       expect(result.files["styles.css"]).toBe(result.css);
       expect(preview.querySelector("style")?.textContent).toBe(result.css.replaceAll("\r\n", "\n"));
-      expect(editable.body.outerHTML).toBe(preview.body.outerHTML);
       expect(editable.querySelector('link[rel="stylesheet"]')?.getAttribute("href")).toBe(
         "./styles.css",
       );
@@ -111,14 +111,14 @@ describe("authored page export", () => {
       const result = buildAuthoredPage(portable, content, { ...options, composition });
       const page = parse(result.html);
       const sourcePage = parse(result.files["index.html"]!);
-      sourcePage.querySelector('a[href="./details.html"]')?.remove();
+      expect(result.html).not.toContain("./details.html");
+      expect(sourcePage.querySelector('a[href="./details.html"]')).not.toBeNull();
       expect(result.files["styles.css"]).toBe(result.css);
       expect(page.querySelector("style")?.textContent).toBe(result.css);
       expect(sourcePage.querySelector("style")).toBeNull();
       expect(sourcePage.querySelector('link[rel="stylesheet"]')?.getAttribute("href")).toBe(
         "./styles.css",
       );
-      expect(sourcePage.body.outerHTML).toBe(page.body.outerHTML);
       expect(result.files["README.txt"]).toContain("edit styles.css to change the page");
       expect(result.files["README.txt"]).toContain(
         "does\nnot change a previously downloaded standalone file",

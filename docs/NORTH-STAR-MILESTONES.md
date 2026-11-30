@@ -2,6 +2,8 @@
 
 The proposed Core list below is the working contract for the code that followed the instruction to finish these milestones. It was not separately edited. M1 did not name a failure, because no reviewers were recruited. M2, M3a, M3b, and M3c were still built under that instruction. M3c's reviewer rerun did not happen. M4 is a design, not a study.
 
+A later instruction put the owner's task and the supplied key facts on the first page, before any reviewer was recruited. That is not an M1 result and not an M3 change. A `Task:` line becomes `content.task`; no task is invented. The first page shows that sentence and every supplied metric, or every supplied plan when there is no metric. Later sections stay on `details.html` when they exist. The standalone file does not link to a missing page. Surface ink and muted ink stay the solved colors; a pair under 4.5:1 is named and is not replaced with black or white. The browser audit can record, for a local file, whether a script is present, whether the README refuses a WCAG 2.2 AA claim, and whether a task sentence or an answer fact is present. A missing fact is unmeasured, not a failed page that had no task. M1 is still not collected. This change does not confirm the North Star.
+
 The product is the file a stranger can open. The studio is not the product.
 
 The order differs from a “build the second page first” sequence on purpose. A three-reviewer pilot cannot prove the North Star, but it can name which limit the current file actually hits. Building a second page before that name is known spends the next change on a guess.

@@ -86,16 +86,10 @@ describe("Product detail content", () => {
     const inlineCss = `<style>${built.css}</style>`;
     expect(built.html).toContain(inlineCss);
     expect(built.files["styles.css"]).toBe(built.css);
-    expect(built.files["index.html"]).toBe(
-      built.html
-        .replace(inlineCss, '<link rel="stylesheet" href="./styles.css">')
-        .replace(
-          '<a class="footer-link" href="#top">Back to top ↑</a>',
-          '<a class="footer-link" href="#top">Back to top ↑</a><a class="footer-link" href="./details.html">Next page</a>',
-        ),
-    );
-    const source = parse(built.files["index.html"]!);
-    source.querySelector('a[href="./details.html"]')?.remove();
-    expect(source.body.outerHTML).toBe(page.body.outerHTML);
+    expect(built.html).not.toContain("./details.html");
+    expect(built.files["index.html"]).toContain('href="./details.html"');
+    expect(parse(built.files["details.html"]!).body.textContent).toContain(firstBody);
+    const source = parse(built.files["details.html"]!);
+    expect(source.querySelector("script")).toBeNull();
   });
 });
