@@ -9,7 +9,7 @@ import { GardenHome } from "@/components/GardenHome";
 import { parseGardenSearch } from "@/lib/garden-navigation";
 import type { StratosphereGroupId } from "@/lib/stratosphere";
 import { StratospherePanel, StratosphereStart } from "@/components/StratospherePanel";
-import { readGardenPreferences } from "@/lib/garden-preferences";
+import { studioIntegrationDefault } from "@/lib/garden-preferences";
 import { useStudioNavigationGuard } from "@/hooks/useStudioNavigationGuard";
 import { useExportReceipt } from "@/hooks/useExportReceipt";
 import { ExportReceipt } from "@/components/ExportReceipt";
@@ -197,7 +197,7 @@ function Studio({
               : value,
           );
         },
-        { ...EMPTY, integration: readGardenPreferences(focusLocalStorage).value.goal },
+        { ...EMPTY, integration: studioIntegrationDefault(focusLocalStorage) },
         `${KEY}:recovery:${new Date().toISOString()}:${crypto.randomUUID()}`,
         (raw) => studioHistoryNeedsRecovery(JSON.parse(raw)),
       );

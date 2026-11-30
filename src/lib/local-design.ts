@@ -16,7 +16,7 @@ export type LocalOption = { label: string; why: string; tokens: Tokens };
 const DEFAULT_PURPOSE: Purpose = { audience: "", tone: "" };
 const FALLBACKS = ["soft-daylight", "summertime-sadness", "graphite-precision", "ember-noir"];
 
-/** A content draft made only from the owner's words. Proof and services stay empty. */
+/** A content draft made only from the owner's words. The line under the headline is the rest of the brief, not a second copy of the first sentence. Proof and services stay empty. */
 export function contentFromBrief(
   brief: string,
   purpose: Purpose = DEFAULT_PURPOSE,
@@ -24,10 +24,11 @@ export function contentFromBrief(
 ): Content {
   const description = brief.trim();
   const firstSentence = description.match(/^.+?(?:[.!?](?:\s|$)|$)/s)?.[0]?.trim() ?? description;
+  const rest = description.slice(firstSentence.length).trim();
   return {
     brand: brand?.trim() || "Untitled project",
     headline: firstSentence || "Untitled project",
-    sub: description,
+    sub: rest || (firstSentence ? description : ""),
     cta:
       purpose.goal === "get in touch"
         ? "Get in touch"

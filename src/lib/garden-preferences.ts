@@ -83,6 +83,24 @@ export function readGardenPreferences(storage: Pick<Storage, "getItem">): {
   };
 }
 
+/**
+ * A saved plan choice follows the owner into the studio.
+ * An unsaved or unreadable plan does not. The studio then keeps its own
+ * default, which shows the new-page builder instead of hiding it.
+ */
+export function studioIntegrationDefault(storage: Pick<Storage, "getItem">): "existing" | "new" {
+  let raw: string | null;
+  try {
+    raw = storage.getItem(GARDEN_KEY);
+  } catch {
+    return "new";
+  }
+  if (!raw) return "new";
+  const read = readGardenPreferences(storage);
+  if (read.issue) return "new";
+  return read.value.goal;
+}
+
 /** Return an empty issue only after the browser retains the exact validated preferences. */
 export function writeGardenPreferences(
   storage: Pick<Storage, "getItem" | "setItem">,

@@ -10,7 +10,7 @@ describe("local design creation", () => {
     expect(result.content).toEqual({
       brand: "Clay House",
       headline: "A ceramics studio in Portland.",
-      sub: brief,
+      sub: "Wheel classes and small-batch tableware.",
       cta: "Find out more",
       features: [],
       quote: "",

@@ -3,6 +3,7 @@ import {
   GARDEN_DEFAULTS,
   GARDEN_KEY,
   readGardenPreferences,
+  studioIntegrationDefault,
   writeGardenPreferences,
   type GardenPreferences,
 } from "@/lib/garden-preferences";
@@ -84,6 +85,33 @@ describe("Garden preferences", () => {
     expect(result.value).toEqual(GARDEN_DEFAULTS);
     expect(result.issue).toMatch(/could not be read/i);
     expect(result.issue).toMatch(/this tab/i);
+  });
+
+  it("does not hide the new-page builder unless a plan choice was actually saved", () => {
+    const empty = { getItem: vi.fn(() => null) };
+    expect(studioIntegrationDefault(empty)).toBe("new");
+
+    const denied = {
+      getItem: () => {
+        throw new Error("Access denied");
+      },
+    };
+    expect(studioIntegrationDefault(denied)).toBe("new");
+
+    const broken = { getItem: vi.fn(() => "{") };
+    expect(studioIntegrationDefault(broken)).toBe("new");
+
+    const saved = {
+      getItem: vi.fn(() =>
+        JSON.stringify({ version: 1, step: "goal", goal: "existing", brief: true }),
+      ),
+    };
+    expect(studioIntegrationDefault(saved)).toBe("existing");
+    expect(
+      studioIntegrationDefault({
+        getItem: vi.fn(() => JSON.stringify({ ...chosen })),
+      }),
+    ).toBe("new");
   });
 
   it("confirms a saved preference by reading it back and touches only its own key", () => {
