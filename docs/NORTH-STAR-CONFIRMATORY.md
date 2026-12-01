@@ -29,3 +29,12 @@ The draft pilot is recorded in [the M1 record](../benchmark/m1-pilot/PILOT-RECOR
 `evaluateBenchmark` stays the scorer. It will withhold confirmation while the manifest is a draft, while a human page is missing, or while the reviewer count is short. That withholding is required.
 
 Recruitment, exclusions, and missing answers are recorded by the organizer. The kit cannot prove that the people were independent or that the registration happened on time.
+
+## Proposals that do not replace this design
+
+Reviewed with [the 1 December 2026 specification](research/FOCUS-NORTH-STAR-DESIGN-SPEC-2026-12-01.md). The disposition is [NORTH-STAR-SPEC-DISPOSITION.md](NORTH-STAR-SPEC-DISPOSITION.md).
+
+- A two-sided binomial test that fails to reject 50% discrimination is not a pass. Failing to find a difference is insufficient evidence. `evaluateBenchmark` remains the scorer.
+- The six quality dimensions stay separate. A weighted average is not a pass rule, and the draft margins are not replaced by a 0.5 standard-deviation rule.
+- The reviewer count, task list, and margins in the table above stay as written until a statistician replaces them in writing. A larger pair matrix is not adopted by this note.
+- Paid generation stays paused. A concept dossier from a model is not part of this study.

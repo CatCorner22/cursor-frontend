@@ -6,6 +6,8 @@ A later instruction put the owner's task and the supplied key facts on the first
 
 The product is the file a stranger can open. The studio is not the product.
 
+An external specification dated 1 December 2026 is filed at [the design spec](research/FOCUS-NORTH-STAR-DESIGN-SPEC-2026-12-01.md). The decisions on it are in [the disposition](NORTH-STAR-SPEC-DISPOSITION.md). That specification does not open M2 or M3, does not replace this order, and does not authorize a generative pipeline.
+
 The order differs from a “build the second page first” sequence on purpose. A three-reviewer pilot cannot prove the North Star, but it can name which limit the current file actually hits. Building a second page before that name is known spends the next change on a guess.
 
 ## Findings these milestones answer
