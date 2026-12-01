@@ -42,6 +42,13 @@ const events = {
   visibility: () => document.dispatchEvent(new Event("visibilitychange")),
   pageshow: () => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })),
 };
+/** Focus protection starts on the next task so the click that focused the window still lands. */
+async function deliver(event: keyof typeof events) {
+  await act(async () => {
+    events[event]();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+}
 function expectLocked() {
   expect(() => getBrowserOwnerId()).toThrow(/session/i);
   expect(() => focusLocalStorage.getItem("draft")).toThrow(/session/i);
@@ -78,7 +85,7 @@ afterEach(() => {
 
 describe("protective hosted checks with real owner storage", () => {
   it.each(["focus", "visibility", "pageshow"] as const)(
-    "locks synchronously before a %s request and resumes the same owner's intact draft",
+    "locks before a %s request and resumes the same owner's intact draft",
     async (event) => {
       const check = pending();
       const fetcher = vi
@@ -93,9 +100,7 @@ describe("protective hosted checks with real owner storage", () => {
       fireEvent.change(await screen.findByRole("textbox", { name: "Unpersisted draft" }), {
         target: { value: "In-memory work" },
       });
-      await act(async () => {
-        events[event]();
-      });
+      await deliver(event);
       expect(fetcher).toHaveBeenCalledTimes(2);
       expectLocked();
       expect(screen.getByLabelText("Unpersisted draft")).not.toBeVisible();
@@ -116,9 +121,7 @@ describe("protective hosted checks with real owner storage", () => {
     );
     mount();
     await screen.findByRole("textbox", { name: "Unpersisted draft" });
-    await act(async () => {
-      events.focus();
-    });
+    await deliver("focus");
     expectLocked();
     await act(async () => check.resolve(response("B")));
     expect(await screen.findByRole("link", { name: "Reload securely" })).toBeVisible();
@@ -142,9 +145,7 @@ describe("protective hosted checks with real owner storage", () => {
     fireEvent.change(await screen.findByRole("textbox", { name: "Unpersisted draft" }), {
       target: { value: "Keep this draft" },
     });
-    await act(async () => {
-      events.focus();
-    });
+    await deliver("focus");
     fireEvent.click(await screen.findByRole("button", { name: "Retry account verification" }));
     expectLocked();
     await act(async () => retry.resolve(response("A")));
@@ -161,9 +162,7 @@ describe("protective hosted checks with real owner storage", () => {
       vi.fn().mockReturnValueOnce(initial.promise).mockReturnValueOnce(protective.promise),
     );
     mount();
-    await act(async () => {
-      events.focus();
-    });
+    await deliver("focus");
     expectLocked();
     await act(async () => protective.resolve(response("A")));
     expect(await screen.findByRole("textbox", { name: "Unpersisted draft" })).toBeVisible();
@@ -181,9 +180,7 @@ describe("protective hosted checks with real owner storage", () => {
       vi.fn().mockReturnValueOnce(initial.promise).mockReturnValueOnce(protective.promise),
     );
     mount();
-    await act(async () => {
-      events.focus();
-    });
+    await deliver("focus");
     expectLocked();
     await act(async () => protective.resolve(response("B")));
     expect(await screen.findByText(/could not verify your account/i)).toBeVisible();
@@ -210,6 +207,7 @@ describe("protective hosted checks with real owner storage", () => {
     await act(async () => {
       events.focus();
       events.visibility();
+      await new Promise((resolve) => setTimeout(resolve, 0));
     });
     expectLocked();
     await act(async () => first.resolve(response("A")));
