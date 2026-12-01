@@ -244,6 +244,43 @@ describe("hosted account boundary", () => {
     expect(storage.resume).toHaveBeenCalledWith("sites:A");
   });
 
+  it("delivers the click that focused the window before the account check covers the page", async () => {
+    let resolveCheck!: (response: Response) => void;
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce(sessionResponse("A"))
+        .mockImplementationOnce(
+          () =>
+            new Promise<Response>((resolve) => {
+              resolveCheck = resolve;
+            }),
+        ),
+    );
+    const onContinue = vi.fn();
+    render(
+      <HostedBoundary queryClient={new QueryClient()}>
+        <button type="button" onClick={onContinue}>
+          Continue
+        </button>
+      </HostedBoundary>,
+    );
+    const button = await screen.findByRole("button", { name: "Continue" });
+    act(() => {
+      window.dispatchEvent(new Event("focus"));
+      fireEvent.click(button);
+    });
+    expect(onContinue).toHaveBeenCalledTimes(1);
+    expect(button).toBeVisible();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(button).not.toBeVisible();
+    await act(async () => resolveCheck(sessionResponse("A")));
+    await waitFor(() => expect(button).toBeVisible());
+  });
+
   it("hides an existing session while a foreground check is pending and never reveals it to a changed owner", async () => {
     let resolveCheck!: (response: Response) => void;
     vi.stubGlobal(
@@ -264,7 +301,10 @@ describe("hosted account boundary", () => {
       </HostedBoundary>,
     );
     await screen.findByText("Private work for A");
-    await act(async () => window.dispatchEvent(new Event("focus")));
+    await act(async () => {
+      window.dispatchEvent(new Event("focus"));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
     expect(screen.getByText("Private work for A")).not.toBeVisible();
     await act(async () => resolveCheck(sessionResponse("B")));
     expect(screen.queryByText("Private work for A")).not.toBeInTheDocument();

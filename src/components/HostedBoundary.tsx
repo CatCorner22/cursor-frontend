@@ -203,8 +203,18 @@ function VerifiedHostedBoundary({
     const checkVisible = () => {
       if (document.visibilityState === "visible") void verify(false, true);
     };
+    // A click that focuses the window dispatches focus before pointerdown.
+    // Covering the page in that focus handler makes the press hit this
+    // overlay instead of the control. Start the same protective check on the
+    // next task, after the click has been delivered. Alt-tab still starts it
+    // immediately once that task ends, and visibility and pageshow stay
+    // synchronous because they are not the start of a pointer gesture.
+    let focusCheck: number | undefined;
     const checkFocus = () => {
-      void verify(false, true);
+      window.clearTimeout(focusCheck);
+      focusCheck = window.setTimeout(() => {
+        void verify(false, true);
+      }, 0);
     };
     const checkRestored = (event: PageTransitionEvent) => {
       if (event.persisted) void verify(false, true);
@@ -224,6 +234,7 @@ function VerifiedHostedBoundary({
       generation++;
       request?.abort();
       window.clearTimeout(deadline);
+      window.clearTimeout(focusCheck);
       window.clearInterval(interval);
       window.removeEventListener("focus", checkFocus);
       window.removeEventListener("pageshow", checkRestored);
