@@ -1,7 +1,8 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
-import { AuthoredPagePanel } from "@/components/AuthoredPagePanel";
+import { AuthoredPageEditor } from "@/components/AuthoredPageEditor";
+import { families } from "@/lib/authored-families";
 import { contrast, normalizeTokens, type Content } from "@/lib/design";
 import { dtcgTokens } from "@/lib/exportPack";
 import { buildLocalOptions, createLocalDirections } from "@/lib/local-design";
@@ -187,7 +188,8 @@ describe("ArtAndScienceMeter studio integration", () => {
     const onSettings = vi.fn();
     const onContent = vi.fn();
     render(
-      <AuthoredPagePanel
+      <AuthoredPageEditor
+        families={families}
         tokens={normalizeTokens({ heroLayout: "poster" })}
         content={{
           brand: "Clay House",
