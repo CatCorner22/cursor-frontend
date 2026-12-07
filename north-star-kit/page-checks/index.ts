@@ -16,7 +16,6 @@ import {
 } from "./checks";
 
 export * from "./checks";
-export { collectTokenObservations } from "./tokens";
 
 /** Inject each run function separately; this registry itself stays in the caller. */
 export const checkRegistry = [
