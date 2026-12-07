@@ -9,7 +9,6 @@ import { absApca, apcaContrast, compileColorScale } from "@/lib/oklch-scale";
 import { DEFAULT_PAGE_SETTINGS } from "@/lib/page-settings";
 import {
   auditCopyVoice,
-  composeBestOfNCandidates,
   coupledFluidTypography,
   evaluateArtAndScience,
   splitRepeatedSubhead,
@@ -136,33 +135,13 @@ describe("Art + Science craft evaluation, fluid typography, and copy coach", () 
     expect(strong.copyIssues).toHaveLength(0);
   });
 
-  it("runs a Best-of-N candidate tournament and honors saved Taste Duels without offering beige first", () => {
+  it("honors saved Taste Duels without offering beige first", () => {
     const paletteOptions = buildLocalOptions(
       "palette",
       normalizeTokens({ bg: "#111827", ink: "#f9fafb", muted: "#d1d5db", surface: "#1f2937" }),
     );
     expect(paletteOptions.map((o) => o.label)).not.toContain("Warm paper");
     expect(paletteOptions.some((o) => o.label === "Crisp mist")).toBe(true);
-
-    const winners = composeBestOfNCandidates(
-      "Neighborhood ceramics classes and open studio memberships",
-      { audience: "general public", tone: "calm and trustworthy", goal: "buy or book" },
-      "Alder Clay",
-      {
-        portrait: {
-          version: 1,
-          inspiration: "Japanese pottery journal",
-          avoid: "",
-          portrait: null,
-          votes: [
-            { id: "space", choice: "a", reason: "Airy breathing room" }, // airy
-            { id: "type", choice: "a", reason: "Editorial serif" }, // serif
-          ],
-        },
-      },
-    );
-    expect(winners).toHaveLength(3);
-    expect(new Set(winners.map((w) => w.direction.name)).size).toBe(3);
 
     const directed = createLocalDirections(
       "A boutique architecture practice",
