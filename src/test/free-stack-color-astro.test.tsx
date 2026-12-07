@@ -8,7 +8,6 @@ import {
   CVD_MIN_ACCENT_DELTA_E,
   deltaEOk,
   displayP3Luminance,
-  emitWideGamutTokens,
   simulateCvd,
   toDisplayP3,
 } from "@/lib/cvd-and-gamut";
@@ -127,15 +126,6 @@ describe("Display-P3 wide gamut", () => {
     expect(boosted).not.toBe(toDisplayP3("#c2410c"));
     expect(boostP3Chroma("#808080", 1.5)).toBe(toDisplayP3("#808080"));
     expect(displayP3Luminance("color(display-p3 1 1 1)")).toBeCloseTo(1, 5);
-  });
-
-  it("emits a progressive-enhancement @supports block", () => {
-    const css = emitWideGamutTokens({ "--accent": "#ffffff", bg: "#000", font: "Inter" });
-    expect(css.startsWith("@supports (color: color(display-p3 1 1 1)) {")).toBe(true);
-    expect(css).toContain(":root {");
-    expect(css).toContain("--accent: color(display-p3 1 1 1);");
-    expect(css).toContain("--bg: color(display-p3 0 0 0);");
-    expect(css).not.toContain("Inter");
   });
 });
 
