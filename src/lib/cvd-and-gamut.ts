@@ -374,24 +374,3 @@ export function displayP3Luminance(p3: string): number | null {
     lin[2] * LINEAR_P3_LUMINANCE[2]
   );
 }
-
-const HEX_RE = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
-const P3_RE = /^color\(display-p3 [\d.]+ [\d.]+ [\d.]+\)$/;
-const PROP_RE = /^(?:--)?[a-z][a-z0-9-]*$/i;
-
-/**
- * Emits a progressive-enhancement CSS block that re-declares color tokens in
- * Display-P3 for screens that support it. sRGB declarations stay the default;
- * non-color values and unsafe property names are skipped.
- */
-export function emitWideGamutTokens(tokens: Record<string, string>, selector = ":root"): string {
-  const lines = Object.entries(tokens)
-    .filter(([name]) => PROP_RE.test(name))
-    .map(([name, value]) => {
-      const raw = String(value).trim();
-      const p3 = HEX_RE.test(raw) ? toDisplayP3(raw) : P3_RE.test(raw) ? raw : null;
-      return p3 ? `    ${name.startsWith("--") ? name : `--${name}`}: ${p3};` : null;
-    })
-    .filter((line): line is string => line !== null);
-  return `@supports (color: color(display-p3 1 1 1)) {\n  ${selector} {\n${lines.join("\n")}\n  }\n}\n`;
-}
