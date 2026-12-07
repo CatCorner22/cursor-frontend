@@ -25,9 +25,7 @@ function supabaseProjectUrl(): string {
 function supabasePublishableKey(): string {
   const direct = configuredEnv(["SUPABASE_PUBLISHABLE_KEY", "VITE_SUPABASE_PUBLISHABLE_KEY"]);
   if (direct) return direct;
-  const legacy = configuredEnv(["SUPABASE_ANON_KEY", "VITE_SUPABASE_ANON_KEY"]);
-  if (legacy) return legacy;
-  throw new Error("SUPABASE_PUBLISHABLE_KEY or SUPABASE_ANON_KEY is required");
+  throw new Error("SUPABASE_PUBLISHABLE_KEY (or VITE_SUPABASE_PUBLISHABLE_KEY) is required");
 }
 /** Caller-scoped client: RLS applies as the signed-in Focus user. */
 export function supabaseForUser(ctx: ToolContext) {
