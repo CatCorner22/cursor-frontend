@@ -66,7 +66,7 @@ Retest status: reproduced by executing the current helper; no repair made.
 
 ### P2: account-save status overstates image preservation
 
-Affected paths: `src/lib/projects.ts:7–10`, `src/routes/index.tsx:289–297`, image-storage help in `src/components/AuthoredPagePanel.tsx`.
+Affected paths: `src/lib/projects.ts:7–10`, `src/routes/index.tsx:289–297`, image-storage help in `src/components/AuthoredPageEditor.tsx`.
 
 Reproduction: run the actual `saveProject()` with an isolated Supabase stub capturing its payload, using a state with a valid image reference. The payload contains `page.imageId` but no image bytes; reading that ID after clearing the browser asset storage returns `null`.
 
@@ -80,7 +80,7 @@ Retest status: local payload proof only. Real cloud behavior, authentication, an
 
 ## Integration constraints for two new compositions
 
-1. **Register each composition at every boundary.** Today the union in `authored-page.ts`, renderer allowlist and layout map, `normalizePageSettings()` allowlist, and `COMPOSITIONS` in `AuthoredPagePanel.tsx` each list three choices. Executing both new names against the current code returns `studio` from normalization and rendering. That is correct handling of an unknown value today, not a current defect. Extend all registrations together, preferably from one shared data definition. Prove selection → reload → library reopen → undo/redo → ZIP preservation for each new name.
+1. **Register each composition at every boundary.** Today the union in `authored-page.ts`, renderer allowlist and layout map, `normalizePageSettings()` allowlist, and `COMPOSITIONS` in `AuthoredPageEditor.tsx` each list three choices. Executing both new names against the current code returns `studio` from normalization and rendering. That is correct handling of an unknown value today, not a current defect. Extend all registrations together, preferably from one shared data definition. Prove selection → reload → library reopen → undo/redo → ZIP preservation for each new name.
 
 2. **Treat the content model honestly.** `Content` supplies a brand, headline, supporting text, one CTA label, title/body feature rows, and an optional quote. `PageSettings` supplies one destination and one image. It does not contain article URLs, bylines, publication dates, per-story images, product specifications, or multiple independent destinations. A journal treatment can organize these real words differently; it must not fabricate news metadata or add dead “read story” controls. If richer content becomes necessary, add validated editable fields and carry them through persistence, exports, version identity, and launch identity.
 
