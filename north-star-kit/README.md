@@ -118,11 +118,10 @@ Pixel inputs are equal-length RGBA arrays with integer channels from 0 to 255. T
 ### Run checks in a browser
 
 ```ts
-import { checkRegistry, collectTokenObservations } from './index';
+import { checkRegistry } from './index';
 
 // Inside a real browser, using a Document supplied by the host:
 const findings = checkRegistry.flatMap(entry => entry.run(pageDocument));
-const observations = collectTokenObservations(pageDocument);
 ```
 
 Each `entry.run` is standalone after TypeScript compilation; serialize that function individually through your existing browser driver's evaluation API. The registry and module imports stay in the caller. Never execute fixture text or submitted page text as code. Drivers are not dependencies of this kit. Individual exports are `checkAutoplay`, `checkVisibleLabels`, `checkReflow`, `checkTargetSize`, `checkImages`, `checkPlaceholderCopy`, `checkTabularNumbers`, `checkTextWrapping`, `checkJustification` and `checkTextContrast`.
