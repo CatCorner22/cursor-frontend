@@ -7,7 +7,7 @@ const out = process.env.OUT ?? "/tmp/option-e-shots";
 const routes = (process.env.ROUTES ?? "/,/?view=studio,/quality,/target,/reverie,/taste,/progress,/telescope,/library").split(",");
 const widths = (process.env.WIDTHS ?? "1280,1024,390").split(",").map(Number);
 const executablePath = await resolveChromiumExecutable();
-const browser = await chromium.launch({ executablePath, args: ["--no-sandbox"] });
+const browser = await chromium.launch({ executablePath, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
 import { mkdirSync } from "node:fs";
 mkdirSync(out, { recursive: true });
 const report = [];
