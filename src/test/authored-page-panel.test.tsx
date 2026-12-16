@@ -1,7 +1,8 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useState, type ReactNode } from "react";
-import { AuthoredPagePanel } from "@/components/AuthoredPagePanel";
+import { AuthoredPageEditor } from "@/components/AuthoredPageEditor";
+import { families } from "@/lib/authored-families";
 import { normalizeTokens } from "@/lib/design";
 import {
   DEFAULT_PAGE_SETTINGS,
@@ -42,7 +43,8 @@ describe("image upload lifetime", () => {
       const onSettings = vi.fn(),
         onContent = vi.fn();
       render(
-        <AuthoredPagePanel
+        <AuthoredPageEditor
+          families={families}
           tokens={normalizeTokens({})}
           content={content}
           settings={DEFAULT_PAGE_SETTINGS}
@@ -62,7 +64,8 @@ describe("image upload lifetime", () => {
   );
   it("focuses the first field when the owner opens the words editor", () => {
     render(
-      <AuthoredPagePanel
+      <AuthoredPageEditor
+        families={families}
         tokens={normalizeTokens({})}
         content={content}
         settings={DEFAULT_PAGE_SETTINGS}
@@ -80,7 +83,8 @@ describe("image upload lifetime", () => {
       "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aS1kAAAAASUVORK5CYII=",
     );
     render(
-      <AuthoredPagePanel
+      <AuthoredPageEditor
+        families={families}
         tokens={normalizeTokens({})}
         content={content}
         settings={{ ...DEFAULT_PAGE_SETTINGS, imageId: "a".repeat(64) }}
@@ -111,7 +115,8 @@ describe("image upload lifetime", () => {
     );
     const onSettings = vi.fn();
     const { unmount } = render(
-      <AuthoredPagePanel
+      <AuthoredPageEditor
+        families={families}
         tokens={normalizeTokens({})}
         content={content}
         settings={DEFAULT_PAGE_SETTINGS}
@@ -147,7 +152,9 @@ describe("image upload lifetime", () => {
       onExport: vi.fn(),
       projectState: {},
     };
-    const { rerender } = render(<AuthoredPagePanel {...props} settings={DEFAULT_PAGE_SETTINGS} />);
+    const { rerender } = render(
+      <AuthoredPageEditor families={families} {...props} settings={DEFAULT_PAGE_SETTINGS} />,
+    );
     fireEvent.change(screen.getByLabelText(/PNG, JPEG, or WebP/), {
       target: { files: [new File(["bytes"], "photo.png", { type: "image/png" })] },
     });
@@ -156,7 +163,7 @@ describe("image upload lifetime", () => {
       composition: "editorial" as const,
       actionUrl: "https://example.com/contact",
     };
-    rerender(<AuthoredPagePanel {...props} settings={revised} />);
+    rerender(<AuthoredPageEditor families={families} {...props} settings={revised} />);
     await act(async () => {
       finish("a".repeat(64));
     });
@@ -191,7 +198,8 @@ describe("image framing in the authored workspace", () => {
     function Workspace() {
       const [settings, setSettings] = useState(framed);
       return (
-        <AuthoredPagePanel
+        <AuthoredPageEditor
+          families={families}
           {...props()}
           settings={settings}
           onSettings={(next) => {
@@ -220,7 +228,13 @@ describe("image framing in the authored workspace", () => {
     expect(savePageImage).not.toHaveBeenCalled();
   });
   it("keeps framing unavailable until the image has a description", async () => {
-    render(<AuthoredPagePanel {...props()} settings={{ ...framed, imageAlt: "" }} />);
+    render(
+      <AuthoredPageEditor
+        families={families}
+        {...props()}
+        settings={{ ...framed, imageAlt: "" }}
+      />,
+    );
     await waitFor(() =>
       expect(screen.queryByText("Checking and saving the image…")).not.toBeInTheDocument(),
     );
@@ -230,7 +244,7 @@ describe("image framing in the authored workspace", () => {
   });
   it("removes the old framing with the image but retains the description", async () => {
     const current = props();
-    render(<AuthoredPagePanel {...current} settings={framed} />);
+    render(<AuthoredPageEditor families={families} {...current} settings={framed} />);
     await imageReady();
     fireEvent.click(screen.getByRole("button", { name: "Remove image" }));
     expect(current.onSettings).toHaveBeenLastCalledWith({
@@ -248,7 +262,9 @@ describe("image framing in the authored workspace", () => {
         }),
       );
       const current = props();
-      const { rerender } = render(<AuthoredPagePanel {...current} settings={framed} />);
+      const { rerender } = render(
+        <AuthoredPageEditor families={families} {...current} settings={framed} />,
+      );
       await imageReady();
       fireEvent.change(screen.getByLabelText(/PNG, JPEG, or WebP/), {
         target: { files: [new File(["bytes"], "photo.png", { type: "image/png" })] },
@@ -258,7 +274,7 @@ describe("image framing in the authored workspace", () => {
         actionUrl: "https://example.com",
         imageFraming: { fit: "cover", position: "bottom", narrowPosition: "left" },
       };
-      rerender(<AuthoredPagePanel {...current} settings={revised} />);
+      rerender(<AuthoredPageEditor families={families} {...current} settings={revised} />);
       const nextId = same ? imageId : "b".repeat(64);
       await act(async () => {
         finish(nextId);
@@ -270,7 +286,9 @@ describe("image framing in the authored workspace", () => {
   );
   it("offers explicit wide and narrow preview sizes without changing the design", () => {
     const current = props();
-    render(<AuthoredPagePanel {...current} settings={DEFAULT_PAGE_SETTINGS} />);
+    render(
+      <AuthoredPageEditor families={families} {...current} settings={DEFAULT_PAGE_SETTINGS} />,
+    );
     const frame = screen.getByTitle("Working page preview");
     const original = frame.getAttribute("srcdoc");
     fireEvent.click(screen.getByRole("button", { name: "1024 px" }));

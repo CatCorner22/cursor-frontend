@@ -1,7 +1,8 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useState, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AuthoredPagePanel } from "@/components/AuthoredPagePanel";
+import { AuthoredPageEditor } from "@/components/AuthoredPageEditor";
+import { families } from "@/lib/authored-families";
 import { normalizeTokens } from "@/lib/design";
 import { DEFAULT_PAGE_SETTINGS, type PageSettings } from "@/lib/page-settings";
 
@@ -101,7 +102,7 @@ describe("authored page delivery lifetime", () => {
     document.addEventListener("click", canceled, true);
     try {
       const current = props();
-      render(<AuthoredPagePanel {...current} />);
+      render(<AuthoredPageEditor families={families} {...current} />);
       startZip();
       await screen.findByRole("button", { name: "I’ve saved the file" });
       const clicks = canceled.mock.calls
@@ -120,7 +121,7 @@ describe("authored page delivery lifetime", () => {
 
   it("never grants project credit for a working HTML download", () => {
     const current = props();
-    render(<AuthoredPagePanel {...current} />);
+    render(<AuthoredPageEditor families={families} {...current} />);
     fireEvent.click(screen.getByRole("button", { name: "Download working HTML" }));
     expect(calls.download).toHaveBeenCalledOnce();
     const acknowledgment = screen.queryByRole("button", { name: "I’ve saved the file" });
@@ -134,13 +135,17 @@ describe("authored page delivery lifetime", () => {
       const job = pending<Blob>();
       if (stage === "pending") calls.generate.mockReturnValueOnce(job.promise);
       const current = props();
-      const mounted = render(<AuthoredPagePanel {...current} />);
+      const mounted = render(<AuthoredPageEditor families={families} {...current} />);
       startZip();
       if (stage === "ready") await screen.findByRole("button", { name: "I’ve saved the file" });
       mounted.rerender(
-        <AuthoredPagePanel {...current} content={{ ...content, headline: "Changed" }} />,
+        <AuthoredPageEditor
+          families={families}
+          {...current}
+          content={{ ...content, headline: "Changed" }}
+        />,
       );
-      mounted.rerender(<AuthoredPagePanel {...current} />);
+      mounted.rerender(<AuthoredPageEditor families={families} {...current} />);
       if (stage === "pending") await act(async () => job.resolve(new Blob(["old zip"])));
       expect(calls.download).toHaveBeenCalledTimes(stage === "ready" ? 1 : 0);
       expect(screen.queryByRole("button", { name: "I’ve saved the file" })).toBeNull();
@@ -150,7 +155,7 @@ describe("authored page delivery lifetime", () => {
 
   it.each(["locked", "changed"])("rejects acknowledgment after the owner is %s", async (state) => {
     const current = props();
-    render(<AuthoredPagePanel {...current} />);
+    render(<AuthoredPageEditor families={families} {...current} />);
     startZip();
     await screen.findByRole("button", { name: "I’ve saved the file" });
     if (state === "locked")
@@ -165,7 +170,7 @@ describe("authored page delivery lifetime", () => {
 
   it("replaces an earlier receipt when a newer ZIP starts and does not revive it after failure", async () => {
     const current = props();
-    render(<AuthoredPagePanel {...current} />);
+    render(<AuthoredPageEditor families={families} {...current} />);
     startZip();
     await screen.findByRole("button", { name: "I’ve saved the file" });
     const job = pending<Blob>();
@@ -183,7 +188,7 @@ describe("authored page delivery lifetime", () => {
   it("exports the current source and valid decision record under a fixed filename", async () => {
     const current = props();
     const record = JSON.stringify({ version: 1, nodes: [{ id: "palette", value: "sea" }] });
-    render(<AuthoredPagePanel {...current} decisionRecord={record} />);
+    render(<AuthoredPageEditor families={families} {...current} decisionRecord={record} />);
     startZip();
     await waitFor(() => expect(calls.download).toHaveBeenCalledOnce());
     expect(calls.files[0]?.["focus-decision-map.json"]).toBe(record);
@@ -197,7 +202,7 @@ describe("authored page delivery lifetime", () => {
 
   it("keeps the existing ZIP contract when no decision record is supplied", async () => {
     const current = props();
-    render(<AuthoredPagePanel {...current} />);
+    render(<AuthoredPageEditor families={families} {...current} />);
     startZip();
     await waitFor(() => expect(calls.download).toHaveBeenCalledOnce());
     expect(Object.keys(calls.files[0]!)).not.toContain("focus-decision-map.json");
@@ -209,7 +214,7 @@ describe("authored page delivery lifetime", () => {
   it("includes a decision record exactly at the byte limit without truncation", async () => {
     const record = JSON.stringify("a".repeat(199_998));
     expect(new Blob([record]).size).toBe(200_000);
-    render(<AuthoredPagePanel {...props()} decisionRecord={record} />);
+    render(<AuthoredPageEditor families={families} {...props()} decisionRecord={record} />);
     startZip();
     await waitFor(() => expect(calls.download).toHaveBeenCalledOnce());
     expect(calls.files[0]?.["focus-decision-map.json"]).toBe(record);
@@ -222,7 +227,7 @@ describe("authored page delivery lifetime", () => {
     "rejects a %s decision record without delivering or acknowledging an export",
     async (_name, record) => {
       const current = props();
-      render(<AuthoredPagePanel {...current} decisionRecord={record} />);
+      render(<AuthoredPageEditor families={families} {...current} decisionRecord={record} />);
       startZip();
       await waitFor(() => expect(calls.error).toHaveBeenCalledOnce());
       expect(calls.generate).not.toHaveBeenCalled();
@@ -235,7 +240,7 @@ describe("authored page delivery lifetime", () => {
     const job = pending<Blob>();
     calls.generate.mockReturnValue(job.promise);
     const current = props();
-    const mounted = render(<AuthoredPagePanel {...current} />);
+    const mounted = render(<AuthoredPageEditor families={families} {...current} />);
     startZip();
     mounted.unmount();
     await act(async () => job.resolve(new Blob(["late zip"])));
@@ -250,7 +255,7 @@ describe("authored page delivery lifetime", () => {
       const job = pending<Blob>();
       calls.generate.mockReturnValueOnce(job.promise);
       const current = { ...props(), decisionRecord: '{"version":1}' };
-      const mounted = render(<AuthoredPagePanel {...current} />);
+      const mounted = render(<AuthoredPageEditor families={families} {...current} />);
       startZip();
       const next = {
         ...current,
@@ -266,7 +271,7 @@ describe("authored page delivery lifetime", () => {
           : {}),
         ...(field === "decisionRecord" ? { decisionRecord: '{"version":2}' } : {}),
       };
-      mounted.rerender(<AuthoredPagePanel {...next} />);
+      mounted.rerender(<AuthoredPageEditor families={families} {...next} />);
       await act(async () => job.resolve(new Blob(["outdated zip"])));
       expect(calls.download).not.toHaveBeenCalled();
       expect(current.onExport).not.toHaveBeenCalled();
@@ -285,7 +290,7 @@ describe("authored page delivery lifetime", () => {
       const job = pending<Blob>();
       calls.generate.mockReturnValue(job.promise);
       const current = props();
-      render(<AuthoredPagePanel {...current} />);
+      render(<AuthoredPageEditor families={families} {...current} />);
       startZip();
       if (state === "locked")
         calls.owner.mockImplementation(() => {
@@ -301,7 +306,7 @@ describe("authored page delivery lifetime", () => {
 
   it("refuses both delivery paths when the owner session is already locked", async () => {
     const current = props();
-    render(<AuthoredPagePanel {...current} />);
+    render(<AuthoredPageEditor families={families} {...current} />);
     calls.owner.mockImplementation(() => {
       throw new Error("Session needs verification");
     });
@@ -318,7 +323,7 @@ describe("authored page delivery lifetime", () => {
       throw new Error("Browser refused");
     });
     const current = props();
-    render(<AuthoredPagePanel {...current} />);
+    render(<AuthoredPageEditor families={families} {...current} />);
     startZip();
     await waitFor(() => expect(calls.error).toHaveBeenCalledOnce());
     expect(current.onExport).not.toHaveBeenCalled();
@@ -331,7 +336,8 @@ describe("delayed image ownership", () => {
     const validation = pending<string>();
     calls.validateImage.mockReturnValue(validation.promise);
     render(
-      <AuthoredPagePanel
+      <AuthoredPageEditor
+        families={families}
         {...props()}
         settings={{ ...DEFAULT_PAGE_SETTINGS, imageId: "a".repeat(64), imageAlt: "A local image" }}
       />,
@@ -355,7 +361,7 @@ describe("delayed image ownership", () => {
       const validation = pending<string>();
       calls.validateImage.mockReturnValue(validation.promise);
       const current = props();
-      render(<AuthoredPagePanel {...current} />);
+      render(<AuthoredPageEditor families={families} {...current} />);
       startImage();
       await waitFor(() => expect(calls.validateImage).toHaveBeenCalledOnce());
       if (state === "locked")
@@ -372,11 +378,12 @@ describe("delayed image ownership", () => {
     const validation = pending<string>();
     calls.validateImage.mockReturnValue(validation.promise);
     const current = props();
-    const mounted = render(<AuthoredPagePanel {...current} />);
+    const mounted = render(<AuthoredPageEditor families={families} {...current} />);
     startImage();
     await waitFor(() => expect(calls.validateImage).toHaveBeenCalledOnce());
     mounted.rerender(
-      <AuthoredPagePanel
+      <AuthoredPageEditor
+        families={families}
         {...current}
         projectState={{ ...current.projectState, libraryId: "design-two" }}
       />,
@@ -389,11 +396,12 @@ describe("delayed image ownership", () => {
     const validation = pending<string>();
     calls.validateImage.mockReturnValueOnce(validation.promise);
     const current = props();
-    const mounted = render(<AuthoredPagePanel {...current} />);
+    const mounted = render(<AuthoredPageEditor families={families} {...current} />);
     startImage();
     await waitFor(() => expect(calls.validateImage).toHaveBeenCalledOnce());
     mounted.rerender(
-      <AuthoredPagePanel
+      <AuthoredPageEditor
+        families={families}
         {...current}
         settings={{ ...current.settings, imageId: "b".repeat(64) }}
       />,
@@ -406,16 +414,17 @@ describe("delayed image ownership", () => {
     const validation = pending<string>();
     calls.validateImage.mockReturnValueOnce(validation.promise);
     const current = props();
-    const mounted = render(<AuthoredPagePanel {...current} />);
+    const mounted = render(<AuthoredPageEditor families={families} {...current} />);
     startImage();
     await waitFor(() => expect(calls.validateImage).toHaveBeenCalledOnce());
     mounted.rerender(
-      <AuthoredPagePanel
+      <AuthoredPageEditor
+        families={families}
         {...current}
         settings={{ ...current.settings, imageId: "b".repeat(64) }}
       />,
     );
-    mounted.rerender(<AuthoredPagePanel {...current} />);
+    mounted.rerender(<AuthoredPageEditor families={families} {...current} />);
     await act(async () => validation.resolve("data:image/png;base64,iVBORw0KGgo="));
     expect(current.onSettings).not.toHaveBeenCalled();
   });
@@ -423,7 +432,7 @@ describe("delayed image ownership", () => {
 
 describe("compact authored workspace", () => {
   it("keeps the exact preview and downloads visible with supporting editors collapsed", () => {
-    render(<AuthoredPagePanel {...props()} compact />);
+    render(<AuthoredPageEditor families={families} {...props()} compact />);
     expect(screen.getByTitle("Working page preview")).toBeVisible();
     expect(screen.getByRole("button", { name: "Download page ZIP" })).toBeVisible();
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();
@@ -447,7 +456,8 @@ describe("Product descriptions in the editor and delivered source", () => {
         features: [{ title: "Materials included", body: "" }],
       });
       return (
-        <AuthoredPagePanel
+        <AuthoredPageEditor
+          families={families}
           {...current}
           content={words}
           onContent={setWords}
@@ -511,7 +521,7 @@ describe("framing export consistency", () => {
       settings,
       projectState: { ...props().projectState, page: settings },
     };
-    render(<AuthoredPagePanel {...current} />);
+    render(<AuthoredPageEditor families={families} {...current} />);
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Download page ZIP" })).toBeEnabled(),
     );
@@ -541,7 +551,7 @@ describe("framing export consistency", () => {
     const job = pending<Blob>();
     calls.generate.mockReturnValueOnce(job.promise);
     const current = { ...props(), settings };
-    const { rerender } = render(<AuthoredPagePanel {...current} />);
+    const { rerender } = render(<AuthoredPageEditor families={families} {...current} />);
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Download page ZIP" })).toBeEnabled(),
     );
@@ -550,7 +560,7 @@ describe("framing export consistency", () => {
       ...settings,
       imageFraming: { fit: "contain", position: "right", narrowPosition: "top-left" },
     };
-    rerender(<AuthoredPagePanel {...current} settings={next} />);
+    rerender(<AuthoredPageEditor families={families} {...current} settings={next} />);
     await act(async () => job.resolve(new Blob(["old crop"])));
     expect(calls.download).not.toHaveBeenCalled();
     expect(current.onExport).not.toHaveBeenCalled();
