@@ -908,9 +908,6 @@ ${
   };
 }
 
-/** Alias matching the task naming: build the Astro kit's file map. */
-export const buildAstroKitFiles = generateAstroKitFiles;
-
 export const ASTRO_KIT_REQUIRED_FILES: readonly string[] = [
   "package.json",
   "tsconfig.json",
