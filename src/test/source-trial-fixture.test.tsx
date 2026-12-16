@@ -9,12 +9,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { contrast, normalizeTokens } from "@/lib/design";
-import {
-  inspectSourceTrial,
-  prepareSourceTrial,
-  verifySourceTrialSnapshot,
-  type SourceTrialFile,
-} from "@/lib/source-trial";
+import { inspectSourceTrial, prepareSourceTrial, type SourceTrialFile } from "@/lib/source-trial";
 import type { BookingProps } from "./fixtures/source-trial/Booking";
 
 const exec = promisify(execFile);
@@ -183,15 +178,12 @@ beforeAll(async () => {
     ["forward.patch", "after"],
     ["inverse.patch", "restored"],
   ] as const) {
-    await verifySourceTrialSnapshot(
-      prepared,
-      await readSources(project),
-      phase === "after" ? "before" : "after",
-    );
     await exec("git", ["apply", "--check", patch], { cwd: project, env: isolatedChildEnv() });
     await exec("git", ["apply", patch], { cwd: project, env: isolatedChildEnv() });
     const files = await readSources(project);
-    await verifySourceTrialSnapshot(prepared, files, phase === "after" ? "after" : "before");
+    expect(files.map(({ content }) => content)).toEqual(
+      prepared.files.map((file) => (phase === "after" ? file.after : file.before)),
+    );
     builds.push(await buildFixture(phase, files));
   }
 }, 30_000);
@@ -354,62 +346,19 @@ describe("owned React/Vite source-trial proof", () => {
       inverse = join(directory, "inverse.patch");
     await writeFile(forward, prepared.patch);
     await writeFile(inverse, prepared.inversePatch);
-    await expect(
-      verifySourceTrialSnapshot(prepared, await readSources(directory), "before"),
-    ).resolves.toBeUndefined();
     await exec("git", ["apply", "--check", forward], { cwd: directory, env: isolatedChildEnv() });
     await exec("git", ["apply", forward], { cwd: directory, env: isolatedChildEnv() });
-    await expect(
-      verifySourceTrialSnapshot(prepared, await readSources(directory), "after"),
-    ).resolves.toBeUndefined();
     for (const file of prepared.files)
       expect(await readFile(join(directory, file.path), "utf8")).toBe(file.after);
 
     const unrelatedLaterWork = "Original support notes.\nUnrelated later edit must survive.\n";
     await writeFile(join(directory, "support-notes.txt"), unrelatedLaterWork);
     await expect(
-      verifySourceTrialSnapshot(prepared, await readSources(directory), "before"),
-    ).rejects.toThrow();
-    await expect(
       exec("git", ["apply", "--check", forward], { cwd: directory, env: isolatedChildEnv() }),
     ).rejects.toThrow();
     await exec("git", ["apply", "--check", inverse], { cwd: directory, env: isolatedChildEnv() });
     await exec("git", ["apply", inverse], { cwd: directory, env: isolatedChildEnv() });
     expect(await readSources(directory)).toEqual(original);
-    await expect(
-      verifySourceTrialSnapshot(prepared, await readSources(directory), "before"),
-    ).resolves.toBeUndefined();
     expect(await readFile(join(directory, "support-notes.txt"), "utf8")).toBe(unrelatedLaterWork);
-  });
-
-  it.each([
-    ["before", "src/Booking.tsx"],
-    ["before", "src/Booking.module.css"],
-    ["after", "src/Booking.tsx"],
-    ["after", "src/Booking.module.css"],
-  ] as const)(
-    "refuses a later edit in the %s snapshot (%s) before apply or rollback",
-    async (phase, path) => {
-      const baseline =
-        phase === "before"
-          ? original
-          : prepared.files.map((file) => ({ path: file.path, content: file.after }));
-      const changed = baseline.map((file) =>
-        file.path === path
-          ? { ...file, content: file.content + "\n/* Owner's later edit. */\n" }
-          : file,
-      );
-      await expect(verifySourceTrialSnapshot(prepared, changed, phase)).rejects.toThrow();
-      expect(changed.find((file) => file.path === path)!.content).toContain("Owner's later edit.");
-    },
-  );
-
-  it("refuses partial application against both before and after snapshots", async () => {
-    const partial = prepared.files.map((file, index) => ({
-      path: file.path,
-      content: index === 0 ? file.after : file.before,
-    }));
-    await expect(verifySourceTrialSnapshot(prepared, partial, "before")).rejects.toThrow();
-    await expect(verifySourceTrialSnapshot(prepared, partial, "after")).rejects.toThrow();
   });
 });

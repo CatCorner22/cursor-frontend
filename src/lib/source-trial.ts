@@ -336,31 +336,3 @@ async function checkPrepared(candidate: PreparedSourceTrial): Promise<PreparedSo
 export async function verifyPreparedSourceTrial(prepared: PreparedSourceTrial): Promise<void> {
   await checkPrepared(prepared);
 }
-
-/** Verify the two whole files together. This does not apply or write either file. */
-export async function verifySourceTrialSnapshot(
-  prepared: PreparedSourceTrial,
-  files: readonly SourceTrialFile[],
-  direction: "before" | "after",
-): Promise<void> {
-  requireTrial(
-    direction === "before" || direction === "after",
-    "Select a valid verification direction.",
-  );
-  const selected = readSourcePair(files, direction === "after").map(({ path, content }) => ({
-    path,
-    content,
-  }));
-  const [trial, hashes] = await Promise.all([
-    checkPrepared(prepared),
-    Promise.all(selected.map(({ content }) => hashText(content))),
-  ]);
-  const matching = trial.contract.files.every((entry, index) => {
-    const expected = direction === "before" ? entry.beforeSha256 : entry.afterSha256;
-    return entry.path === selected[index]!.path && hashes[index] === expected;
-  });
-  requireTrial(
-    matching,
-    "Both source files must match the chosen trial state. A file changed, is missing or has already been patched.",
-  );
-}
