@@ -1,21 +1,18 @@
 // Unified Art + Science evaluation, coupled fluid optical typography,
-// anti-AI-slop UX writing coach, and Best-of-N candidate tournament.
+// and anti-AI-slop UX writing coach.
 import {
   contrast,
   contrastNotes,
   formatContrast,
   normalizeTokens,
   type Content,
-  type Direction,
   type Tokens,
 } from "./design";
-import { evaluate, fixContrast, type Purpose } from "./engine";
-import { GALLERY } from "./gallery";
-import { matchDirections } from "./matcher";
+import type { Purpose } from "./engine";
 import { absApca, compileColorScale } from "./oklch-scale";
 import type { PageComposition } from "./page-compositions";
 import { preferenceTokens, type TasteProfile } from "./portrait";
-import { applySkin, hexToOklch, SKINS } from "./skins";
+import { hexToOklch } from "./skins";
 import type { TasteEntry } from "./taste";
 
 export type PillarDimension = {
@@ -591,166 +588,4 @@ export function tasteAlignmentBonus(
   if (passedBrands.length > 0) bonus += 0.5;
 
   return { bonus, reasons: [...new Set(reasons)].slice(0, 2) };
-}
-
-export type RankedCandidate = {
-  direction: Direction;
-  recommendedComposition: PageComposition;
-  scienceScore: number;
-  artScore: number;
-  combinedScore: number;
-};
-
-/**
- * Best-of-N local candidate tournament: generates up to 12 diverse, readable
- * directions from the library + OKLCH skin variations, evaluates each on both
- * Science and Art + owner Taste, and returns the Top 3 distinct winners.
- */
-export function composeBestOfNCandidates(
-  brief: string,
-  purpose: Purpose = { audience: "", tone: "" },
-  brand?: string,
-  preferences?: TastePreferences,
-): RankedCandidate[] {
-  const query = [brief, preferences?.portrait?.inspiration ?? ""].filter(Boolean).join(" ");
-  const matches = matchDirections(query, GALLERY, 8);
-  const matchedMap = new Map(matches.map((m) => [m.item.id, m]));
-  const curatedSeeds = [
-    "soft-daylight",
-    "graphite-precision",
-    "summertime-sadness",
-    "ember-noir",
-    "purr-and-paper",
-    "midnight-muse",
-  ]
-    .map((id) => GALLERY.find((g) => g.id === id))
-    .filter((item): item is (typeof GALLERY)[number] => Boolean(item));
-
-  const rawPool: {
-    name: string;
-    mood: string;
-    why: string;
-    tokens: Tokens;
-    matchedTerms: string[];
-  }[] = [];
-
-  const seenIds = new Set<string>();
-  for (const item of [...matches.map((m) => m.item), ...curatedSeeds, ...GALLERY]) {
-    if (seenIds.has(item.id)) continue;
-    seenIds.add(item.id);
-    rawPool.push({
-      name: item.direction.name,
-      mood: item.direction.mood,
-      why: item.direction.why,
-      tokens: item.direction.tokens,
-      matchedTerms: matchedMap.get(item.id)?.because ?? [],
-    });
-    if (rawPool.length >= 10) break;
-  }
-
-  // Add 2 OKLCH skin-adapted candidates from the top match to widen chromatic choice without losing layout fitness.
-  const topSeed = rawPool[0];
-  if (topSeed) {
-    const [oceanSkin, forestSkin] = [SKINS[0]!, SKINS[2]!];
-    for (const skin of [oceanSkin, forestSkin]) {
-      rawPool.push({
-        name: `${topSeed.name} · ${skin.name}`,
-        mood: `${topSeed.mood} (${skin.looks})`,
-        why: `${topSeed.why} Tinted in OKLCH with ${skin.name.toLowerCase()}.`,
-        tokens: applySkin(topSeed.tokens, skin),
-        matchedTerms: topSeed.matchedTerms,
-      });
-    }
-  }
-
-  const draftContent: Content = {
-    brand: brand?.trim() || "Studio",
-    headline: brief.trim().slice(0, 80) || "Clear work, thoughtfully presented.",
-    sub: " Concrete details and a clear next step for visitors.",
-    cta: purpose.goal === "buy or book" ? "Reserve a spot" : "Start a conversation",
-    features: [{ title: "Overview", body: "Clear scope, pricing, and expectations up front." }],
-    quote: "",
-  };
-
-  const scored = rawPool.map((entry, idx) => {
-    const repaired = fixContrast(normalizeTokens(entry.tokens));
-    const safeTokens =
-      contrast(repaired.ink, repaired.surface) < 4.5 ||
-      contrast(repaired.muted, repaired.surface) < 4.5
-        ? { ...repaired, surface: repaired.bg }
-        : repaired;
-    const suitability = evaluate(purpose, safeTokens);
-    const recommendedComposition = recommendedCompositionFor(
-      safeTokens.heroLayout,
-      purpose.reading,
-    );
-    const report = evaluateArtAndScience(safeTokens, draftContent, {
-      composition: recommendedComposition,
-      actionUrl: "https://example.com",
-    });
-    const taste = tasteAlignmentBonus(safeTokens, preferences);
-    const matchBoost = entry.matchedTerms.length > 0 ? 6 : 0;
-    const combinedScore =
-      (suitability.blocked ? -200 : suitability.score * 3) +
-      report.overallScore +
-      matchBoost +
-      taste.bonus * 2 -
-      idx * 0.05;
-
-    const whyParts = [
-      entry.matchedTerms.length > 0
-        ? `Matched for: ${entry.matchedTerms.slice(0, 4).join(", ")}.`
-        : "Curated starting direction.",
-      taste.reasons.length > 0 ? `Aligned with your taste (${taste.reasons.join(", ")}).` : "",
-      entry.why,
-    ].filter(Boolean);
-
-    return {
-      direction: {
-        name: entry.name,
-        mood: entry.mood,
-        why: whyParts.join(" "),
-        tokens: safeTokens,
-      },
-      recommendedComposition,
-      scienceScore: report.scienceScore,
-      artScore: report.artScore,
-      combinedScore,
-    };
-  });
-
-  scored.sort((a, b) => b.combinedScore - a.combinedScore);
-
-  const chosen: RankedCandidate[] = [];
-  const usedFingerprints = new Set<string>();
-  const usedHeadingFamilies = new Set<string>();
-
-  for (const candidate of scored) {
-    const fp = JSON.stringify(candidate.direction.tokens);
-    if (usedFingerprints.has(fp)) continue;
-    // Encourage typographic diversity across the Top 3 when possible.
-    if (
-      chosen.length < 2 &&
-      usedHeadingFamilies.has(candidate.direction.tokens.headingFont) &&
-      scored.length > 4
-    ) {
-      continue;
-    }
-    usedFingerprints.add(fp);
-    usedHeadingFamilies.add(candidate.direction.tokens.headingFont);
-    chosen.push(candidate);
-    if (chosen.length === 3) break;
-  }
-
-  if (chosen.length < 3) {
-    for (const candidate of scored) {
-      const fp = JSON.stringify(candidate.direction.tokens);
-      if (usedFingerprints.has(fp)) continue;
-      usedFingerprints.add(fp);
-      chosen.push(candidate);
-      if (chosen.length === 3) break;
-    }
-  }
-
-  return chosen;
 }
