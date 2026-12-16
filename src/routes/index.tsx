@@ -151,11 +151,6 @@ const purposeText = (p: Purpose) =>
     .filter(Boolean)
     .join("; ");
 const KEY = STUDIO_KEY;
-const EXAMPLES = [
-  "A neighborhood ceramics studio in Portland offering wheel classes and selling small-batch tableware.",
-  "A bookkeeping service for independent tattoo artists who hate spreadsheets.",
-  "A climate-tech startup that turns restaurant food waste into compost for city farms.",
-];
 
 function Studio({
   workshop = false,
